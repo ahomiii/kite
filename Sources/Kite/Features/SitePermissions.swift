@@ -1,29 +1,94 @@
 import AppKit
 import WebKit
 
-/// Per-site decisions for camera, microphone and location, with Brave's
-/// permission prompt ("<site> wants to … Allow while visiting the site /
+/// Per-site decisions for camera, microphone, location and what Chromium pages
+/// can also ask for (Engine/ChromiumPermissions), with Brave's permission prompt ("<site> wants to … Allow while visiting the site /
 /// Allow this time / Never allow"). Stored per profile in SitePermissions.plist,
 /// loaded on the first request; listed in kite://settings ▸ Site settings.
 @MainActor
 final class SitePermissions {
     static let shared = SitePermissions()
 
+    /// The first three exist in both engines; pages in WebKit tabs can't ask for the others.
     enum Kind: String, CaseIterable, Codable {
         case camera, microphone, location
+        case notifications, clipboard, automaticDownloads, midi, cameraPanTiltZoom, localFonts, idleDetection
+        case storageAccess, windowManagement, fileSystem, keyboardLock, pointerLock, sensors
+        /// Something Chromium asks for that Kite has no name for: asked each time, never remembered.
+        case other
+
+        static let everywhere: [Kind] = [.camera, .microphone, .location]
+
+        /// In Settings' list.
+        var title: String {
+            switch self {
+            case .camera: "Camera"
+            case .microphone: "Microphone"
+            case .location: "Location"
+            case .notifications: "Notifications"
+            case .clipboard: "Clipboard"
+            case .automaticDownloads: "Multiple downloads"
+            case .midi: "MIDI devices"
+            case .cameraPanTiltZoom: "Camera movement"
+            case .localFonts: "Fonts on this Mac"
+            case .idleDetection: "When you’re away"
+            case .storageAccess: "Cookies on other sites"
+            case .windowManagement: "Windows on all displays"
+            case .fileSystem: "Editing files"
+            case .keyboardLock: "Keyboard shortcuts"
+            case .pointerLock: "Pointer lock"
+            case .sensors: "Motion sensors"
+            case .other: "Other"
+            }
+        }
         var prompt: String {
             switch self {
             case .camera: "Use your camera"
             case .microphone: "Use your microphone"
             case .location: "Know your location"
+            case .notifications: "Show notifications"
+            case .clipboard: "See what you copied"
+            case .automaticDownloads: "Download multiple files"
+            case .midi: "Use your MIDI devices"
+            case .cameraPanTiltZoom: "Move and zoom your camera"
+            case .localFonts: "See the fonts on this Mac"
+            case .idleDetection: "Know when you’re away"
+            case .storageAccess: "Use its cookies on this site"
+            case .windowManagement: "Place windows on your displays"
+            case .fileSystem: "Edit files you choose"
+            case .keyboardLock: "Use every keyboard shortcut"
+            case .pointerLock: "Hide and hold your pointer"
+            case .sensors: "Use motion sensors"
+            case .other: "Use an extra feature of this Mac"
             }
         }
         var symbol: String {
             switch self {
-            case .camera: "video"
+            case .camera, .cameraPanTiltZoom: "video"
             case .microphone: "mic"
             case .location: "location"
+            case .notifications: "bell"
+            case .clipboard: "doc.on.clipboard"
+            case .automaticDownloads: "arrow.down.circle"
+            case .midi: "pianokeys"
+            case .localFonts: "textformat"
+            case .idleDetection: "moon"
+            case .storageAccess: "externaldrive"
+            case .windowManagement: "macwindow.on.rectangle"
+            case .fileSystem: "doc"
+            case .keyboardLock: "keyboard"
+            case .pointerLock: "cursorarrow"
+            case .sensors: "gyroscope"
+            case .other: "questionmark.circle"
             }
+        }
+
+        /// The engine's name in `ac_site_settings_*`.
+        var engineSetting: String? { self == .other ? nil : rawValue }
+
+        /// A name of the engine's permission request.
+        init(engineRequest name: String) {
+            self = name == "multipleDownloads" ? .automaticDownloads : Kind(rawValue: name) ?? .other
         }
     }
 
@@ -85,16 +150,20 @@ final class SitePermissions {
         site[kind.rawValue] = decision
         decisions[origin] = site.isEmpty ? nil : site
         save()
+        ChromiumPermissions.changed(decision, kind, for: origin)
     }
 
     func clear(_ origin: String) {
+        let kinds = (decisions[origin] ?? [:]).keys.compactMap(Kind.init(rawValue:))
         decisions[origin] = nil
         save()
+        for kind in kinds { ChromiumPermissions.changed(nil, kind, for: origin) }
     }
 
     func clearAll() {
         decisions = [:]
         save()
+        ChromiumPermissions.clearedAll()
     }
 
     private func save() {
@@ -107,35 +176,45 @@ final class SitePermissions {
 
     // MARK: Requests
 
-    /// Decides a request: remembered decisions apply directly, else the prompt.
+    /// What the user (or an earlier choice of theirs) said. `remembered`: for this site from now on.
+    struct Answer { var decision: Decision; var remembered: Bool }
+
+    /// A WebKit page's request.
     func request(_ kinds: [Kind], origin: WKSecurityOrigin, webView: WKWebView,
                  decide: @escaping @MainActor (WKPermissionDecision) -> Void) {
-        if let tab = Features.tab(for: webView), Preloader.cancelsWoken(tab) { decide(.deny); return }
-        let key = Self.key(origin)
+        request(kinds, origin: Self.key(origin), webView: webView) { decide($0.decision == .allow ? .grant : .deny) }
+    }
+
+    /// Decides a request: remembered decisions apply directly, else the prompt. `id`: to take the prompt back.
+    func request(_ kinds: [Kind], origin key: String, webView: WKWebView, id: String? = nil,
+                 decide: @escaping @MainActor (Answer) -> Void) {
+        let refused = Answer(decision: .block, remembered: false)
+        if let tab = Features.tab(for: webView), Preloader.cancelsWoken(tab) { decide(refused); return }
         // Private windows never remember; they still ask.
         // From the web view itself: a Peek or popup tab may not be in any model yet.
-        let isPrivate = !webView.configuration.websiteDataStore.isPersistent
+        let isPrivate = (webView as? ChromiumWebView)?.isPrivatePage ?? !webView.configuration.websiteDataStore.isPersistent
         let remembered = kinds.map { decision($0, for: key, isPrivate: isPrivate) }
-        if remembered.contains(.block) { decide(.deny); return }
+        if remembered.contains(.block) { decide(Answer(decision: .block, remembered: true)); return }
         if remembered.allSatisfy({ $0 == .allow }),
            webView.window != nil || AgentHeadless.isHidden {
-            decide(.grant); return
+            decide(Answer(decision: .allow, remembered: true)); return
         }
         // An agent's off-screen (headless) window: the agent answers instead (handle_dialog).
         if AgentHooks.runPermission(kinds.map(\.prompt).joined(separator: " and "), origin: key, webView: webView,
-                                    decide: { decide($0 ? .grant : .deny) }) { return }
-        PermissionPrompt.enqueue(PermissionPrompt.Request(kinds: kinds, origin: key, webView: webView) { choice in
+                                    decide: { decide(Answer(decision: $0 ? .allow : .block, remembered: false)) }) { return }
+        PermissionPrompt.enqueue(PermissionPrompt.Request(id: id, kinds: kinds, origin: key, webView: webView) { choice in
+            let keeps = !isPrivate && !kinds.contains(.other)
             switch choice {
             case .allowAlways:
-                if !isPrivate { kinds.forEach { self.set(.allow, $0, for: key) } }
-                decide(.grant)
+                if keeps { kinds.forEach { self.set(.allow, $0, for: key) } }
+                decide(Answer(decision: .allow, remembered: keeps))
             case .allowOnce:
-                decide(.grant)
+                decide(Answer(decision: .allow, remembered: false))
             case .never:
-                if !isPrivate { kinds.forEach { self.set(.block, $0, for: key) } }
-                decide(.deny)
+                if keeps { kinds.forEach { self.set(.block, $0, for: key) } }
+                decide(Answer(decision: .block, remembered: keeps))
             case .dismissed:
-                decide(.deny)
+                decide(refused)
             }
         })
     }
@@ -154,7 +233,12 @@ final class SitePermissions {
     func settingsJSON() -> [[String: Any]] {
         decisions.keys.sorted().map { origin in
             var row: [String: Any] = ["origin": origin]
-            for kind in Kind.allCases { row[kind.rawValue] = decisions[origin]?[kind.rawValue]?.rawValue ?? "ask" }
+            for kind in Kind.everywhere { row[kind.rawValue] = decisions[origin]?[kind.rawValue]?.rawValue ?? "ask" }
+            // Only what the site was allowed or refused in Chromium tabs.
+            let others = Kind.allCases.filter { !Kind.everywhere.contains($0) }.compactMap { kind in
+                decisions[origin]?[kind.rawValue].map { ["kind": kind.rawValue, "title": kind.title, "value": $0.rawValue] }
+            }
+            if !others.isEmpty { row["others"] = others }
             return row
         }
     }
@@ -191,6 +275,8 @@ enum PermissionPrompt {
     enum Choice { case allowAlways, allowOnce, never, dismissed }
 
     struct Request {
+        /// The engine's name for it (Chromium), to take it back.
+        var id: String?
         let kinds: [SitePermissions.Kind]
         let origin: String
         weak var webView: WKWebView?
@@ -205,6 +291,19 @@ enum PermissionPrompt {
         queue.append(request)
         showNext()
     }
+
+    /// The page that asked is gone: its prompt goes, unanswered.
+    static func withdraw(_ id: String) {
+        if current?.id == id { finish(.dismissed); return }
+        guard let index = queue.firstIndex(where: { $0.id == id }) else { return }
+        queue.remove(at: index).completion(.dismissed)
+    }
+
+    #if DEBUG
+    /// Self-tests: the prompt on screen, and the user's choice in it.
+    static var kindsShown: [SitePermissions.Kind]? { current?.kinds }
+    static func chooseForTesting(_ choice: Choice) { finish(choice) }
+    #endif
 
     private static func showNext() {
         guard current == nil, !queue.isEmpty else { return }
@@ -257,9 +356,12 @@ enum PermissionPrompt {
             y += 28
         }
         y += 8
-        for (title, choice, style) in [("Allow while visiting the site", Choice.allowAlways, PillButton.Style.outlined),
-                                       ("Allow this time", Choice.allowOnce, .outlined),
-                                       ("Never allow", Choice.never, .outlined)] {
+        // Nothing is remembered for something Kite has no name for.
+        let choices: [(String, Choice, PillButton.Style)] = request.kinds.contains(.other)
+            ? [("Allow", .allowOnce, .outlined), ("Don’t allow", .dismissed, .outlined)]
+            : [("Allow while visiting the site", .allowAlways, .outlined), ("Allow this time", .allowOnce, .outlined),
+               ("Never allow", .never, .outlined)]
+        for (title, choice, style) in choices {
             let button = PillButton(title, style: style)
             button.frame = NSRect(x: 20, y: y, width: width - 40, height: 32)
             button.onClick = { finish(choice) }

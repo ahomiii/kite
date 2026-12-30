@@ -666,20 +666,16 @@ enum ChromiumParitySelfTest {
             window.model.close(tab)
         }
 
-        /// A site asking for a permission gets Kite's sheet on the window.
+        /// A site asking for a permission gets Kite's prompt.
         func permissions(_ window: BrowserWindowController) async {
             let url = page("p.html")
             let tab = window.model.newTab(url: url, select: true)
             guard let view = await loaded(tab, url), let browser = window.window else { check(false, "permissions: page"); return }
             _ = await until(3) { self.shows(view) }
             _ = await eval(view, "Notification.requestPermission().then(p => window.__permission = p), 1")
-            let sheet = await until(4) { browser.attachedSheet != nil }
-            check(sheet, "permissions: a site's request asks on the window")
-            if let alert = browser.attachedSheet {
-                // "Don't Allow"
-                let buttons = (alert.contentView?.subviews ?? []).flatMap { [$0] + $0.subviews }.compactMap { $0 as? NSButton }
-                buttons.first { $0.title == "Don't Allow" }?.performClick(nil)
-            }
+            let asked = await until(4) { PermissionPrompt.kindsShown == [.notifications] }
+            check(asked, "permissions: a site's request asks with Kite's prompt")
+            PermissionPrompt.chooseForTesting(.never)
             let answered = await untilAsync(4) { (await self.eval(view, "String(window.__permission)", timeout: 1) as? String) == "denied" }
             check(answered, "permissions: the answer reaches the page")
             // The print command is tested with an intercepted panel above. Probing

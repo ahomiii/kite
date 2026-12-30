@@ -232,6 +232,7 @@ final class SiteInfoPanel {
             LoginSync.shared.willClearLocally(sites: [SiteOrigin.registrable(host)])   // stays on this Mac
         }
         build(.cookies)
+        ChromiumData.clear(sites: [SiteOrigin.registrable(host)], isPrivate: tab.isPrivate)
         // Cookies first: the cookie store answers at once, while fetching data
         // records waits on every web process (can take long with busy pages).
         var deletedCookies = false

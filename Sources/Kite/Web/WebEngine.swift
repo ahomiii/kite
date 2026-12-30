@@ -325,6 +325,7 @@ enum WebKitPrivate {
             once.done = true
             guard webView.fullscreenState == .notInFullscreen, allMediaPresentationsClosed(webView) else { return }
             webView.perform(closeSelector)
+            releaseScripts(of: webView)
             WebProcessCache.pageClosed()
         }
         // A hidden page's process may get no CPU to exit with (`hurry`) and keep all its memory for minutes. It is
@@ -335,6 +336,16 @@ enum WebKitPrivate {
         }
         hurry(webView) { DispatchQueue.main.async { MainActor.assumeIsolated { close() } } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { MainActor.assumeIsolated { close() } }
+    }
+
+    /// A closed page's script controller: WebKit's message handlers hold on to the controller they are added to, so with
+    /// a handler left it is never freed, and neither are the page's own scripts nor the blocker's note of its last address
+    /// (private windows' too). Every web view has a controller of its own (`configureFresh`).
+    static func releaseScripts(of webView: WKWebView) {
+        let controller = webView.configuration.userContentController
+        WebEngine.shared.blocker.forget(controller)
+        controller.removeAllScriptMessageHandlers()
+        controller.removeAllUserScripts()
     }
 
     private static let closeSelector = NSSelectorFromString("_close")

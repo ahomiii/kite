@@ -279,6 +279,12 @@ function adjacentText(el) {
   }
   return null;
 }
+// A focusable or clickable box around other controls or a lot of text (a scrolling pane, a card, GitHub's repository
+// page): it is listed, and what it holds under it. A small one is a control of its own, named by its text.
+const CONTROLS = 'a[href],button,input:not([type=hidden]),select,textarea,summary,iframe,h1,h2,h3,h4,h5,h6,[role=button],[role=link],[role=tab],[role=menuitem],[role=checkbox],[role=heading],[contenteditable=""],[contenteditable=true],[tabindex]:not([tabindex^="-"]),[onclick]';
+function isContainer(el, role) {
+  return role === 'clickable' && (!!el.shadowRoot || !!el.querySelector(CONTROLS) || (el.firstElementChild !== null && norm(el.textContent).length > 200));
+}
 function hrefOf(el) {
   const href = el.href && typeof el.href === 'string' ? el.href : (el.getAttribute('href') || '');
   if (!href) return '';
@@ -415,7 +421,10 @@ function visit(el, out, ctx) {
   if (cs) pointer = cs.cursor === 'pointer';
   if (!role) { walk(el, out, { ...ctx, pointer }); return; }
   if (ctx.interactive && !INTERACTIVE.has(role) && role !== 'heading' && role !== 'iframe' && role !== 'dialog') { walk(el, out, { ...ctx, pointer }); return; }
-  const item = { role, ref: refOf(el), name: clip(nameOf(el, role), 150), props: props(el, role), children: [] };
+  const container = isContainer(el, role);
+  // Its text comes with its content: only a name the page gave it.
+  const name = container ? norm(el.getAttribute('aria-label') || el.getAttribute('title') || '') : nameOf(el, role);
+  const item = { role, ref: refOf(el), name: clip(name, 150), props: props(el, role), children: [] };
   if (isToggle(el) && !el.getAttribute('aria-label') && !el.getAttribute('title')) { const t = adjacentText(el); if (t && ctx.used) ctx.used.add(t); }
   if (role === 'link') { const h = hrefOf(el); if (h) item.href = h; }
   const value = valueOf(el, role);
@@ -435,7 +444,7 @@ function visit(el, out, ctx) {
     const opts = [...el.options];
     for (const o of opts.slice(0, 25)) item.children.push({ role: 'option', ref: refOf(o), name: clip(norm(o.text), 80), props: o.selected ? ' [selected]' : '', children: [] });
     if (opts.length > 25) item.children.push({ text: `… ${opts.length - 25} more options (use select_option with the value or label)` });
-  } else if (!LEAF.has(role)) {
+  } else if (container || !LEAF.has(role)) {
     walk(el, item.children, { ...ctx, pointer, noText: ctx.noText || role === 'heading' });
   }
   out.push(item);

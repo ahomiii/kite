@@ -119,6 +119,7 @@ final class ChromiumWebView: KiteWebView {
         ArdiaCore.set(pageObject, "delegate", nil)
         page.view?.removeFromSuperview()
         page.closeNow?()
+        WebKitPrivate.releaseScripts(of: self)
     }
 
     // MARK: View
@@ -848,6 +849,20 @@ final class ChromiumWebView: KiteWebView {
         onAudioChanged?(audible)
     }
 
+    /// The page uses the camera, the microphone or shares the screen (`tab:didChangeMediaAccess:`). WebKit's own page
+    /// behind this view never does, so its properties answer for the Chromium page (TabLifecycle never sleeps such a tab).
+    private var usesCamera = false, usesMicrophone = false
+    private(set) var sharesScreen = false
+    override var cameraCaptureState: WKMediaCaptureState { usesCamera ? .active : .none }
+    override var microphoneCaptureState: WKMediaCaptureState { usesMicrophone ? .active : .none }
+
+    fileprivate func mediaAccessChanged(_ access: [String: Any]) {
+        let isOn = { (key: String) in (access[key] as? NSNumber)?.boolValue ?? false }
+        for key in ["cameraCaptureState", "microphoneCaptureState"] { willChangeValue(forKey: key) }
+        (usesCamera, usesMicrophone, sharesScreen) = (isOn("camera"), isOn("microphone"), isOn("screen"))
+        for key in ["microphoneCaptureState", "cameraCaptureState"] { didChangeValue(forKey: key) }
+    }
+
     fileprivate func pictureInPictureChanged(active: Bool) {
         isInPictureInPicture = active
         onPictureInPicture?(active)
@@ -992,6 +1007,11 @@ final class ChromiumWebView: KiteWebView {
         @objc(tab:didChangePictureInPicture:)
         func tab(_ tab: AnyObject, didChangePictureInPicture state: NSDictionary) {
             owner?.pictureInPictureChanged(active: (state["active"] as? NSNumber)?.boolValue ?? false)
+        }
+
+        @objc(tab:didChangeMediaAccess:)
+        func tab(_ tab: AnyObject, didChangeMediaAccess access: NSDictionary) {
+            owner?.mediaAccessChanged(access as? [String: Any] ?? [:])
         }
 
         /// The page opened a file chooser: an agent's upload_file files (nil: the engine's own chooser).

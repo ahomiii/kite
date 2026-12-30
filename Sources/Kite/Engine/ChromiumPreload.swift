@@ -306,11 +306,24 @@ enum ChromiumSleep {
     }
     private static var slept: [UUID: Entry] = [:]
 
+    /// Asks the engine to put a page to sleep that nobody chose to: Chromium's own rules for it, and Ardia's (a call,
+    /// an upload or download under way, a live connection, something typed, a page that asks before leaving). False:
+    /// it stays awake. `sleep` then keeps the page, which is discarded already. How long the tab was unused is Kite's
+    /// to say (TabLifecycle), so the engine is not asked to wait longer.
+    static func sleepIfUnused(_ view: ChromiumWebView) -> Bool {
+        guard let kept = view.page.sleepIfUnused?(for: 0) else { return true }   // an engine without it: as before
+        if view.page.discarded == true { return true }
+        lastKept = kept.map(\.intValue)
+        return false
+    }
+    /// Why the last page that stayed awake did (the engine's numbers).
+    private(set) static var lastKept: [Int] = []
+
     /// Puts `webView` to sleep for `tab`; false when it isn't a Chromium page or the engine refused.
     static func sleep(_ webView: WKWebView, tab: Tab) -> Bool {
         guard let view = webView as? ChromiumWebView, !(view.page.closed ?? true) else { return false }
         prune()
-        guard view.page.discard?() == true || view.page.discarded == true else { return false }
+        guard view.page.discarded == true || view.page.discard?() == true || view.page.discarded == true else { return false }
         slept[tab.id] = Entry(tab: tab, view: view)
         return true
     }

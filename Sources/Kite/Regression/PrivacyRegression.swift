@@ -9,7 +9,7 @@ import WebKit
 enum PrivacyRegression {
     // Longer than usual before a case counts as hung: on a busy Mac a new process (WebKit's network process, another
     // Kite) can take over ten seconds to start.
-    static let group = RegressionGroup(name: "privacy", cases: (dataCases + pageCases + windowCases).map { item in
+    static let group = RegressionGroup(name: "privacy", cases: (dataCases + pageCases + windowCases + EngineDefectCases.cases).map { item in
         RegressionCase(item.id, item.bug, engine: item.engine, timeout: max(item.timeout, 40) + 40) { t in
             await PrivacySupport.engineStarts(t)
             await item.body(t)

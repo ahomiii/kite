@@ -122,6 +122,11 @@ enum ChromiumBoot {
             enabled = enabled.filter { !names.contains($0.prefix { $0 != ":" }) } + added
         }
         #endif
+        // The engine sends Global Privacy Control only when told to (its own setting for it is off, and Kite's script for
+        // WebKit pages doesn't run in Chromium ones). It is read at the start: a change counts from the next one.
+        if UserDefaults.standard.object(forKey: "globalPrivacyControl") == nil || UserDefaults.standard.bool(forKey: "globalPrivacyControl") {
+            enabled.append("GlobalPrivacyControlForce")
+        }
         var args = [CommandLine.arguments.first ?? "Kite"]
         let dataDir = EngineStore.userDataDirectory
         try? FileManager.default.createDirectory(at: dataDir, withIntermediateDirectories: true)
@@ -233,6 +238,8 @@ final class ChromiumEngineDelegate: NSObject {
         ChromiumDownloads.shared.start()                       // downloads in Kite's list, into Kite's folder
         ChromiumPreload.start()                                // link presses, the profile's preloading per mode
         WebsiteDarkMode.applyToChromium()                      // forced dark mode, before the first tab paints
+        ChromiumData.start()                                   // what was deleted while Chromium didn't run
+        ChromiumPermissions.start()                            // the engine's site permissions follow Kite's
         ChromiumLogins.start(ChromiumRuntime.shared)           // the engine's own password manager off; WebKit's cookies over
         NSLog("Kite: Chromium started (AppKit finished launching \(appFinishedLaunchingFirst ? "before" : "after") the engine)")
         if appFinishedLaunchingFirst {
@@ -260,13 +267,26 @@ final class ChromiumEngineDelegate: NSObject {
         return ChromiumRuntime.shared.windowDelegate.windowForNewBrowser(isPrivate: isPrivate)
     }
 
+    /// The same from Ardia's engine after 0.2.53, which also says where the page wants the window.
+    @objc(engineWindowForNewBrowserOfProfile:type:frame:)
+    func engineWindowForNewBrowser(ofProfile profile: AnyObject, type: String, frame: NSRect) -> AnyObject? {
+        engineWindowForNewBrowser(ofProfile: profile, type: type)
+    }
+
+    /// The engine calls its delegate without asking whether it has the method, and engines update by themselves: one
+    /// that calls something this Kite doesn't know would end Kite. Such a call does nothing instead (nil, 0, false).
+    override func forwardingTarget(for selector: Selector!) -> Any? {
+        NSLog("Kite: the engine called \(NSStringFromSelector(selector)), which this Kite doesn't know")
+        return UnknownEngineCalls.shared
+    }
+
     @objc(engine:permissionRequest:tab:)
     func engine(_ engine: AnyObject, permissionRequest request: NSDictionary, tab: AnyObject) {
         ChromiumPermissions.request(request as? [String: Any] ?? [:], tab: tab)
     }
 
     @objc(engine:permissionRequestDismissed:)
-    func engine(_ engine: AnyObject, permissionRequestDismissed requestId: String) {}
+    func engine(_ engine: AnyObject, permissionRequestDismissed requestId: String) { ChromiumPermissions.dismissed(requestId) }
 
     @objc(engine:extensionSidePanel:tab:)
     func engine(_ engine: AnyObject, extensionSidePanel panel: NSDictionary, tab: AnyObject) {}
@@ -302,6 +322,16 @@ final class ChromiumEngineDelegate: NSObject {
 
     @objc(engine:castRoutes:profile:)
     func engine(_ engine: AnyObject, castRoutes routes: NSArray, profile: AnyObject) {}
+}
+
+/// Answers every message with nothing (ChromiumEngineDelegate.forwardingTarget).
+private final class UnknownEngineCalls: NSObject {
+    nonisolated(unsafe) static let shared = UnknownEngineCalls()
+
+    override class func resolveInstanceMethod(_ selector: Selector!) -> Bool {
+        let nothing: @convention(block) (AnyObject) -> UnsafeRawPointer? = { _ in nil }
+        return class_addMethod(self, selector, imp_implementationWithBlock(nothing), "@@:")
+    }
 }
 
 /// Kite's NSApplication behaviour (KiteApplication) on Chromium's NSApplication, and quitting through the engine.
@@ -362,33 +392,5 @@ enum KiteApplicationHooks {
         app.delegate?.applicationWillTerminate?(note)
         NotificationCenter.default.post(note)
         ChromiumRuntime.shared.engine?.quit?()
-    }
-}
-
-/// Permission requests from Chromium pages (camera, microphone, location, notifications …), answered with
-/// Kite's site permissions UI.
-@MainActor
-enum ChromiumPermissions {
-    static func request(_ request: [String: Any], tab: AnyObject) {
-        guard let id = request["id"] as? String ?? request["requestId"] as? String else { return }
-        let kinds = (request["permissions"] as? [String]) ?? (request["types"] as? [String]) ?? (request["type"] as? String).map { [$0] } ?? []
-        let origin = request["origin"] as? String ?? ""
-        guard let view = ChromiumWebView.find(page: tab), let window = view.window else {
-            ArdiaCore.engineStatics?.resolvePermission?(id, result: "deny", remember: false)
-            return
-        }
-        let host = URL(string: origin)?.host ?? origin
-        let what = kinds.map { $0.replacingOccurrences(of: "_", with: " ") }.joined(separator: ", ")
-        let alert = NSAlert()
-        alert.messageText = "Allow \(host) to use \(what.isEmpty ? "this feature" : what)?"
-        if kinds == ["multipleDownloads"] {
-            // Chromium's limit: a page's second download without a click asks first (WebKit tabs have no such limit).
-            alert.messageText = "Allow \(host) to download multiple files?"
-        }
-        alert.addButton(withTitle: "Allow")
-        alert.addButton(withTitle: "Don't Allow")
-        alert.beginSheetModal(for: window) { response in
-            ArdiaCore.engineStatics?.resolvePermission?(id, result: response == .alertFirstButtonReturn ? "allow" : "deny", remember: true)
-        }
     }
 }

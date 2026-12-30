@@ -569,8 +569,14 @@ final class Tab: NSObject {
     /// strip and reloads its page and history when selected again.
     /// `evenIfAudible`: a tab woken ahead of time that nobody opened sleeps again whatever its page does, and
     /// the user's own Sleep Tab (or Vertical's close of a pinned tab) sleeps it whatever it plays.
-    func discard(evenIfAudible: Bool = false) {
+    /// `automatic`: Kite's own idea (unused for long, memory running out). A Chromium page the engine finds busy
+    /// (ChromiumSleep.sleepIfUnused) stays as it is, and so does the tab.
+    func discard(evenIfAudible: Bool = false, automatic: Bool = false) {
         guard let webView, evenIfAudible || !isAudible else { return }
+        if automatic, let view = webView as? ChromiumWebView, !view.kiteCommittedNothing {
+            interactionStateDirty = true
+            guard ChromiumSleep.sleepIfUnused(view) else { return }
+        }
         dropParked()
         resetVideoInspection()
         isCompacted = false

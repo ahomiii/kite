@@ -145,7 +145,10 @@ enum FeatureBridge {
                     let doomed = records.filter { all || names.contains($0.displayName) }
                     let count = doomed.count
                     store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), for: doomed) {
-                        MainActor.assumeIsolated { reply(count, nil) }
+                        MainActor.assumeIsolated {
+                            let done: @MainActor (Bool) -> Void = { reply($0 ? count : nil, $0 ? nil : "Could not delete the data of Chromium tabs.") }
+                            if all { ChromiumData.clear([.siteData, .cache], completion: done) } else { ChromiumData.clear(sites: names.sorted(), completion: done) }
+                        }
                     }
                 }
             }
@@ -252,8 +255,18 @@ enum FeatureBridge {
         if args["cookies"] as? Bool == true { LoginSync.shared.willClearLocally(sites: nil) }   // stays on this Mac
         pending.enter()
         Features.dataStore.removeData(ofTypes: types, modifiedSince: since) { pending.leave() }
+        // Chromium tabs keep theirs in the engine (its history goes with Kite's, its site settings with SitePermissions).
+        var chromiumCleared = true
+        let kinds: [ChromiumData.Kind] = (args["cookies"] as? Bool == true ? [.siteData] : []) + (args["cache"] as? Bool == true ? [.cache] : [])
+        if !kinds.isEmpty {
+            pending.enter()
+            ChromiumData.clear(kinds, since: hours > 0 ? since : nil) { chromiumCleared = $0; pending.leave() }
+        }
         pending.notify(queue: .main) {
-            MainActor.assumeIsolated { reply(historyCleared, historyCleared ? nil : "Could not delete browsing history.") }
+            MainActor.assumeIsolated {
+                let failure = !historyCleared ? "Could not delete browsing history." : !chromiumCleared ? "Could not delete the data of Chromium tabs." : nil
+                reply(failure == nil, failure)
+            }
         }
     }
 }

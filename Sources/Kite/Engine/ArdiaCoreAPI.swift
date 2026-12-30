@@ -131,6 +131,9 @@ enum ACAdoption: Int { case refused = 0, adopted = 1, busy = 2 }
     @objc optional func deliverHeldPageMessages()
     @objc optional var securityInfo: [String: Any] { get }
     @objc optional func discard() -> Bool
+    /// Sleeps the page only when nothing in it would be lost. What kept it awake otherwise, as the engine's numbers;
+    /// empty (or 200) when it sleeps now.
+    @objc(sleepIfUnusedFor:) optional func sleepIfUnused(for seconds: TimeInterval) -> [NSNumber]
     @objc optional var discarded: Bool { get }
     @objc optional func unloadKeepingHistory() -> Bool
     @objc optional var frozen: Bool { get set }

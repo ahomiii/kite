@@ -66,6 +66,7 @@ final class BlockerBridge {
 
     func attach(to controller: WKUserContentController, isPrivate: Bool = false) { blocker.attach(to: controller, isPrivate: isPrivate) }
     func detach(from controller: WKUserContentController) { blocker.detach(from: controller) }
+    func forget(_ controller: WKUserContentController) { blocker.forget(controller) }
 
     func prepareMainFrame(url: URL, in controller: WKUserContentController) {
         guard Preferences.shared.adBlocking else { return blocker.finishLink(in: controller) }

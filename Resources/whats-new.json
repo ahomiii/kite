@@ -2,7 +2,7 @@
   "releases": [
     {
       "version": "1.1.0",
-      "date": "",
+      "date": "2026-12-30",
       "highlights": [
         {
           "title": "WebKit or Chromium",
@@ -26,6 +26,9 @@
         }
       ],
       "notes": [
+        "See and change every site permission in Settings, including what sites asked for in Chromium.",
+        "Delete browsing data covers both engines.",
+        "Calls and uploads in background tabs are no longer put to sleep.",
         "Setup runs in your browser window and shows each choice live.",
         "⌥⌘-click a link to open it in a little window, or Shift-click to peek at it.",
         "Links from other apps can open in a little window.",

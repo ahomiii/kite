@@ -271,7 +271,7 @@ extension AgentTools {
         tool("shields", "Shields", "Ad/tracker blocking (Shields) for a site: read it, or turn it up/down (enabled). Reload afterwards.", [
             "tab": tab, "url": string("Site URL (default: the tab's)."), "enabled": boolean("Shields up (true) or down."),
         ], openWorld: false),
-        tool("site_permissions", "Site permissions", "Camera, microphone and location decisions per site. No kind: list all. kind+value sets (allow asks the user first); kind alone reads.", [
+        tool("site_permissions", "Site permissions", "Camera, microphone and location decisions per site (and what Chromium pages ask for: notifications, clipboard, automaticDownloads …). No kind: list all. kind+value sets (allow asks the user first); kind alone reads.", [
             "kind": string("camera, microphone or location.", enum: ["camera", "microphone", "location"]),
             "value": string("allow, block or ask.", enum: ["allow", "block", "ask"]), "origin": string("https://host[:port] (default: the tab's)."), "tab": tab,
         ], openWorld: false),

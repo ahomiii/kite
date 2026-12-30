@@ -242,7 +242,7 @@ function clearBrowsingData() {
     opt('downloads', 'Download history', 'Clears the list of downloads. The files stay on your Mac.', false),
     opt('cookies', 'Cookies and other site data', 'Signs you out of most sites.'),
     opt('cache', 'Cached images and files', 'Frees up space. Some sites may load more slowly on your next visit.'),
-    opt('siteSettings', 'Site settings', 'Camera, microphone and location permissions you gave sites. Always all of them, whatever the time range.', false),
+    opt('siteSettings', 'Site settings', 'Permissions you gave sites, such as camera and location. Always all of them, whatever the time range.', false),
   ];
   return showDialog({ title: 'Delete browsing data', body, ok: 'Delete data', onOpen(dlg, okBtn) {
     const boxes = [...dlg.querySelectorAll('.check')];

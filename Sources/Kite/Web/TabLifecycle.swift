@@ -170,11 +170,14 @@ final class TabLifecycle {
     /// Sleeps the best candidate (`criticalCandidates`); false when there is none.
     @discardableResult
     private func discardOneUnderPressure() -> Bool {
-        guard let tab = criticalCandidates().first, let model = tab.owner else { return false }
-        discard(tab, in: model)
-        guard !tab.isLive else { return false }
-        criticalEpisodeDiscards += 1
-        return true
+        for tab in criticalCandidates() {
+            guard let model = tab.owner else { continue }
+            discard(tab, in: model)
+            if tab.isLive { continue }   // Chromium found the page busy: the next one
+            criticalEpisodeDiscards += 1
+            return true
+        }
+        return false
     }
 
     /// Who sleeps first under critical pressure: never the selected tab, a tab used in the last
@@ -274,7 +277,7 @@ final class TabLifecycle {
 
     /// Puts `tab` to sleep. An agent's off-screen window also lets go of the web view it showed.
     private func discard(_ tab: Tab, in model: BrowserModel) {
-        tab.discard()
+        tab.discard(automatic: true)
         guard tab === model.selectedTab, !tab.isLive else { return }
         (NSApp.delegate as? AppDelegate)?.windows.first { $0.model === model }?.webContainer.show(nil)
     }

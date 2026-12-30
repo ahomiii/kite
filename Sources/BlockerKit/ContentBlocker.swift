@@ -533,6 +533,13 @@ public final class ContentBlocker {
         state.applyLists(activeLists)
     }
 
+    /// The controller's page closed for good: drops what is known about it (its page's address). The caller removes its
+    /// scripts and handlers.
+    public func forget(_ controller: WKUserContentController) {
+        guard state(for: controller) != nil else { return }
+        controllers[ObjectIdentifier(controller)] = nil
+    }
+
     /// Removes everything BlockerKit added to the controller.
     public func detach(from controller: WKUserContentController) {
         guard let state = state(for: controller) else { return }

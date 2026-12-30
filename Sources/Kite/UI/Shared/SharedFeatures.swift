@@ -392,7 +392,7 @@ extension BrowserWindowController {
             && tab.idleSeconds >= Double(minutes) * 60   // awake time: a night asleep is not hours unused
             && !model.isAgentTab(tab) && splitsIfLoaded?.group(for: tab) == nil
             && TabLifecycle.shared.protection(of: tab) == .none {   // same rules as the proactive sleep
-            tab.discard()
+            tab.discard(automatic: true)
         }
     }
 }

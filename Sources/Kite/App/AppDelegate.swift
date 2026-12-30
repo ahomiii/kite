@@ -489,6 +489,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         PasskeyRelay.forgetSites()   // sites where a passkey was used
         Features.dataStore.removeData(ofTypes: [WKWebsiteDataTypeMemoryCache, WKWebsiteDataTypeDiskCache],
                                                 modifiedSince: .distantPast) {}
+        ChromiumData.clear([.cache])   // its history went with Kite's
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

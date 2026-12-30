@@ -40,6 +40,20 @@ enum AgentRegression {
             let listed = await kit.call("list_tabs").rows.first { $0["id"] as? Int == kit.tools.number(tab) }
             t.check(listed != nil && listed?["title"] as? String != "Previous page", "list_tabs too", "\(listed ?? [:])")
         },
+        RegressionCase("dec30 snapshot-focusable-wrapper", "A page inside a focusable box (every GitHub repository) was one cut-off line for agents") { t in
+            let kit = AgentRegressionKit(t)
+            let long = String(repeating: "Some words of a long text. ", count: 20)
+            guard await kit.open("""
+                <!doctype html><title>p</title><main><div tabindex=0 id=pane><h1>Repository</h1><a href=/file>README.md</a><button>Watch</button><p>\(long)last words</p></div>
+                <div onclick="1" id=card>Small card</div><div tabindex=0 id=nested><span>Two</span> <b>parts</b></div></main>
+                """) != nil else { return }
+            let text = await kit.call("snapshot").text
+            for part in ["heading \"Repository\"", "link \"README.md\"", "button \"Watch\""] { t.check(text.contains(part), "the snapshot has \(part)", text) }
+            t.check(!text.contains("clickable \"Repository"), "the box doesn't repeat what it holds", text)
+            t.check(text.contains("clickable \"Small card\"") && text.contains("clickable \"Two parts\""), "a small box is still one control", text)
+            let clicking = await kit.call("snapshot", ["interactive_only": true]).text
+            t.check(clicking.contains("README.md") && clicking.contains("Watch"), "with only the controls too", clicking)
+        },
         RegressionCase("c2446b9a detached-hidden", "wait_for detached succeeded for an element that was only hidden") { t in
             let kit = AgentRegressionKit(t)
             guard let tab = await kit.open("<!doctype html><title>p</title><p id=x style='display:none'>x</p>") else { return }

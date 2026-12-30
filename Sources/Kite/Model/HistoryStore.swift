@@ -427,6 +427,7 @@ final class HistoryStore: @unchecked Sendable {
     /// One transaction for a selection. Report success only after commit, including
     /// when a concurrent history import holds the write lock.
     func delete(urls: [String], completion: @escaping (Bool) -> Void) {
+        DispatchQueue.main.async { MainActor.assumeIsolated { ChromiumData.forgetHistory(of: urls) } }
         remove(completion) {
             var statement: OpaquePointer?
             guard sqlite3_prepare_v2(self.db, "DELETE FROM visits WHERE url = ?1", -1, &statement, nil) == SQLITE_OK,
@@ -446,7 +447,7 @@ final class HistoryStore: @unchecked Sendable {
     /// visit's time is known), it goes.
     func delete(since: Date, completion: @escaping (Bool) -> Void) {
         let start = Int64(min(max((since.timeIntervalSince1970 * 1e6).rounded(.down), 0), 9e18))
-        remove(completion) {
+        remove(alsoInChromium(since: since, completion)) {
             // In the log's microseconds throughout, so a page's row and its log agree on which side a visit is.
             self.run("""
                 UPDATE visits SET
@@ -463,6 +464,13 @@ final class HistoryStore: @unchecked Sendable {
                 """, start)
                 && self.run("DELETE FROM visits WHERE last * 1e6 >= ?1", start)
                 && self.run("DELETE FROM visit_log WHERE time >= ?1", start)
+        }
+    }
+
+    /// Chromium tabs leave a history of their own in the engine: it goes with Kite's. `completion` hears of both.
+    private func alsoInChromium(since: Date?, _ completion: @escaping (Bool) -> Void) -> (Bool) -> Void {
+        { cleared in   // on the main queue (`remove`)
+            MainActor.assumeIsolated { ChromiumData.clear([.history], since: since) { completion(cleared && $0) } }
         }
     }
 
@@ -493,7 +501,7 @@ final class HistoryStore: @unchecked Sendable {
     }
 
     func clear(completion: @escaping (Bool) -> Void = { _ in }) {
-        remove(completion) {
+        remove(alsoInChromium(since: nil, completion)) {
             // All of history: also the damaged files set aside earlier.
             let folder = self.file.deletingLastPathComponent()
             for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []

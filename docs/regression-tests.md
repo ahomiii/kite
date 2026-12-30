@@ -1312,3 +1312,11 @@ Every bug fixed in Kite since its first build, and the test that keeps it fixed.
 | 9.1 | 2026-12-30 | dec30 | mac | The whole sample files were sent every day, and a full pointer file was never sent (over the size limit) | `dec30 only-new-samples-sent` |
 | 9.2 | 2026-12-30 | dec30 | mac | The pointer net was worse than the rule it is given, and useless movements pushed out the useful ones | `dec30 pointer-net-learns`; PointerPredictSelfTest (one of eight stored) |
 | 9.4 | 2026-12-30 | dec30 | mac | A new space couldn't be named with a page open: the first letter gave the keyboard back to the page (every text field in a popover) | `dec30 name-a-space` |
+| 9.5 | 2026-12-30 | dec30 | mac | Allow in a Chromium tab's permission prompt never allowed anything (camera, location, notifications …) | `dec30 chromium-allow` |
+| 9.6 | 2026-12-30 | dec30 | mac | The next Ardia engine calls Kite with a method it didn't have, which would have quit Kite when a page opened a window | `dec30 unknown-engine-call` |
+| 9.7 | 2026-12-30 | dec30 | mac | Deleting browsing data left the history, cookies, storage and cache of Chromium tabs | `dec30 chromium-data-deleted`, `dec30 chromium-data-deleted-later` |
+| 9.8 | 2026-12-30 | dec30 | mac | Chromium tabs didn't send Global Privacy Control although the setting was on | `dec30 chromium-gpc` |
+| 9.9 | 2026-12-30 | dec30 | mac | A Chromium tab with a silent call, a live connection or the camera on was put to sleep | `dec30 chromium-call-stays-awake` |
+| 9.10 | 2026-12-30 | dec30 | mac | What Chromium tabs were allowed or refused was stored for good, unseen | `dec30 chromium-permissions-listed`, `dec30 permission-prompt-withdrawn` |
+| 9.11 | 2026-12-30 | dec30 | mac | Every closed or sleeping tab left its scripts and last address in memory, private windows too | `dec30 closed-tab-scripts-freed` |
+| 9.12 | 2026-12-30 | dec30 | mac | Agents saw a page inside a focusable box (every GitHub repository) as one cut-off line | `dec30 snapshot-focusable-wrapper` |
