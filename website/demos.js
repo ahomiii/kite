@@ -344,14 +344,14 @@
     });
   })();
 
-  // ---------- 3. Settings ▸ Browser engine on Automatic, then the engine each site got ----------
+  // ---------- 3. Settings ▸ Browser engine on Automatic, then the engine each site got (vertical tabs) ----------
   (() => {
     const stage = document.getElementById('demoEngine');
     if (!stage) return;
     const SITES = [
-      { t: 'Settings', c: 'transparent', url: 'kite://settings/engine' },
-      { t: 'Stream', c: '#c8283c', g: 'play', url: 'stream.example/watch', engine: 'WebKit', memory: '186 MB' },
-      { t: 'Whiteboard', c: '#6a55d8', g: 'doc', url: 'board.example/launch', engine: 'Chromium', memory: '242 MB' },
+      { t: 'Settings', url: 'kite://settings', icon: '<img src="assets/kite-logo.svg" alt="">' },
+      { t: 'Popcorn', url: 'popcorn.example', icon: '<i style="background:#d81f2a">P</i>', engine: 'WebKit', memory: '186 MB' },
+      { t: 'Speed Test', url: 'speedtest.example', icon: `<i style="background:#2b62d9">${g('clock')}</i>`, engine: 'Chromium', memory: '242 MB' },
     ];
     const MODES = [
       ['WebKit', 'Apple’s engine, as in Safari. Uses the least battery and memory.'],
@@ -361,20 +361,56 @@
     const settings = `<div class="eng-set"><h4>Browser engine</h4><div class="eng-group">
         ${MODES.map(([t, d]) => `<div class="eng-mode"><span>${t}<small>${d}</small></span><i></i></div>`).join('')}
         <div class="eng-now"><span></span><b>Relaunch Kite</b></div></div></div>`;
-    const stream = `<div class="eng-stream"><div class="eng-play">${g('pause')}<span><i></i></span>${g('volume')}${g('full')}</div></div>`;
-    const note = (x, y, c, r, t) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect width="124" height="104" rx="4" fill="${c}"/><text x="13" y="28">${t}</text><path d="M13 48h92M13 62h76M13 76h54" stroke="#0004" stroke-width="5" stroke-linecap="round"/></g>`;
-    const board = `<svg class="eng-board" viewBox="0 0 758 397" aria-hidden="true">
-        <defs><pattern id="engDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#3a3a40"/></pattern></defs>
-        <rect width="758" height="397" fill="#1a1a1d"/><rect width="758" height="397" fill="url(#engDots)"/>
-        <path d="M226 188C268 188 262 128 304 128M430 128C486 128 470 214 530 214M226 206C280 210 260 292 304 292" fill="none" stroke="#a9a9b2" stroke-width="2.5"/>
-        ${note(100, 144, '#f6cf66', -2, 'Launch')}${note(306, 78, '#8fc7ff', 1.5, 'Website')}${note(532, 162, '#93dba6', -1, 'Ship it')}${note(306, 240, '#f7a3bd', 2, 'Video')}</svg>`;
-    const s = new Scene(stage, win({ tabs: SITES.map((x, i) => ({ ...x, on: !i })), url: SITES[0].url })
-      + '<div class="eng-card"><b></b><span class="h"></span><span class="m"></span><span class="e"></span></div>');
-    const frame = s.$('.win'), view = s.$('.view'), url = s.$('.txt'), card = s.$('.eng-card'), tabs = s.$$('.tab');
+
+    // A streaming site: a film up front, then a row of posters.
+    const poster = (sky, art, title, ink = '#fff') => `<svg viewBox="0 0 96 132" aria-hidden="true"><rect width="96" height="132" fill="${sky}"/>${art}<text x="48" y="121" text-anchor="middle" fill="${ink}">${title}</text></svg>`;
+    const posters = [
+      poster('#123a5c', '<circle cx="60" cy="40" r="17" fill="#f6e3b4"/><path d="M0 74q12-7 24 0t24 0 24 0 24 0v58H0z" fill="#1c6a8c"/><path d="M0 90q12-7 24 0t24 0 24 0 24 0v42H0z" fill="#0e4663"/><path d="M34 72h30l-6 10H40zM48 44v26M48 46l15 20H48z" fill="#f2f0ea" stroke="#f2f0ea"/>', 'Tide'),
+      poster('#e88a3c', '<circle cx="34" cy="42" r="15" fill="#fff0c9"/><path d="M0 84q30-26 58-6t38-4v58H0z" fill="#b9502a"/><path d="M0 102q34-18 96 2v28H0z" fill="#7a2f22"/>', 'Dune Road'),
+      poster('#2a1c4e', '<path d="M8 132V66h16v66M28 132V44h18v88M50 132V58h14v74M68 132V34h20v98" fill="#5d43a8"/><path d="M33 54h3M40 54h3M33 66h3M40 78h3M73 44h3M80 56h3M73 68h3M55 68h3M13 76h3" stroke="#ffd978" stroke-width="4"/><path d="M0 102h96v30H0z" fill="#170f30"/>', 'Neon 9'),
+      poster('#153b2e', '<path d="M20 92l16-44 16 44zM44 96l18-56 18 56zM2 98l14-36 14 36z" fill="#2f7a58"/><path d="M0 92h96v40H0z" fill="#0c241c"/><circle cx="74" cy="26" r="8" fill="#d8f0df"/>', 'Pines'),
+      poster('#d9d4c7', '<path d="M48 22c14 12 16 32 10 52H38c-6-20-4-40 10-52z" fill="#c8362f"/><circle cx="48" cy="48" r="7" fill="#22304a"/><path d="M38 66l-11 16 13-5zM58 66l11 16-13-5zM42 78h12l-6 18z" fill="#22304a"/>', 'Liftoff', '#22304a'),
+    ].join('');
+    const stream = `<div class="eng-pop"><div class="pop-top"><b>popcorn</b><span>Home</span><span>Series</span><span>Films</span>${g('search')}<i></i></div>
+        <div class="pop-hero"><strong>The Valley</strong><div><b>${g('play')}Play</b><span>More info</span></div></div>
+        <p>Trending now</p><div class="pop-row">${posters}</div></div>`;
+
+    // A benchmark: a dial that runs up to its score.
+    const TOP = 40, A0 = -210, SPAN = 240;
+    const point = (value, r) => {
+      const a = (A0 + SPAN * value / 50) * Math.PI / 180;
+      return [180 + r * Math.cos(a), 170 + r * Math.sin(a)].map((v) => v.toFixed(1)).join(' ');
+    };
+    const ticks = Array.from({ length: 26 }, (_, i) => `<path d="M${point(i * 2, 126)}L${point(i * 2, i % 5 ? 118 : 110)}" stroke="${i % 5 ? '#6f8fdb' : '#dbe6ff'}" stroke-width="${i % 5 ? 2 : 3}"/>`).join('');
+    const digits = [0, 10, 20, 30, 40, 50].map((v) => { const [x, y] = point(v, 91).split(' '); return `<text class="tick" x="${x}" y="${+y + 5}">${v}</text>`; }).join('');
+    const arc = `M${point(0, 142)}A142 142 0 1 1 ${point(50, 142)}`;
+    const bench = `<div class="eng-bench"><h4>Speed Test</h4><svg viewBox="0 0 360 262" aria-hidden="true">
+        <path d="${arc}" fill="none" stroke="#1d3f94" stroke-width="12" stroke-linecap="round"/>
+        <path class="run" d="${arc}" pathLength="50" stroke-dasharray="0 100" fill="none" stroke="#7fe0b0" stroke-width="12" stroke-linecap="round"/>
+        ${ticks}${digits}<g class="needle"><path d="M180 164.5L250 170 180 175.5z" fill="#fff"/></g><circle cx="180" cy="170" r="11" fill="#fff"/>
+        <text class="score" x="180" y="240"></text></svg></div>`;
+
+    const s = new Scene(stage, `<div class="win ts-win eng-win">
+      <div class="ts-side">
+        <div class="ts-tools"><span class="lights"><i></i><i></i><i></i></span><span class="tsb">${g('search')}</span>${svg('back')}${svg('fwd')}</div>
+        <div class="ts-address"><span></span>${svg('reload')}</div>
+        <div class="ts-space">${g('person')}Personal</div>
+        <div class="ts-tab eng-new"><em>+</em>New Tab</div>
+        ${SITES.map((site) => `<div class="ts-tab eng-tab">${site.icon}${site.t}</div>`).join('')}
+      </div>
+      <div class="ts-page"></div>
+    </div><div class="eng-card"><b></b><span class="h"></span><span class="m"></span><span class="e"></span></div>`);
+    const frame = s.$('.win'), page = s.$('.ts-page'), url = s.$('.ts-address span'), card = s.$('.eng-card'), tabs = s.$$('.eng-tab');
+    const dial = (value) => {
+      s.$('.needle').setAttribute('transform', `rotate(${A0 + SPAN * value / 50} 180 170)`);
+      s.$('.run').setAttribute('stroke-dasharray', value + ' 100');
+      s.$('.score').textContent = value.toFixed(1);
+    };
     const front = (i) => {
       tabs.forEach((tab, n) => tab.classList.toggle('on', n === i));
       url.textContent = SITES[i].url;
-      view.innerHTML = [settings, stream, board][i];
+      page.innerHTML = [settings, stream, bench][i];
+      if (i === 2) dial(0);
     };
     const choose = (mode, running) => {
       s.$$('.eng-mode').forEach((row, i) => row.classList.toggle('on', i === mode));
@@ -382,10 +418,9 @@
       s.$('.eng-now b').classList.toggle('ready', mode !== running);
     };
     const showCard = (i) => {
-      const site = SITES[i];
-      const lines = [site.t, site.url.split('/')[0], 'Memory usage: ' + site.memory, site.engine];
+      const site = SITES[i], lines = [site.t, site.url, 'Memory usage: ' + site.memory, site.engine];
       [...card.children].forEach((line, n) => { line.textContent = lines[n]; });
-      card.style.left = s.at(tabs[i], 0)[0] + 'px';
+      card.style.top = s.at(tabs[i], 0, 0)[1] + 'px';
       card.classList.add('show');
     };
     const reset = () => {
@@ -393,16 +428,20 @@
       frame.classList.remove('relaunch');
       front(0);
       choose(0, 0);
-      if (reduce) { front(2); showCard(2); }
+      if (reduce) { front(2); dial(TOP); showCard(2); }
     };
     async function visit(i) {
       await s.move(tabs[i], 620);
       await s.click(tabs[i]);
       front(i);
-      await s.wait(520);
+      const run = i === 2 ? bg(s.tween(1700, (u) => dial(TOP * u), (u) => 1 - Math.pow(1 - u, 3))) : null;
+      await s.wait(560);
       showCard(i);
-      await s.wait(2100);
+      await run;
+      await s.wait(i === 2 ? 900 : 2000);
       card.classList.remove('show');
+      await s.move([s.x - 6, s.y + 150], 420);
+      await s.wait(1300);
     }
     run(s, reset, async () => {
       const row = s.$$('.eng-mode')[1];
