@@ -305,8 +305,9 @@ html:has(.windows.slides:hover) { overscroll-behavior-x: none; }
 .w-s { font: 400 14px var(--text); letter-spacing: -0.005em; }
 .w-c { font: 600 13.5px var(--text); letter-spacing: 0; }
 .w-s.w-semi { font-weight: 600; }
+.window .w-white { fill: #fff; }
 .window .w-mid { fill: #b4b4b6; }
-.window .w-dim { fill: #8e8e90; }
+.w-dim, .window .w-dim { fill: #8e8e90; }
 .w-n, .w-m, .w-b, .w-h { font-family: "Window Inter", var(--text); letter-spacing: 0; }
 .window :is(.w-n, .w-m, .w-b, .w-h) { fill: #fff; }
 .w-n { font-size: 17.6px; font-weight: 600; }
@@ -460,6 +461,7 @@ html:has(.windows.slides:hover) { overscroll-behavior-x: none; }
 .feature h3 { font-size: clamp(32px, 3.6vw, 46px); line-height: 1.05; margin-bottom: 20px; }
 .feature .copy p { color: var(--muted); margin: 0 0 18px; text-wrap: pretty; }
 .feature .copy p.hint, .feature .copy p.note { font-size: 15px; color: var(--faint); }
+.feature .note a { color: var(--paper); text-underline-offset: 3px; }
 .demo { min-width: 0; }
 
 /* Open source */

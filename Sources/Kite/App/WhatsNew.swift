@@ -9,6 +9,8 @@ enum WhatsNew {
     struct Release: Equatable {
         let version: String
         let date: String
+        /// The biggest changes, each with a title and a line of its own, shown above the notes.
+        var highlights: [[String: String]] = []
         let notes: [String]
     }
 
@@ -32,15 +34,16 @@ enum WhatsNew {
         return parsed
     }
 
-    /// `{"releases": [{"version": "1.1.0", "date": "2026-12-21", "notes": ["…"]}]}`; entries
-    /// without a version or notes are skipped.
+    /// `{"releases": [{"version": "1.1.0", "date": "2026-12-21", "highlights": [{"title": "…", "text": "…"}],
+    /// "notes": ["…"]}]}`, the most important first; entries without a version or notes are skipped.
     static func parse(_ data: Data) -> [Release] {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let list = root["releases"] as? [[String: Any]] else { return [] }
         return list.compactMap { item in
             guard let version = item["version"] as? String, !version.isEmpty,
                   let notes = item["notes"] as? [String], !notes.isEmpty else { return nil }
-            return Release(version: version, date: item["date"] as? String ?? "", notes: notes)
+            return Release(version: version, date: item["date"] as? String ?? "",
+                           highlights: item["highlights"] as? [[String: String]] ?? [], notes: notes)
         }
     }
 
@@ -69,7 +72,7 @@ enum WhatsNew {
 
     /// For `settings.get`.
     static func json() -> [String: Any] {
-        ["releases": releases.map { ["version": $0.version, "date": $0.date, "notes": $0.notes] as [String: Any] },
+        ["releases": releases.map { ["version": $0.version, "date": $0.date, "highlights": $0.highlights, "notes": $0.notes] as [String: Any] },
          "unseen": unseen() ?? "", "current": currentVersion]
     }
 }

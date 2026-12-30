@@ -138,8 +138,6 @@
         <defs>
           <path id="wChev" fill="#fff" d="M4.2 122.2l195.1 195.1 196.5-196.6-37.9-38-157.8 157.8L43.3 83.7z"/>
           <clipPath id="wPage"><rect width="1212" height="887" rx="8"/></clipPath>
-          <rect id="wActive" x="8" width="214" height="36" rx="12" fill="#39393b"/>
-          <rect id="wActiveGroup" x="28" width="194" height="36" rx="12" fill="#39393b"/>
           <g id="wSidebarChrome">
             <g id="wLights"><circle fill="#ff6059" cx="20.1" cy="24.2" r="7.1"/><circle fill="#ffbd44" cx="43.3" cy="24.2" r="7.1"/><circle fill="#28ca42" cx="66.5" cy="24.2" r="7.1"/></g>
             <g class="w-line" stroke="#b9b9bb">
@@ -154,7 +152,9 @@
             <path class="w-line" stroke="#8e8e90" d="M26 163.6v11.2M20.4 169.2h11.2"/>
             <text class="w-s w-dim" x="44.7" y="174.1">New Tab</text>
             <path fill="#b4b4b6" fill-rule="evenodd" d="M17.3 875.2h13.4a1.2 1.2 0 0 1 1.2 1.2v1.5a1.2 1.2 0 0 1-1.2 1.2H17.3a1.2 1.2 0 0 1-1.2-1.2v-1.5a1.2 1.2 0 0 1 1.2-1.2ZM17.2 880.2h13.6v7.4a2.3 2.3 0 0 1-2.3 2.3h-9a2.3 2.3 0 0 1-2.3-2.3ZM21.4 881.8a.6.6 0 0 0 0 1.3h5.2a.6.6 0 0 0 0-1.3Z"/>
-            <path class="w-line" stroke="#b4b4b6" d="M205.5 875.8v13.4M198.8 882.5h13.4"/>
+            <path class="w-line" stroke="#b4b4b6" d="M204 875.8v13.4M197.3 882.5h13.4"/>
+            <path fill="#b4b4b6" transform="translate(76 780.5)" d="M26.1 96.5a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8ZM20.6 107.9c0-3 2.4-4.6 5.5-4.6s5.5 1.6 5.5 4.6Z"/>
+            <path fill="#747478" transform="translate(100 780.5)" d="M26 95.8a6.2 6.2 0 1 0 0 12.4c1.2 0 2-.7 2-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.4-.6-.4-1 0-.7.6-1.2 1.4-1.2h1.2a2.5 2.5 0 0 0 2.5-2.5c0-2.7-2.8-4.9-6.2-4.9Zm-2.5 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2.5-1.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2.6 1.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
           </g>
           <g id="wSpacePersonal">
             <path fill="#8e8e90" d="M26.1 96.5a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8ZM20.6 107.9c0-3 2.4-4.6 5.5-4.6s5.5 1.6 5.5 4.6Z"/>
@@ -215,34 +215,30 @@
             <stop offset=".90" stop-color="#9ed1ff"/><stop offset=".912" stop-color="#4a83c0"/>
             <stop offset=".935" stop-color="#193459"/><stop offset="1" stop-color="#06090f"/>
           </radialGradient>
-          <g id="switchOn"><rect width="38" height="22" rx="11" fill="#bcc6f3"/><circle cx="27" cy="11" r="8" fill="#212848"/></g>
-          <g id="switchOff"><rect width="38" height="22" rx="11" fill="#464649"/><circle cx="11" cy="11" r="8" fill="#ddd"/></g>
         </defs>
-          <use href="#wActive" y="230"/>
           <use href="#wSidebarChrome"/>
           <use href="#wSpacePersonal"/>
           <text class="w-s w-mid" x="21.6" y="69.6">moon.trykite.dev</text>
-          <image href="assets/window/openstreetmap.webp" x="18" y="201" width="16" height="16"/><text class="w-s" x="45" y="214">OpenStreetMap</text>
-          <use href="#icoMoon" x="18" y="241"/><text class="w-s" x="45" y="254">Earth’s Moon</text>
-          <g transform="translate(10 278)">
-            <rect width="62" height="26" rx="8" fill="#173322"/>
-            <path class="w-line" stroke="#6fe097" d="M8 11l4 4 4-4"/>
-            <text class="w-c" style="fill:#6fe097" x="24" y="18">Work</text>
-            <text class="w-c w-mid" x="72" y="18">2</text>
-            <path stroke="#6fe097" stroke-width="2" stroke-linecap="round" d="M12 27v80"/>
+          <image href="assets/window/openstreetmap.webp" x="18" y="201" width="16" height="16"/><text class="w-s" x="44" y="214">OpenStreetMap</text>
+          <g>
+            <rect x="8.5" y="231.5" width="211" height="116.5" rx="12" fill="#14241a" stroke="#234e33"/>
+            <g transform="translate(26 250.0)" stroke="#86dba0" stroke-width="2" stroke-linejoin="round"><path fill="#426e52" d="M-5.4 8.6Q-7.4 8.6 -7.9 6.7L-10.8 -3.5Q-11.4 -5.4 -11.0 -5.7L-10.7 -5.9Q-10.4 -6.2 -8.9 -6.2L-7.4 -6.2Q-5.9 -6.2 -5.1 -5.7L-4.3 -5.2Q-3.5 -4.7 -1.8 -4.7L-0.2 -4.7Q1.5 -4.7 1.8 -4.4L2.1 -4.0Q2.5 -3.7 3.2 -1.9L6.7 6.8Q7.4 8.6 5.4 8.6Z"/><path fill="#1f3a29" d="M-3.9 -0.4Q-3.1 -2.5 -0.8 -2.5L9.0 -2.5Q11.3 -2.5 10.5 -0.4L8.1 6.5Q7.4 8.6 5.2 8.6L-5.2 8.6Q-7.4 8.6 -6.6 6.6Z"/></g>
+            <text class="w-s w-semi w-white" x="44" y="255.0">Work</text>
+            <path class="w-line" stroke="#8b919b" d="M86 248.5l3.5 3.5 3.5-3.5"/>
+            <use href="#icoMdn" x="34" y="279.0"/><text class="w-s" x="60" y="292.0">MDN Web Docs</text>
+            <use href="#icoGithub" x="34" y="320.0"/><text class="w-s" x="60" y="333.0">GitHub - WebKit/We…</text>
           </g>
-          <use href="#icoMdn" x="34" y="317"/><text class="w-s" x="61" y="330">MDN Web Docs</text>
-          <use href="#icoGithub" x="34" y="357"/><text class="w-s" x="61" y="370">GitHub - WebKit/We…</text>
-          <g transform="translate(10 398)">
-            <rect width="84" height="26" rx="8" fill="#132b46"/>
-            <path class="w-line" stroke="#8dc8ff" d="M8 11l4 4 4-4"/>
-            <text class="w-c" style="fill:#8dc8ff" x="24" y="18">Reading</text>
-            <text class="w-c w-mid" x="94" y="18">2</text>
-            <path stroke="#8dc8ff" stroke-width="2" stroke-linecap="round" d="M12 27v80"/>
+          <g>
+            <rect x="8.5" y="353.5" width="211" height="116.5" rx="12" fill="#151f30" stroke="#26416c"/>
+            <g transform="translate(26 372.0)" stroke="#97bfff" stroke-width="2" stroke-linejoin="round"><path fill="#4c638f" d="M-5.4 8.6Q-7.4 8.6 -7.9 6.7L-10.8 -3.5Q-11.4 -5.4 -11.0 -5.7L-10.7 -5.9Q-10.4 -6.2 -8.9 -6.2L-7.4 -6.2Q-5.9 -6.2 -5.1 -5.7L-4.3 -5.2Q-3.5 -4.7 -1.8 -4.7L-0.2 -4.7Q1.5 -4.7 1.8 -4.4L2.1 -4.0Q2.5 -3.7 3.2 -1.9L6.7 6.8Q7.4 8.6 5.4 8.6Z"/><path fill="#22354f" d="M-3.9 -0.4Q-3.1 -2.5 -0.8 -2.5L9.0 -2.5Q11.3 -2.5 10.5 -0.4L8.1 6.5Q7.4 8.6 5.2 8.6L-5.2 8.6Q-7.4 8.6 -6.6 6.6Z"/></g>
+            <text class="w-s w-semi w-white" x="44" y="377.0">Reading</text>
+            <path class="w-line" stroke="#8b919b" d="M107 370.5l3.5 3.5 3.5-3.5"/>
+            <image href="assets/window/gutenberg.webp" x="34" y="401.0" width="16" height="16"/><text class="w-s" x="60" y="414.0">Free eBooks | Proje…</text>
+            <image href="assets/window/wikipedia.webp" x="34" y="442.0" width="16" height="16"/><text class="w-s" x="60" y="455.0">Kite</text>
           </g>
-          <image href="assets/window/gutenberg.webp" x="34" y="437" width="16" height="16"/><text class="w-s" x="61" y="450">Free eBooks | Project…</text>
-          <image href="assets/window/wikipedia.webp" x="34" y="477" width="16" height="16"/><text class="w-s" x="61" y="490">Kite</text>
-          <image href="assets/window/wikipedia.webp" x="18" y="517" width="16" height="16"/><text class="w-s" x="45" y="530">Moon</text>
+          <rect x="8" y="476.0" width="212" height="36" rx="12" fill="#39393b"/>
+          <use href="#icoMoon" x="18" y="486.0"/><text class="w-s" x="44" y="499.0">Earth’s Moon</text>
+          <image href="assets/window/wikipedia.webp" x="18" y="527.0" width="16" height="16"/><text class="w-s" x="44" y="540.0">Moon</text>
           <g transform="translate(230 10)" clip-path="url(#wPage)">
             <path fill="#000" d="M0 0h1212v887H0z"/>
             <text class="w-n" x="32" y="51.9">Menu</text>
@@ -264,30 +260,29 @@
         </svg>
         <!-- 2. Google Earth with horizontal tabs (Teal Atlas and Amber Trip groups) -->
         <svg class="window" viewBox="0 0 1452 907" role="img" aria-label="Google Earth with horizontal tabs" aria-hidden="true">
-          <rect width="1452" height="907" fill="#1f1f23"/>
-          <use href="#wLights" y="-3"/>
-          <rect x="345" y="5" width="185" height="36" rx="10" fill="#39393b"/>
-          <rect x="91" y="8" width="58" height="26" rx="8" fill="#123a40"/>
-          <text x="120" y="26" text-anchor="middle" style="fill:#74e4ec">Atlas</text>
-          <rect x="737" y="8" width="54" height="26" rx="8" fill="#423013"/>
-          <text x="764" y="26" text-anchor="middle" style="fill:#ffcf7a">Trip</text>
-          <path stroke="#65dce5" stroke-width="2" d="M91 41h629"/><path stroke="#ffcf7a" stroke-width="2" d="M737 41h615"/>
-          <image href="assets/window/maps.png" x="166" y="13" width="16" height="16"/><text x="191" y="26">Google Maps</text><path d="M314 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
-          <image href="assets/window/earth-icon.png" x="357" y="13" width="16" height="16"/><text x="382" y="26">Google Earth</text><path d="M499 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
-          <image href="assets/window/openstreetmap.webp" x="550" y="13" width="16" height="16"/><text x="575" y="26">OpenStreetMap</text><path d="M697 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
-          <use href="#icoParks" x="808" y="13"/><text x="833" y="26">National Parks</text><path d="M962 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
-          <use href="#icoFlight" x="994" y="13"/><text x="1019" y="26">Flight Radar</text><path d="M1146 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
-          <use href="#icoWeather" x="1178" y="13"/><text x="1203" y="26">Weather</text><path d="M1327 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
-          <path class="w-line" stroke="#d3d3d5" d="M1377 15v12m-6-6h12m37-3 5 5 5-5"/>
-          <rect y="42" width="1452" height="41" fill="#39393b"/>
-          <rect x="186" y="46" width="1080" height="32" rx="8" fill="#1c1c1d"/>
-          <text x="226" y="67">earth.google.com/web/</text>
-          <g class="w-line" stroke="#d9d9db">
-            <path d="M30 62H16m6-6-6 6 6 6m25-6h14m-6-6 6 6-6 6m43-10a7 7 0 1 0 0 9m-5-9h5v-5"/>
-            <path d="M198 59h14m-14 6h14"/><circle cx="203" cy="59" r="2" fill="#1c1c1d"/><circle cx="208" cy="65" r="2" fill="#1c1c1d"/>
-            <path d="M1207 54l2.5 5.3 5.7.7-4.1 4 .9 5.6-5-2.7-5 2.7.9-5.6-4.1-4 5.7-.7zM1242 54l-7 3v5q0 5 7 9 7-4 7-9v-5z"/>
-            <path d="M1380 54v11m-5-5 5 5 5-5m-12 6v3h14v-3m29-9h15m-15 5h15m-15 5h15"/>
+          <rect width="1452" height="907" fill="#211f24"/>
+          <use href="#wLights" y="-4"/>
+          <rect x="91" y="4" width="72" height="32" rx="8" fill="#1f3b40"/>
+          <text x="101" y="25" style="fill:#90d7e9">Atlas</text><text x="145" y="25" style="fill:#90d7e9">3</text>
+          <rect x="754" y="4" width="62" height="32" rx="8" fill="#42352b"/>
+          <text x="764" y="25" style="fill:#f0b07a">Trip</text><text x="798" y="25" style="fill:#f0b07a">3</text>
+          <path stroke="#4a8894" stroke-width="2" d="M93 39h640"/><path stroke="#8d6a4d" stroke-width="2" d="M756 39h622"/>
+          <rect x="356" y="4" width="184" height="32" rx="8" fill="#3b3b3d"/><path d="M520 16l8 8m0-8-8 8" class="w-line" stroke="#d6d6d9"/>
+          <image href="assets/window/maps.png" x="184" y="12" width="16" height="16"/><text x="210" y="25">Google Maps</text>
+          <image href="assets/window/earth-icon.png" x="368" y="12" width="16" height="16"/><text x="394" y="25">Google Earth</text>
+          <image href="assets/window/openstreetmap.webp" x="560" y="12" width="16" height="16"/><text x="586" y="25">OpenStreetMap</text>
+          <use href="#icoParks" x="837" y="12"/><text x="863" y="25">National Parks</text>
+          <use href="#icoFlight" x="1021" y="12"/><text x="1047" y="25">Flight Radar</text>
+          <use href="#icoWeather" x="1205" y="12"/><text x="1231" y="25">Weather</text>
+          <path class="w-line" stroke="#4b494f" d="M1001 13v14M1185 13v14"/>
+          <path class="w-line" stroke="#b9b9bc" d="M1402 14v12m-6-6h12"/>
+          <rect y="40" width="1452" height="43" fill="#3b3b3d"/>
+          <rect x="192" y="45" width="1068" height="33" rx="8" fill="#1c1c1d"/>
+          <text x="230" y="67">earth.google.com/web/</text>
+          <g class="w-line" stroke="#a9a9ac">
+            <circle cx="19" cy="61" r="5.6"/><path d="M23.2 65.2l3.8 3.8M61 54.5l-6.5 7 6.5 7M91.5 54.5l6.5 7-6.5 7M137.6 57.6a7 7 0 1 0 1.4 5.6M139.4 54.6v4h-4M164 54.5h11v14l-5.5-4.4-5.5 4.4zM1419 55.5h15m-15 6h15m-15 6h15"/>
           </g>
+          <g class="w-line" stroke="#d9d9db"><path d="M203 58h14m-14 7h14"/><circle cx="208" cy="58" r="2" fill="#1c1c1d"/><circle cx="213" cy="65" r="2" fill="#1c1c1d"/><path d="M1243 53.500l-7 3v5q0 5 7 9 7-4 7-9v-5z"/></g>
           <rect y="83" width="1452" height="824" fill="#06090f"/>
           <path class="stars" stroke="#dce8ff" stroke-linecap="round"/>
           <circle cx="748" cy="488" r="362" fill="url(#atmosphere)"/>
@@ -308,31 +303,29 @@
         </svg>
         <!-- 3. The Starry Night in Wikipedia's media viewer (Rose Art History and Violet Playlists groups) -->
         <svg class="window" viewBox="0 0 1452 907" role="img" aria-label="The Starry Night in Wikipedia’s media viewer" aria-hidden="true">
-          <use href="#wActiveGroup" y="307"/>
           <use href="#wSidebarChrome"/>
           <use href="#wSpaceStudio"/>
           <text class="w-s w-mid" x="21.6" y="69.6">en.wikipedia.org</text>
-          <image href="assets/window/figma.png" x="18" y="201" width="16" height="16"/><text class="w-s" x="45" y="214">Figma</text>
-          <image href="assets/window/pinterest.png" x="18" y="241" width="16" height="16"/><text class="w-s" x="45" y="254">Pinterest</text>
-          <g transform="translate(10 278)">
-            <rect width="108" height="26" rx="8" fill="#401e33"/>
-            <path class="w-line" stroke="#ffadd1" d="M8 11l4 4 4-4"/>
-            <text class="w-c" style="fill:#ffadd1" x="25" y="18">Art History</text>
-            <text class="w-c w-mid" x="118" y="18">3</text>
-            <path stroke="#ffadd1" stroke-width="2" stroke-linecap="round" d="M12 27v120"/>
+          <image href="assets/window/figma.png" x="18" y="201" width="16" height="16"/><text class="w-s" x="44" y="214">Figma</text>
+          <image href="assets/window/pinterest.png" x="18" y="242" width="16" height="16"/><text class="w-s" x="44" y="255">Pinterest</text>
+          <g>
+            <rect x="8.5" y="272.5" width="211" height="157.5" rx="12" fill="#2c1521" stroke="#66304c"/>
+            <g transform="translate(26 291.0)" stroke="#ff9fcb" stroke-width="2" stroke-linejoin="round"><path fill="#8a4d6b" d="M-5.4 8.6Q-7.4 8.6 -7.9 6.7L-10.8 -3.5Q-11.4 -5.4 -11.0 -5.7L-10.7 -5.9Q-10.4 -6.2 -8.9 -6.2L-7.4 -6.2Q-5.9 -6.2 -5.1 -5.7L-4.3 -5.2Q-3.5 -4.7 -1.8 -4.7L-0.2 -4.7Q1.5 -4.7 1.8 -4.4L2.1 -4.0Q2.5 -3.7 3.2 -1.9L6.7 6.8Q7.4 8.6 5.4 8.6Z"/><path fill="#472336" d="M-3.9 -0.4Q-3.1 -2.5 -0.8 -2.5L9.0 -2.5Q11.3 -2.5 10.5 -0.4L8.1 6.5Q7.4 8.6 5.2 8.6L-5.2 8.6Q-7.4 8.6 -6.6 6.6Z"/></g>
+            <text class="w-s w-semi w-white" x="44" y="296.0">Art History</text>
+            <path class="w-line" stroke="#8b919b" d="M128 289.5l3.5 3.5 3.5-3.5"/>
+            <rect x="24" y="310.0" width="193" height="36" rx="12" fill="#554049"/>
+            <image href="assets/window/wikipedia.webp" x="34" y="320.0" width="16" height="16"/><text class="w-s" x="60" y="333.0">The Starry Night</text>
+            <use href="#icoMoma" x="34" y="361.0"/><text class="w-s" x="60" y="374.0">MoMA Collection</text>
+            <use href="#icoColor" x="34" y="402.0"/><text class="w-s" x="60" y="415.0">Color Theory</text>
           </g>
-          <image href="assets/window/wikipedia.webp" x="34" y="317" width="16" height="16"/><text class="w-s" x="61" y="330">The Starry Night</text>
-          <use href="#icoMoma" x="34" y="357"/><text class="w-s" x="61" y="370">MoMA Collection</text>
-          <use href="#icoColor" x="34" y="397"/><text class="w-s" x="61" y="410">Color Theory</text>
-          <g transform="translate(10 438)">
-            <rect width="92" height="26" rx="8" fill="#2b1e48"/>
-            <path class="w-line" stroke="#c7b3ff" d="M8 11l4 4 4-4"/>
-            <text class="w-c" style="fill:#c7b3ff" x="25" y="18">Playlists</text>
-            <text class="w-c w-mid" x="102" y="18">2</text>
-            <path stroke="#c7b3ff" stroke-width="2" stroke-linecap="round" d="M12 27v80"/>
+          <g>
+            <rect x="8.5" y="435.5" width="211" height="116.5" rx="12" fill="#211a33" stroke="#483a72"/>
+            <g transform="translate(26 454.0)" stroke="#c7b3ff" stroke-width="2" stroke-linejoin="round"><path fill="#67578f" d="M-5.4 8.6Q-7.4 8.6 -7.9 6.7L-10.8 -3.5Q-11.4 -5.4 -11.0 -5.7L-10.7 -5.9Q-10.4 -6.2 -8.9 -6.2L-7.4 -6.2Q-5.9 -6.2 -5.1 -5.7L-4.3 -5.2Q-3.5 -4.7 -1.8 -4.7L-0.2 -4.7Q1.5 -4.7 1.8 -4.4L2.1 -4.0Q2.5 -3.7 3.2 -1.9L6.7 6.8Q7.4 8.6 5.4 8.6Z"/><path fill="#362b52" d="M-3.9 -0.4Q-3.1 -2.5 -0.8 -2.5L9.0 -2.5Q11.3 -2.5 10.5 -0.4L8.1 6.5Q7.4 8.6 5.2 8.6L-5.2 8.6Q-7.4 8.6 -6.6 6.6Z"/></g>
+            <text class="w-s w-semi w-white" x="44" y="459.0">Playlists</text>
+            <path class="w-line" stroke="#8b919b" d="M112 452.5l3.5 3.5 3.5-3.5"/>
+            <image href="assets/window/spotify.png" x="34" y="483.0" width="16" height="16"/><text class="w-s" x="60" y="496.0">Spotify</text>
+            <image href="assets/window/youtube.png" x="34" y="524.0" width="16" height="16"/><text class="w-s" x="60" y="537.0">YouTube</text>
           </g>
-          <image href="assets/window/spotify.png" x="34" y="477" width="16" height="16"/><text class="w-s" x="61" y="490">Spotify</text>
-          <image href="assets/window/youtube.png" x="34" y="517" width="16" height="16"/><text class="w-s" x="61" y="530">YouTube</text>
           <g transform="translate(230 10)" clip-path="url(#wPage)">
             <rect width="1212" height="887" fill="#101012"/>
             <text x="62" y="46" text-anchor="middle" style="font:small-caps 19px Georgia;fill:white">Wikipedia</text>
@@ -350,118 +343,74 @@
             </g>
           </g>
         </svg>
-        <!-- 4. Kite Settings, Appearance (Coral Daily and Indigo Kite groups). Leo icons from Resources/Pages/kite.js, MPL-2.0, © Brave Software, Inc. -->
+        <!-- 4. Kite Settings, Appearance (Coral Daily and Indigo Kite groups). Icons from Resources/Pages/settings.html. -->
         <svg class="window" viewBox="0 0 1452 907" role="img" aria-label="Kite Settings, Appearance" aria-hidden="true">
-          <use href="#wActiveGroup" y="507"/>
           <use href="#wSidebarChrome"/>
           <use href="#wSpacePersonal"/>
           <text class="w-s w-mid" x="21.6" y="69.6">kite://settings</text>
-          <image href="assets/window/gmail.png" x="18" y="201" width="16" height="16"/><text class="w-s" x="45" y="214">Inbox · Gmail</text>
-          <image href="assets/window/notion.png" x="18" y="241" width="16" height="16"/><text class="w-s" x="45" y="254">Notion</text>
-          <g transform="translate(10 278)">
-            <rect width="68" height="26" rx="8" fill="#3f2416"/>
-            <path class="w-line" stroke="#ffad85" d="M8 11l4 4 4-4"/>
-            <text class="w-c" style="fill:#ffad85" x="25" y="18">Daily</text>
-            <text class="w-c w-mid" x="78" y="18">3</text>
-            <path stroke="#ffad85" stroke-width="2" stroke-linecap="round" d="M12 27v120"/>
+          <image href="assets/window/gmail.png" x="18" y="201" width="16" height="16"/><text class="w-s" x="44" y="214">Inbox · Gmail</text>
+          <image href="assets/window/notion.png" x="18" y="242" width="16" height="16"/><text class="w-s" x="44" y="255">Notion</text>
+          <g>
+            <rect x="8.5" y="272.5" width="211" height="157.5" rx="12" fill="#2e1d13" stroke="#683c1d"/>
+            <g transform="translate(26 291.0)" stroke="#ffab7a" stroke-width="2" stroke-linejoin="round"><path fill="#8f5c3d" d="M-5.4 8.6Q-7.4 8.6 -7.9 6.7L-10.8 -3.5Q-11.4 -5.4 -11.0 -5.7L-10.7 -5.9Q-10.4 -6.2 -8.9 -6.2L-7.4 -6.2Q-5.9 -6.2 -5.1 -5.7L-4.3 -5.2Q-3.5 -4.7 -1.8 -4.7L-0.2 -4.7Q1.5 -4.7 1.8 -4.4L2.1 -4.0Q2.5 -3.7 3.2 -1.9L6.7 6.8Q7.4 8.6 5.4 8.6Z"/><path fill="#4b2f1e" d="M-3.9 -0.4Q-3.1 -2.5 -0.8 -2.5L9.0 -2.5Q11.3 -2.5 10.5 -0.4L8.1 6.5Q7.4 8.6 5.2 8.6L-5.2 8.6Q-7.4 8.6 -6.6 6.6Z"/></g>
+            <text class="w-s w-semi w-white" x="44" y="296.0">Daily</text>
+            <path class="w-line" stroke="#8b919b" d="M86 289.5l3.5 3.5 3.5-3.5"/>
+            <use href="#icoHN" x="34" y="320.0"/><text class="w-s" x="60" y="333.0">Hacker News</text>
+            <image href="assets/window/reddit.png" x="34" y="361.0" width="16" height="16"/><text class="w-s" x="60" y="374.0">Reddit</text>
+            <image href="assets/window/youtube.png" x="34" y="402.0" width="16" height="16"/><text class="w-s" x="60" y="415.0">YouTube</text>
           </g>
-          <use href="#icoHN" x="34" y="317"/><text class="w-s" x="61" y="330">Hacker News</text>
-          <image href="assets/window/reddit.png" x="34" y="357" width="16" height="16"/><text class="w-s" x="61" y="370">Reddit</text>
-          <image href="assets/window/youtube.png" x="34" y="397" width="16" height="16"/><text class="w-s" x="61" y="410">YouTube</text>
-          <g transform="translate(10 438)">
-            <rect width="64" height="26" rx="8" fill="#1b264a"/>
-            <path class="w-line" stroke="#9fc0ff" d="M8 11l4 4 4-4"/>
-            <text class="w-c" style="fill:#9fc0ff" x="25" y="18">Kite</text>
-            <text class="w-c w-mid" x="74" y="18">2</text>
-            <path stroke="#9fc0ff" stroke-width="2" stroke-linecap="round" d="M12 27v80"/>
+          <g>
+            <rect x="8.5" y="435.5" width="211" height="116.5" rx="12" fill="#151f30" stroke="#26416c"/>
+            <g transform="translate(26 454.0)" stroke="#97bfff" stroke-width="2" stroke-linejoin="round"><path fill="#4c638f" d="M-5.4 8.6Q-7.4 8.6 -7.9 6.7L-10.8 -3.5Q-11.4 -5.4 -11.0 -5.7L-10.7 -5.9Q-10.4 -6.2 -8.9 -6.2L-7.4 -6.2Q-5.9 -6.2 -5.1 -5.7L-4.3 -5.2Q-3.5 -4.7 -1.8 -4.7L-0.2 -4.7Q1.5 -4.7 1.8 -4.4L2.1 -4.0Q2.5 -3.7 3.2 -1.9L6.7 6.8Q7.4 8.6 5.4 8.6Z"/><path fill="#22354f" d="M-3.9 -0.4Q-3.1 -2.5 -0.8 -2.5L9.0 -2.5Q11.3 -2.5 10.5 -0.4L8.1 6.5Q7.4 8.6 5.2 8.6L-5.2 8.6Q-7.4 8.6 -6.6 6.6Z"/></g>
+            <text class="w-s w-semi w-white" x="44" y="459.0">Kite</text>
+            <path class="w-line" stroke="#8b919b" d="M78 452.5l3.5 3.5 3.5-3.5"/>
+            <image href="assets/kite-logo.svg" x="34" y="483.0" width="16" height="16"/><text class="w-s" x="60" y="496.0">trykite.dev</text>
+            <rect x="24" y="514.0" width="193" height="36" rx="12" fill="#424b5a"/>
+            <image href="assets/kite-logo.svg" x="34" y="524.0" width="16" height="16"/><text class="w-s" x="60" y="537.0">Settings</text>
           </g>
-          <image href="assets/kite-logo.svg" x="34" y="477" width="16" height="16"/><text class="w-s" x="61" y="490">trykite.dev</text>
-          <image href="assets/kite-logo.svg" x="34" y="517" width="16" height="16"/><text class="w-s" x="61" y="530">Settings</text>
           <g class="settings" transform="translate(230 10)" clip-path="url(#wPage)">
-            <rect width="1212" height="887" fill="#1c1c1d"/>
-            <rect width="244" height="887" fill="#141415"/>
-            <image href="assets/kite-logo.svg" x="22" y="20" width="32" height="32"/>
-            <text x="64" y="45" style="font-size:21px;font-weight:650">Settings</text>
-            <rect x="16" y="68" width="212" height="38" rx="10" fill="#1c1c1d"/>
-            <circle class="w-line" stroke="#bbb" cx="36" cy="86" r="6"/>
-            <path class="w-line" stroke="#bbb" d="M40 90l5 5"/>
-            <text x="56" y="92" class="detail">Search settings</text>
-            <g transform="translate(24 137) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></g></g>
-            <text x="54" y="151">General</text>
-            <rect x="12" y="168" width="220" height="44" rx="10" fill="#2a2b32"/>
-            <g transform="translate(24 181) scale(.75)" color="#bcc6f3"><path fill="currentColor" fill-rule="evenodd" d="M15.166 17c-1.016 0-1.214.207-1.216.21-.067.156.146.774.26 1.107.284.827.638 1.856.033 2.704-.626.877-1.929.979-2.855.979C5.948 22 2 17.794 2 12 2 6.486 6.486 2 12 2s10 4.486 10 10c0 1.857-1.44 5-6.834 5M12 3.667c-4.595 0-8.333 3.738-8.333 8.333 0 4.83 3.246 8.333 7.721 8.333 1.284 0 1.497-.278 1.499-.28.106-.15-.137-.855-.253-1.194-.277-.804-.62-1.804-.04-2.617.58-.815 1.746-.909 2.572-.909 4.079 0 5.167-2.095 5.167-3.333 0-4.595-3.738-8.333-8.333-8.333m5 9.166a1.667 1.667 0 1 1 .001-3.334A1.667 1.667 0 0 1 17 12.833m-3.333-4.166a1.667 1.667 0 1 1 0-3.335 1.667 1.667 0 0 1 0 3.335m-4.999 1.666A1.667 1.667 0 1 1 8.666 7a1.667 1.667 0 0 1 .002 3.334m.832 3.334a1.667 1.667 0 1 1-3.334 0 1.667 1.667 0 0 1 3.334 0"/></g>
-            <text x="54" y="195" class="accent">Appearance</text>
-            <g transform="translate(24 225) scale(.75)" color="#c9c9ca"><path fill="currentColor" fill-rule="evenodd" d="M10.498 2a8.498 8.498 0 1 0 5.843 14.67l4.292 4.291a.8.8 0 1 0 1.131-1.13l-4.367-4.368A8.498 8.498 0 0 0 10.499 2M3.6 10.498a6.898 6.898 0 1 1 13.797 0 6.898 6.898 0 0 1-13.797 0"/></g>
-            <text x="54" y="239">Search</text>
-            <g transform="translate(24 269) scale(.75)" color="#c9c9ca"><path fill="currentColor" fill-rule="evenodd" d="M10.007 10.174a.83.83 0 0 1 1.179 0l1.888 1.888c.137-.036.278-.062.426-.062.92 0 1.667.748 1.667 1.667s-.748 1.666-1.667 1.666a1.67 1.67 0 0 1-1.667-1.666c0-.149.026-.29.063-.427l-1.889-1.888a.833.833 0 0 1 0-1.178M21.59 7.59l-1.285 1.285a8.3 8.3 0 0 1 1.53 4.793c0 4.595-3.74 8.333-8.334 8.333a8.35 8.35 0 0 1-6.21-2.777.833.833 0 1 1 1.242-1.111 6.68 6.68 0 0 0 4.968 2.221 6.674 6.674 0 0 0 6.666-6.666A6.674 6.674 0 0 0 13.5 7a6.66 6.66 0 0 0-5.068 2.336.833.833 0 1 1-1.266-1.083 8.32 8.32 0 0 1 5.501-2.875V3.667h-.834a.833.833 0 0 1 0-1.667h3.334a.833.833 0 1 1 0 1.667h-.833v1.709a8.3 8.3 0 0 1 3.958 1.487l1.286-1.286a.83.83 0 0 1 1.178 0l.833.834a.833.833 0 0 1 0 1.178M6.001 12H1.833a.834.834 0 1 1 0-1.667H6A.833.833 0 0 1 6 12m-2.501.833h5a.833.833 0 0 1 0 1.667h-5a.833.833 0 0 1 0-1.667m.834 2.5h2.5a.833.833 0 1 1 0 1.667h-2.5a.834.834 0 1 1 0-1.667"/></g>
-            <text x="54" y="283">Performance</text>
-            <g transform="translate(24 313) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20.2c.8-3.9 3.8-6.2 7.4-6.2s6.6 2.3 7.4 6.2"/></g></g>
-            <text x="54" y="327">Profiles &amp; sync</text>
-            <g transform="translate(24 371) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.6 3 8.4 7 9.8 4-1.4 7-5.2 7-9.8V6z"/><rect x="9" y="10.8" width="6" height="4.6" rx="1"/><path d="M10.2 10.8V9.6a1.8 1.8 0 0 1 3.6 0v1.2"/></g></g>
-            <text x="54" y="385">Privacy &amp; security</text>
-            <g transform="translate(24 415) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.2"/><path d="M11 12.5 19.5 4M16 7.5l2.5 2.5M14 9.5l2 2"/></g></g>
-            <text x="54" y="429">Passwords &amp; autofill</text>
-            <g transform="translate(24 459) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.2l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></g></g>
-            <text x="54" y="473">AI agents</text>
-            <g transform="translate(24 517) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2"/></g></g>
-            <text x="54" y="531">History</text>
-            <g transform="translate(24 561) scale(.75)" color="#c9c9ca"><path fill="currentColor" fill-rule="evenodd" d="M12 2.5c.428 0 .775.347.775.776V14.49l3.039-3.038a.776.776 0 0 1 1.097 1.096l-4.363 4.363a.776.776 0 0 1-1.096 0l-4.363-4.363a.776.776 0 0 1 1.097-1.096l3.039 3.038V3.276c0-.429.347-.776.775-.776M3.276 15.587c.428 0 .775.347.775.775v2.181c0 .777.63 1.406 1.406 1.406h13.086c.777 0 1.406-.63 1.406-1.406v-2.18a.775.775 0 1 1 1.551 0v2.18a2.957 2.957 0 0 1-2.957 2.957H5.457A2.957 2.957 0 0 1 2.5 18.543v-2.18c0-.43.347-.776.776-.776"/></g>
-            <text x="54" y="575">Downloads</text>
-            <g transform="translate(24 605) scale(.75)" color="#c9c9ca"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2m0 1.538a8.462 8.462 0 1 0 0 16.924 8.462 8.462 0 0 0 0-16.924m0 6.924a.77.77 0 0 1 .77.768v4.847a.769.769 0 0 1-1.54 0V11.23a.77.77 0 0 1 .77-.768M12 7a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 12 7"/></g>
-            <text x="54" y="619">About</text>
-            <g transform="translate(24 649) scale(.75)" color="#c9c9ca"><path d="M4 6h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 7h1a4 4 0 1 1 0 8h-2M3 21h16" class="w-line" stroke="currentColor"/></g>
-            <text x="54" y="663">Support Kite</text>
-            <text x="364" y="57" style="font-size:26px;font-weight:700">Appearance</text>
-            <g fill="#141415">
-              <rect x="364" y="91" width="728" height="182" rx="14"/>
-              <rect x="364" y="287" width="728" height="202" rx="14"/>
-              <rect x="364" y="549" width="728" height="202" rx="14"/>
-            </g>
-            <text x="382" y="120">Tab layout</text>
-            <rect x="382" y="141" width="58" height="40" rx="7" fill="#2b2b2d"/>
-            <rect x="386" y="145" width="15" height="6" rx="2" fill="#c9c9ca"/>
-            <rect x="404" y="145" width="15" height="6" rx="2" fill="#656568"/>
-            <rect x="386" y="154" width="50" height="23" rx="3" fill="#1c1c1d"/>
-            <text x="454" y="166">Horizontal</text>
-            <circle cx="1065" cy="161" r="8" fill="none" stroke="#909093" stroke-width="1.5"/>
-            <rect x="382" y="209" width="58" height="40" rx="7" fill="#292a30"/>
-            <rect x="386" y="213" width="13" height="6" rx="2" fill="#bcc6f3"/>
-            <rect x="386" y="222" width="13" height="6" rx="2" fill="#666c86"/>
-            <rect x="386" y="231" width="13" height="6" rx="2" fill="#666c86"/>
-            <rect x="402" y="213" width="34" height="32" rx="3" fill="#1c1c1d"/>
-            <text x="454" y="234">Vertical</text>
-            <circle cx="1065" cy="229" r="8" fill="none" stroke="#bcc6f3" stroke-width="2"/>
-            <circle cx="1065" cy="229" r="4.5" fill="#bcc6f3"/>
-            <text x="382" y="324">Color mode</text>
-            <rect x="864" y="301" width="210" height="36" fill="none" stroke="#39393b" rx="8"/>
-            <text x="878" y="324">Dark</text>
-            <path class="w-line" stroke="#c9c9ca" d="M1047 317l5 5 5-5"/>
-            <g transform="translate(0 377)">
-              <text x="382">Dark mode for websites</text><rect x="556" y="-14" width="37" height="18" rx="6" fill="#343546"/><text x="562" style="font-size:11px;fill:#bcc6f3">Beta</text>
-              <text class="detail" x="382" y="20">Use each site’s dark theme and darken any remaining light areas.</text>
-              <use href="#switchOn" x="1036" y="-6"/>
-            </g>
-            <g transform="translate(0 445)">
-              <text x="382">Edge-to-edge full screen</text><rect x="555" y="-14" width="37" height="18" rx="6" fill="#343546"/><text x="561" style="font-size:11px;fill:#bcc6f3">Beta</text>
-              <text class="detail" x="382" y="20">Use the full height of the display in full screen.</text>
-              <use href="#switchOff" x="1036" y="-6"/>
-            </g>
-            <text x="366" y="531" style="font-size:16px;font-weight:650">Vertical sidebar</text>
-            <g transform="translate(0 576)">
-              <text x="382">Colorful sidebar</text>
-              <text class="detail" x="382" y="20">Match the sidebar to the current page.</text>
-              <use href="#switchOn" x="1036" y="-6"/>
-            </g>
-            <g transform="translate(0 644)">
-              <text x="382">Hide the sidebar</text>
-              <text class="detail" x="382" y="20">Move to the left edge or press ⌘S to show it again.</text>
-              <use href="#switchOff" x="1036" y="-6"/>
-            </g>
-            <text x="382" y="725">Sidebar width</text>
-            <rect x="845" y="717" width="165" height="5" rx="2.5" fill="#464649"/>
-            <rect x="845" y="717" width="48" height="5" rx="2.5" fill="#bcc6f3"/>
-            <circle cx="893" cy="719.5" r="8" fill="#bcc6f3"/>
-            <text x="1026" y="725">230 pt</text>
+            <rect width="1212" height="887" fill="#141415"/>
+            <image href="assets/kite-logo.svg" x="24" y="26" width="30" height="30"/>
+            <text x="62" y="49" style="font-size:20px;font-weight:650">Settings</text>
+            <rect x="18" y="76" width="222" height="36" rx="10" fill="#1f1f21"/>
+            <circle class="w-line" stroke="#b9b9bb" cx="36.5" cy="93" r="5.6"/><path class="w-line" stroke="#b9b9bb" d="M40.700 97.200l3.600 3.6"/>
+            <text x="54" y="99" class="detail" style="font-size:14px">Search settings</text>
+            <rect x="18" y="170" width="224" height="38" rx="10" fill="#29292c"/>
+            <g transform="translate(28 140) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10.3 3.3h3.4l.5 2.5 1.6.9 2.4-.8 1.7 2.9-1.9 1.7v1.9l1.9 1.7-1.7 2.9-2.4-.8-1.6.9-.5 2.5h-3.4l-.5-2.5-1.6-.9-2.4.8-1.7-2.9 1.9-1.7v-1.9L3.6 8.8l1.7-2.9 2.4.8 1.6-.9z"/><circle cx="12" cy="12" r="2.8"/></g></g><text x="57" y="154">General</text>
+            <g transform="translate(28 180) scale(.75)" color="#bcc6f3"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4z" fill="currentColor"/></g><text x="57" y="194" class="accent" style="font-weight:600">Appearance</text>
+            <g transform="translate(28 220) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14.5" rx="2.5"/><path d="M3 9.5h18M10 5v4.5"/></g></g><text x="57" y="234">Tabs and spaces</text>
+            <g transform="translate(28 260) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3.1-3.1a3.6 3.6 0 0 0-5.1-5.1l-1.1 1.1"/><path d="M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3.1 3.1a3.6 3.6 0 0 0 5.1 5.1l1.1-1.1"/></g></g><text x="57" y="274">Links and windows</text>
+            <g transform="translate(28 300) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.7 4.7"/></g></g><text x="57" y="314">Search</text>
+            <g transform="translate(28 356) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 5 6v5c0 4.6 3 8.4 7 9.8 4-1.4 7-5.2 7-9.8V6z"/><path d="m9.1 12.1 2.1 2.1 3.8-4.1"/></g></g><text x="57" y="370">Privacy and Shields</text>
+            <g transform="translate(28 396) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.2"/><path d="M11 12.5 19.5 4M16 7.5l2.5 2.5M14 9.5l2 2"/></g></g><text x="57" y="410">Passwords and autofill</text>
+            <g transform="translate(28 436) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20.2c.8-3.9 3.8-6.2 7.4-6.2s6.6 2.3 7.4 6.2"/></g></g><text x="57" y="450">Profiles and sync</text>
+            <g transform="translate(28 492) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.3 17.5a8.6 8.6 0 1 1 15.4 0"/><path d="m12 14 4-4.6"/><circle cx="12" cy="14" r="1.4"/></g></g><text x="57" y="506">Performance</text>
+            <g transform="translate(28 532) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4"/><path d="M12 3.8c2.3 2.2 3.4 5 3.4 8.2s-1.1 6-3.4 8.2c-2.3-2.2-3.4-5-3.4-8.2s1.1-6 3.4-8.2z"/></g></g><text x="57" y="546">Browser engine</text>
+            <g transform="translate(28 572) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="6" width="18.4" height="12" rx="2.5"/><path d="M6.5 9.8h.01M9.5 9.8h.01M12.5 9.8h.01M15.5 9.8h.01M17.5 13.4h.01M6.5 13.4h.01M9 14.4h6"/></g></g><text x="57" y="586">Keyboard shortcuts</text>
+            <g transform="translate(28 612) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.2l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></g></g><text x="57" y="626">AI agents</text>
+            <g transform="translate(28 668) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2"/></g></g><text x="57" y="682">History</text>
+            <g transform="translate(28 708) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8v11.4M7.4 10.8 12 15.4l4.6-4.6M4.8 19.6h14.4"/></g></g><text x="57" y="722">Downloads</text>
+            <g transform="translate(28 764) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.4 9h17.2M12 9v11"/><path d="M12 9C10.6 5.6 7 5.3 7 7.3 7 8.6 9.4 9 12 9zm0 0c1.4-3.4 5-3.7 5-1.7C17 8.6 14.6 9 12 9z"/></g></g><text x="57" y="778">What’s new</text>
+            <g transform="translate(28 804) scale(.75)" color="#b9b9bb"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.4"/></g><circle cx="12" cy="7.9" r="1" fill="currentColor"/></g><text x="57" y="818">About</text>
+            <text x="374" y="62" style="font-size:28px;font-weight:700;letter-spacing:-.4px">Appearance</text>
+            <g fill="#1f1f21"><rect x="374" y="94" width="720" height="183" rx="14"/><rect x="374" y="289" width="720" height="176" rx="14"/><rect x="374" y="531" width="720" height="224" rx="14"/><rect x="374" y="821" width="720" height="90" rx="14"/></g>
+            <text x="392" y="124">Layout</text>
+            <rect x="394" y="149" width="58" height="40" rx="7" fill="#303033"/><rect x="398" y="153" width="15" height="6" rx="2" fill="#c9c9ca"/><rect x="416" y="153" width="15" height="6" rx="2" fill="#656568"/><rect x="398" y="162" width="50" height="23" rx="3" fill="#1c1c1d"/>
+            <text x="466" y="174">Horizontal</text><circle cx="1064" cy="169" r="9" fill="none" stroke="#8a8a8d" stroke-width="2"/>
+            <rect x="382" y="205" width="704" height="64" rx="10" fill="#35353f"/>
+            <rect x="394" y="217" width="58" height="40" rx="7" fill="#30313c"/><rect x="398" y="221" width="13" height="6" rx="2" fill="#bcc6f3"/><rect x="398" y="230" width="13" height="6" rx="2" fill="#666c86"/><rect x="398" y="239" width="13" height="6" rx="2" fill="#666c86"/><rect x="414" y="221" width="34" height="32" rx="3" fill="#1f1f21"/>
+            <text x="466" y="242">Vertical</text><circle cx="1064" cy="237" r="9" fill="none" stroke="#bcc6f3" stroke-width="2"/><circle cx="1064" cy="237" r="5" fill="#bcc6f3"/>
+            <text x="392" y="324">Color mode</text><rect x="894" y="302" width="184" height="34" rx="10" fill="#2c2c2f"/><text x="926.0" y="323.5" text-anchor="middle" style="font-size:13px;fill:#b9b9bb">Auto</text><text x="986.0" y="323.5" text-anchor="middle" style="font-size:13px;fill:#b9b9bb">Light</text><rect x="1016" y="304" width="60" height="30" rx="8" fill="#4b4b50"/><text x="1046.0" y="323.5" text-anchor="middle" style="font-size:13px">Dark</text>
+            <text x="392" y="380">Force dark mode</text><rect x="512" y="365" width="42" height="20" rx="10" fill="#2c2c2f"/><text x="520" y="379.5" style="font-size:12px;font-weight:600">Beta</text><rect x="1034" y="362" width="42" height="26" rx="13" fill="#bcc6f3"/><circle cx="1063" cy="375" r="10" fill="#212848"/>
+            <text x="392" y="438">Use the whole display in full screen</text><rect x="628" y="423" width="42" height="20" rx="10" fill="#2c2c2f"/><text x="636" y="437.5" style="font-size:12px;font-weight:600">Beta</text><rect x="1034" y="420" width="42" height="26" rx="13" fill="#464649"/><circle cx="1047" cy="433" r="10" fill="#fff"/>
+            <text x="378" y="517" style="font-size:15px;font-weight:650">Sidebar</text>
+            <text x="392" y="566">Sidebar position</text><rect x="952" y="544" width="126" height="34" rx="10" fill="#2c2c2f"/><rect x="954" y="546" width="61" height="30" rx="8" fill="#4b4b50"/><text x="984.5" y="565.5" text-anchor="middle" style="font-size:13px">Left</text><text x="1045.5" y="565.5" text-anchor="middle" style="font-size:13px;fill:#b9b9bb">Right</text>
+            <text x="392" y="624">Sidebar color</text><rect x="695" y="602" width="383" height="34" rx="10" fill="#2c2c2f"/><rect x="697" y="604" width="127" height="30" rx="8" fill="#4b4b50"/><text x="760.5" y="623.5" text-anchor="middle" style="font-size:13px">Black and white</text><text x="886.5" y="623.5" text-anchor="middle" style="font-size:13px;fill:#b9b9bb">Page colors</text><text x="1012.5" y="623.5" text-anchor="middle" style="font-size:13px;fill:#b9b9bb">Space colors</text>
+            <text x="392" y="680">Auto-hide the sidebar</text><rect x="1034" y="662" width="42" height="26" rx="13" fill="#464649"/><circle cx="1047" cy="675" r="10" fill="#fff"/>
+            <text x="392" y="734">Sidebar width</text><rect x="834" y="725" width="178" height="8" rx="4" fill="#39393c"/><rect x="834" y="725" width="52" height="8" rx="4" fill="#77777b"/><rect x="874" y="720" width="25" height="18" rx="9" fill="#e4e4e6"/><text x="1076" y="734" text-anchor="end" class="detail" style="font-size:14px">230 pt</text>
+            <text x="378" y="807" style="font-size:15px;font-weight:650">New tab page</text>
+            <text x="392" y="849">Background picture</text><text class="detail" x="392" y="870">Kite’s valley</text>
+            <rect x="989" y="838" width="87" height="32" rx="10" fill="#2c2c2f"/><text x="1032.5" y="858.5" text-anchor="middle" style="font-size:13px">Choose…</text>
           </g>
         </svg>
       </div>
@@ -521,8 +470,18 @@
       <div class="demo reveal"><div class="stage" id="demoPreload" aria-label="Two addresses typed into new Kite tabs, each open the moment Return is pressed"></div></div>
     </article>
 
-    <!-- 3. Tab search -->
-    <article class="feature wrap" id="tab-search">
+    <!-- 3. Engines -->
+    <article class="feature wrap" id="engines">
+      <div class="copy reveal">
+        <h3>Use WebKit or Chromium, whichever suits the site.</h3>
+        <p>WebKit saves battery and memory. Chromium runs sites made for Chrome. Choose one, or let Kite pick for each site.</p>
+        <p class="note">Our Chromium engine is made by Ardia: <a href="https://github.com/ardia-browser">@ardia-browser</a></p>
+      </div>
+      <div class="demo reveal"><div class="stage" id="demoEngine" aria-label="Kite set to Automatic: a streaming site opens with WebKit and a whiteboard with Chromium"></div></div>
+    </article>
+
+    <!-- 4. Tab search -->
+    <article class="feature wrap flip" id="tab-search">
       <div class="copy reveal">
         <h3>Search through your tabs in natural language.</h3>
         <p>Lost in your tabs? Describe the one you want in your own words, and Kite finds it.</p>
@@ -530,8 +489,8 @@
       <div class="demo reveal"><div class="stage" id="demoTabSearch" aria-label="Searching open tabs for red furniture and an electric scooter"></div></div>
     </article>
 
-    <!-- 4. Agents -->
-    <article class="feature wrap flip" id="agents">
+    <!-- 5. Agents -->
+    <article class="feature wrap" id="agents">
       <div class="copy reveal">
         <h3>Let your agents use Kite.</h3>
         <p>Claude, Codex and other AI agents can use Kite in tabs of their own. They never touch yours, and they ask you first.</p>
@@ -539,8 +498,8 @@
       <div class="demo reveal"><div class="stage" id="demoAgent" aria-label="Claude Code testing a signup form in Kite with an invalid email address and then a valid one"></div></div>
     </article>
 
-    <!-- 5. Video -->
-    <article class="feature wrap">
+    <!-- 6. Video -->
+    <article class="feature wrap flip">
       <div class="copy reveal">
         <h3>Save any video.</h3>
         <p>Download a video, or just its sound, in the quality you want.</p>
@@ -549,8 +508,8 @@
       <div class="demo reveal"><div class="stage" id="demoVideo" aria-label="Saving a video with Kite"></div></div>
     </article>
 
-    <!-- 6. Import -->
-    <article class="feature wrap flip">
+    <!-- 7. Import -->
+    <article class="feature wrap">
       <div class="copy reveal">
         <h3>Bring everything with you.</h3>
         <p>Bookmarks, passwords, history and the sites you're signed in to come over from Chrome, Safari, Arc, Brave and more, in one go.</p>

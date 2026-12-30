@@ -1,7 +1,7 @@
 'use strict';
-// The welcome's sunrise (kite://welcome): the valley painting at night, then the sun coming up
-// between its mountains and the light with it. One fragment shader over valley.heic, drawn only
-// while the sun moves; the last frame stays as the picture behind the whole setup.
+// The welcome's sunrise (kite://welcome): the valley before dawn, then its painted sun climbing out
+// from between the mountains, and the light with it. One fragment shader over valley.heic, drawn only
+// while the sun moves. It ends on the painting itself, so the canvas goes away and the river flows.
 const sunrise = (() => {
   // The mountains' outline in the painting, left to right, in thousandths of its height.
   const outline = [
@@ -17,14 +17,12 @@ const sunrise = (() => {
 precision highp float;
 varying vec2 v;
 uniform sampler2D art, ridge;
-uniform float p;                       // 0 night … .84 the sun is up (1 would be full day)
+uniform float p;                       // 0 before dawn … 1 the painting itself, untouched
 const float wide = 1.7158;             // the painting's width / height
-const vec2 moon = vec2(.6313, .1415);
-
-vec3 four(vec3 a, vec3 b, vec3 c, vec3 d, float t) {   // night, first light, sunrise, morning
-  return t < .34 ? mix(a, b, smoothstep(0., .34, t)) : t < .68 ? mix(b, c, smoothstep(.34, .68, t)) : mix(c, d, smoothstep(.68, 1., t));
-}
+const vec2 disc = vec2(.6313, .1415);  // the painted sun
+const vec2 gap = vec2(.4975, .600);    // behind the lowest point of the far mountains
 float luma(vec3 c) { return dot(c, vec3(.3, .59, .11)); }
+float far(vec2 a, vec2 b) { return distance(a * vec2(wide, 1.), b * vec2(wide, 1.)); }
 
 void main() {
   vec3 c = texture2D(art, v).rgb;
@@ -33,64 +31,57 @@ void main() {
   float edge = clamp(.5 + (v.y - line) * 55. + (c.r / max(c.b, .01) - .47) * 5., 0., 1.);
   float land = smoothstep(.45, .8, edge);
 
-  // The sky: a new color, with the painting's brushwork and clouds kept.
-  float away = distance(v * vec2(wide, 1.), moon * vec2(wide, 1.));
-  float hidden = smoothstep(.12, .19, away);
-  vec3 plain = texture2D(art, v + vec2(-.17, .02)).rgb;       // the patch of sky beside the moon
-  vec3 brush = mix(plain, c, hidden);
-  float stroke = luma(brush) - .215;
-  float cloud = smoothstep(.05, .2, stroke);
-  float h = v.y / .53;
-  vec3 top = four(vec3(.035, .06, .15), vec3(.07, .11, .27), vec3(.12, .24, .52), vec3(.15, .35, .68), p);
-  vec3 mid = four(vec3(.06, .10, .23), vec3(.20, .18, .40), vec3(.30, .36, .66), vec3(.27, .49, .79), p);
-  vec3 low = four(vec3(.09, .14, .30), vec3(.62, .33, .44), vec3(.93, .60, .52), vec3(.72, .80, .90), p);
-  vec3 rim = four(vec3(.11, .17, .35), vec3(.93, .49, .36), vec3(1., .78, .50), vec3(1., .90, .70), p);
-  vec3 sky = mix(top, mid, smoothstep(0., .62, h));
-  sky = mix(sky, low, smoothstep(.56, .9, h));
-  sky = mix(sky, rim, smoothstep(.82, 1.02, h));
-  sky *= 1. + stroke * 2.4;
-  sky = mix(sky, mix(vec3(.30, .30, .46), mix(vec3(1., .66, .56), vec3(1., .95, .90), smoothstep(.5, 1., p)), smoothstep(.1, .5, p)), cloud * .55);
-  // The moon goes down in the morning light.
-  sky += max(c - plain, 0.) * (1. - smoothstep(.13, .19, away)) * (1. - smoothstep(.12, .5, p));
+  // The sun climbs out of the valley and curves over to its place in the painting.
+  float up = smoothstep(.08, 1., p);
+  vec2 bend = vec2(.500, .235);
+  vec2 sun = mix(mix(gap, bend, up), mix(bend, disc, up), up);
+  float away = far(v, sun);
+  float dawn = smoothstep(.0, .34, p) * (1. - smoothstep(.48, 1., p));   // the colors of the sky come and go
+  float day = smoothstep(.10, .95, p);
 
-  // The sun, from behind the far mountains to just above them.
-  float up = smoothstep(.16, 1., p);
-  vec2 sun = vec2(.4975, mix(.60, .447, up));
-  vec2 d = (v - sun) * vec2(wide, 1.);
-  float r = length(d), angle = atan(d.y, d.x);
-  float shown = smoothstep(.14, .5, p);
-  float rays = .5 + .3 * sin(angle * 23. + stroke * 40.) * sin(angle * 9. + 1.3) + .2 * sin(angle * 41. + r * 9.);
-  vec3 warm = mix(vec3(1., .42, .22), vec3(1., .86, .58), smoothstep(.3, .95, p));
-  float shine = shown * exp(-r * mix(4.6, 8.5, p)) * (.76 + .16 * rays);
-  sky = mix(mix(sky, warm, shine), sky + warm * shine * (1. - sky), smoothstep(.4, .9, p));
-  float disc = 1. - smoothstep(.0445, .0465, r);
-  vec3 face = mix(vec3(1., .40, .15), vec3(1., .85, .46), smoothstep(.35, .95, p)) * (1. + stroke * 1.5);
-  sky = mix(sky, face, disc);
+  // The painted sky without its sun, dark at first.
+  vec3 plain = texture2D(art, v + vec2(-.17, .02)).rgb;
+  vec3 brush = mix(plain, c, smoothstep(.12, .19, far(v, disc)));
+  vec3 sky = brush * mix(vec3(.26, .30, .46), vec3(1.), day);
+  float grain = 1. + (luma(brush) - .2) * 1.6;
+  float low = smoothstep(.02, .56, v.y);
+  float near = exp(-pow(abs(v.x - mix(.4975, sun.x, .5)) * 1.9, 2.));
+  vec3 violet = vec3(.36, .25, .52), rose = vec3(.86, .42, .46), amber = vec3(1., .67, .38);
+  vec3 band = mix(violet, rose, smoothstep(.35, .78, low));
+  band = mix(band, amber, smoothstep(.72, 1., low) * near);
+  sky = mix(sky, band * grain, dawn * smoothstep(.05, 1., low) * (.42 + .5 * near));
 
-  // The land: dark and blue, then lit from the valley. The peaks catch the light first.
-  float day = smoothstep(.2, 1., p);
-  float gold = smoothstep(.02, .30, c.r - c.b);               // painted light: rock faces, the river
-  float light = smoothstep(.0, .22, p - .18 - (v.y - .36) * .75);
-  vec3 cold = mix(vec3(luma(c)), c, .75) * vec3(.34, .40, .60);
-  cold = mix(cold, vec3(luma(c)) * vec3(.26, .30, .48), gold);
-  vec3 lit = c * mix(vec3(1.02, .88, .90), vec3(1.22, 1.20, 1.10), day);
-  vec3 ground = mix(cold, lit, light * mix(.75, 1., day));
-  ground += c * warm * shown * exp(-r * 3.4) * .55;
-  // Morning haze between the ranges.
-  float haze = smoothstep(.70, .42, v.y) * shown * .30;
-  ground = mix(ground, mix(low, rim, .5), haze * (1. - gold * .6));
+  // Its light in the air, then the painted sun itself, redder while it is low.
+  float height = smoothstep(.55, .1415, sun.y);
+  vec3 fire = mix(vec3(1., .42, .22), vec3(1., .80, .52), height);
+  float shown = smoothstep(.08, .24, p);
+  sky += fire * shown * (1. - day * .9) * (exp(-away * 5.) * .38 + exp(-away * 15.) * .20);
+  vec2 at = disc + v - sun;
+  vec3 halo = max(texture2D(art, at).rgb - texture2D(art, at + vec2(-.17, .02)).rgb, 0.);
+  float body = 1. - smoothstep(.0405, .0435, away);
+  sky = mix(sky + halo * (1. - smoothstep(.13, .19, away)) * shown * day, mix(vec3(1., .91, .68) * (.55 + .55 * luma(texture2D(art, at).rgb)), texture2D(art, at).rgb, height), body * shown);
 
-  gl_FragColor = vec4(mix(sky, ground, land), 1.);
+  // The land wakes from the peaks down: warm paint waits in the shade until the light reaches it.
+  float warm = smoothstep(.9, 1.35, c.r / max(c.b, .01));
+  float reach = smoothstep(0., .42, p * 1.36 - (v.y - .33) * 1.1 - .12);
+  vec3 shade = mix(c, luma(c) * vec3(.62, .66, .88), warm * .85);
+  vec3 ground = mix(shade * vec3(.30, .34, .50), c, reach);
+  ground *= mix(vec3(.62, .66, .80), vec3(1.), day * .6 + reach * .4);
+  ground += c * vec3(1., .52, .26) * dawn * reach * (.10 + .55 * warm);
+  // Glow on the slopes round the gap, and haze in it.
+  float spill = exp(-far(v, vec2(.4975, .54)) * 4.2) * dawn;
+  ground = mix(ground, mix(rose, amber, .55), spill * .34 * smoothstep(.72, .5, v.y));
+
+  gl_FragColor = vec4(mix(mix(sky, ground, land), c, smoothstep(.86, 1., p)), 1.);
 }`;
 
   const canvas = document.querySelector('.valley .sky');
   const image = document.querySelector('.valley img');
-  const hold = 250, length = 3400, morning = .84;
-  let gl = null, place = null, began = 0, finished = false;
+  const hold = 200, length = 3800;
+  let gl = null, place = null, stopped = false;
 
   function compile() {
-    // Kept after it is drawn: nothing redraws it when the page is shown again.
-    gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
+    gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
     if (!gl) return false;
     const program = gl.createProgram();
     for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
@@ -151,28 +142,31 @@ void main() {
     return true;
   }
 
-  /** The morning at once: reduced motion, or a page that was opened again. */
+  /** Leaves the painting itself. */
   function finish() {
-    if (finished) return;
-    finished = true;
-    if (gl && place) draw(morning);
+    stopped = true;
+    canvas.remove();
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    gl = null;
   }
 
-  /** Plays it; `reveal` runs once the sun is up far enough for the words. */
-  function play(reveal) {
+  /** Plays it and resolves once the painting is there, untouched. */
+  function play() {
     draw(0);
     canvas.animate([{ opacity: 0 }, { opacity: 1 }], 350);
-    let revealed = false;
-    const frame = (now) => {
-      if (finished) return;
-      if (!began) began = now;
-      const t = Math.min(1, Math.max(0, (now - began - hold) / length));
-      draw(morning * (1 - Math.cos(Math.PI * t)) / 2);
-      if (t > .62 && !revealed) { revealed = true; reveal(); }
-      if (t < 1) requestAnimationFrame(frame);
-      else finished = true;
-    };
-    requestAnimationFrame(frame);
+    return new Promise((done) => {
+      let began = 0;
+      const frame = (now) => {
+        if (stopped) return done();
+        if (!began) began = now;
+        const t = Math.min(1, Math.max(0, (now - began - hold) / length));
+        draw((1 - Math.cos(Math.PI * t)) / 2);
+        t < 1 ? requestAnimationFrame(frame) : done();
+      };
+      requestAnimationFrame(frame);
+      // An occluded window gets no frames: don't wait for them.
+      setTimeout(() => { if (!began) done(); }, 1000);
+    });
   }
   return { prepare, play, finish };
 })();

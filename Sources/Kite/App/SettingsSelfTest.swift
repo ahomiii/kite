@@ -1031,7 +1031,7 @@ enum SettingsSelfTest {
             check(zip(releases, releases.dropFirst()).allSatisfy { number($1.version).lexicographicallyPrecedes(number($0.version)) },
                   "release notes are newest first, one entry per version (\(releases.map(\.version)))")
             check(releases.allSatisfy { r in r.version.range(of: #"^\d+\.\d+\.\d+$"#, options: .regularExpression) != nil
-                    && !r.notes.isEmpty && r.notes.allSatisfy { !$0.isEmpty && !$0.contains("\u{2014}") } },
+                    && !r.notes.isEmpty && (r.notes + r.highlights.flatMap { [$0["title"] ?? "", $0["text"] ?? ""] }).allSatisfy { !$0.isEmpty && !$0.contains("\u{2014}") } },
                   "every entry is X.Y.Z with plain notes (no em dashes)")
             check(releases.contains { $0.version == current }, "the running version \(current) has notes")
 
@@ -1070,6 +1070,8 @@ enum SettingsSelfTest {
             }, "opening What’s new lists every release and clears the dot")
             let first = await js(page, "const a = document.querySelector('#wnList .wn'); return [a.classList.contains('latest'), a.querySelector('h3').textContent, a.querySelectorAll('li').length].join('|')")
             check(first == "true|Kite \(releases.first?.version ?? "")|\(releases.first?.notes.count ?? 0)", "the newest release leads (\(first))")
+            let big = await js(page, "const a = document.querySelector('#wnList .wn'), b = [...a.querySelectorAll('.wn-big h4')]; return [b.length, b.every(x => x.getBoundingClientRect().bottom < a.querySelector('ul').getBoundingClientRect().top)].join()")
+            check(big == "\(releases.first?.highlights.count ?? 0),true", "its biggest changes stand above the smaller ones (\(big))")
             _ = await js(page, "await load(); KiteSettings.select('about'); return 1")
             check(await js(page, "return String(KiteSettings.whatsNew().dot)") == "false", "…and the dot stays away")
             _ = await js(page, "document.querySelector('[data-action=whatsNew]').click(); return 1")

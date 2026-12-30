@@ -263,13 +263,20 @@ dialog .err { min-height: 18px; color: var(--leo-error); }
 .ctl.states > .state { display: flex; justify-content: flex-end; gap: 8px; }
 .reset-row[data-state=idle] .state.idle, .reset-row[data-state=confirm] .state.confirm, .reset-row[data-state=done] .state.done { visibility: visible; }
 
-/* What's new: the latest release leads, the earlier ones follow quieter. */
+/* What's new: the latest release leads, its biggest changes first; the earlier ones follow quieter. */
 .wn { padding: 18px 20px 16px; }
 .wn-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
 .wn-head h3 { margin: 0; font-size: 15px; font-weight: 650; line-height: 22px; color: var(--s-ink); }
 .wn.latest .wn-head h3 { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.01em; }
 .wn-head .badge { margin-left: 0; }
 .wn-date { margin-left: auto; font-size: 13px; color: var(--s-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wn.latest { padding: 22px 24px 20px; }
+.wn.latest .wn-head { margin-bottom: 16px; }
+.wn-big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin-bottom: 24px; }
+.wn-big > :first-child { grid-column: 1 / -1; }
+.wn-big h4 { margin: 0 0 3px; font-size: 15px; font-weight: 650; line-height: 21px; color: var(--s-ink); }
+.wn-big > :first-child h4 { font-size: 17px; line-height: 24px; }
+.wn-big p { margin: 0; font-size: 14px; line-height: 21px; color: var(--s-ink-2); text-wrap: pretty; }
 .wn ul { margin: 0; padding: 0 0 0 18px; }
 .wn li { padding-left: 2px; font-size: 14px; line-height: 22px; color: var(--s-ink); text-wrap: pretty; }
 .wn li + li { margin-top: 4px; }
@@ -517,7 +524,8 @@ textarea.input { height: auto; padding: 8px 12px; resize: vertical; font-family:
   .row .ctl { max-width: 100%; flex-wrap: wrap; }
   .range input { flex: 1; min-width: 0; }
   .search input { min-width: 0; width: 0; }
-  .wn { padding: 16px 16px 14px; }
+  .wn, .wn.latest { padding: 16px 16px 14px; }
+  .wn-big { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
 </style>
@@ -1938,6 +1946,7 @@ function applyWhatsNew(w) {
       return h('article.group.wn' + (i === 0 ? '.latest' : ''), { 'data-version': r.version },
         h('div.wn-head', null, h('h3', { text: `Kite ${r.version}` }), r.version === w.current ? h('span.badge', { text: 'Installed' }) : null,
           date ? h('time.wn-date', { datetime: r.date, text: date }) : null),
+        r.highlights?.length ? h('div.wn-big', null, ...r.highlights.map(x => h('div', null, h('h4', { text: x.title }), h('p', { text: x.text })))) : null,
         h('ul', null, ...r.notes.map(n => h('li', { text: n }))));
     }));
     if (!releases.length) list.append(h('div.hist-empty', { text: 'Release notes appear here after an update' }));

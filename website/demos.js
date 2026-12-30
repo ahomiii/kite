@@ -344,7 +344,87 @@
     });
   })();
 
-  // ---------- 3. Tab search in Kite's vertical layout ----------
+  // ---------- 3. Settings ▸ Browser engine on Automatic, then the engine each site got ----------
+  (() => {
+    const stage = document.getElementById('demoEngine');
+    if (!stage) return;
+    const SITES = [
+      { t: 'Settings', c: 'transparent', url: 'kite://settings/engine' },
+      { t: 'Stream', c: '#c8283c', g: 'play', url: 'stream.example/watch', engine: 'WebKit', memory: '186 MB' },
+      { t: 'Whiteboard', c: '#6a55d8', g: 'doc', url: 'board.example/launch', engine: 'Chromium', memory: '242 MB' },
+    ];
+    const MODES = [
+      ['WebKit', 'Apple’s engine, as in Safari. Uses the least battery and memory.'],
+      ['Automatic', 'Chromium for most sites, WebKit for protected streaming.'],
+      ['Chromium', 'Chromium for every site, except the ones you choose.'],
+    ];
+    const settings = `<div class="eng-set"><h4>Browser engine</h4><div class="eng-group">
+        ${MODES.map(([t, d]) => `<div class="eng-mode"><span>${t}<small>${d}</small></span><i></i></div>`).join('')}
+        <div class="eng-now"><span></span><b>Relaunch Kite</b></div></div></div>`;
+    const stream = `<div class="eng-stream"><div class="eng-play">${g('pause')}<span><i></i></span>${g('volume')}${g('full')}</div></div>`;
+    const note = (x, y, c, r, t) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect width="124" height="104" rx="4" fill="${c}"/><text x="13" y="28">${t}</text><path d="M13 48h92M13 62h76M13 76h54" stroke="#0004" stroke-width="5" stroke-linecap="round"/></g>`;
+    const board = `<svg class="eng-board" viewBox="0 0 758 397" aria-hidden="true">
+        <defs><pattern id="engDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#3a3a40"/></pattern></defs>
+        <rect width="758" height="397" fill="#1a1a1d"/><rect width="758" height="397" fill="url(#engDots)"/>
+        <path d="M226 188C268 188 262 128 304 128M430 128C486 128 470 214 530 214M226 206C280 210 260 292 304 292" fill="none" stroke="#a9a9b2" stroke-width="2.5"/>
+        ${note(100, 144, '#f6cf66', -2, 'Launch')}${note(306, 78, '#8fc7ff', 1.5, 'Website')}${note(532, 162, '#93dba6', -1, 'Ship it')}${note(306, 240, '#f7a3bd', 2, 'Video')}</svg>`;
+    const s = new Scene(stage, win({ tabs: SITES.map((x, i) => ({ ...x, on: !i })), url: SITES[0].url })
+      + '<div class="eng-card"><b></b><span class="h"></span><span class="m"></span><span class="e"></span></div>');
+    const frame = s.$('.win'), view = s.$('.view'), url = s.$('.txt'), card = s.$('.eng-card'), tabs = s.$$('.tab');
+    const front = (i) => {
+      tabs.forEach((tab, n) => tab.classList.toggle('on', n === i));
+      url.textContent = SITES[i].url;
+      view.innerHTML = [settings, stream, board][i];
+    };
+    const choose = (mode, running) => {
+      s.$$('.eng-mode').forEach((row, i) => row.classList.toggle('on', i === mode));
+      s.$('.eng-now span').textContent = 'Kite is using ' + MODES[running][0];
+      s.$('.eng-now b').classList.toggle('ready', mode !== running);
+    };
+    const showCard = (i) => {
+      const site = SITES[i];
+      const lines = [site.t, site.url.split('/')[0], 'Memory usage: ' + site.memory, site.engine];
+      [...card.children].forEach((line, n) => { line.textContent = lines[n]; });
+      card.style.left = s.at(tabs[i], 0)[0] + 'px';
+      card.classList.add('show');
+    };
+    const reset = () => {
+      card.classList.remove('show');
+      frame.classList.remove('relaunch');
+      front(0);
+      choose(0, 0);
+      if (reduce) { front(2); showCard(2); }
+    };
+    async function visit(i) {
+      await s.move(tabs[i], 620);
+      await s.click(tabs[i]);
+      front(i);
+      await s.wait(520);
+      showCard(i);
+      await s.wait(2100);
+      card.classList.remove('show');
+    }
+    run(s, reset, async () => {
+      const row = s.$$('.eng-mode')[1];
+      await s.move(row, 760);
+      await s.click(row);
+      choose(1, 0);
+      await s.wait(520);
+      const button = s.$('.eng-now b');
+      await s.move(button, 560);
+      await s.click(button);
+      frame.classList.add('relaunch');
+      await s.wait(400);
+      choose(1, 1);
+      frame.classList.remove('relaunch');
+      await s.wait(900);
+      await visit(1);
+      await visit(2);
+      await s.move(s.home, 700);
+    });
+  })();
+
+  // ---------- 4. Tab search in Kite's vertical layout ----------
   (() => {
     const stage = document.getElementById('demoTabSearch');
     if (!stage) return;
@@ -483,7 +563,7 @@
   })();
 
 
-  // ---------- 4. Claude Code checks signup validation ----------
+  // ---------- 5. Claude Code checks signup validation ----------
   (() => {
     const s = new Scene(
       document.getElementById('demoAgent'),
@@ -545,7 +625,7 @@
     });
   })();
 
-  // ---------- 5. Download video ----------
+  // ---------- 6. Download video ----------
   (() => {
     const film = `<svg class="film" viewBox="0 0 720 232" preserveAspectRatio="xMidYMid slice">
         <defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#142b68"/><stop offset=".6" stop-color="#738fda"/><stop offset="1" stop-color="#f6afbf"/></linearGradient></defs>
@@ -678,7 +758,7 @@
     });
   })();
 
-  // ---------- 6. Import from another browser ----------
+  // ---------- 7. Import from another browser ----------
   (() => {
     const s = new Scene(
       document.getElementById('demoImport'),

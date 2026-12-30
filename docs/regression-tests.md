@@ -1311,5 +1311,4 @@ Every bug fixed in Kite since its first build, and the test that keeps it fixed.
 |---|---|---|---|---|---|
 | 9.1 | 2026-12-30 | dec30 | mac | The whole sample files were sent every day, and a full pointer file was never sent (over the size limit) | `dec30 only-new-samples-sent` |
 | 9.2 | 2026-12-30 | dec30 | mac | The pointer net was worse than the rule it is given, and useless movements pushed out the useful ones | `dec30 pointer-net-learns`; PointerPredictSelfTest (one of eight stored) |
-| 9.3 | 2026-12-30 | dec30 | mac | Continue moved and changed width between setup pages | OnboardingSelfTest ("stays where it was", every page and window size) |
 | 9.4 | 2026-12-30 | dec30 | mac | A new space couldn't be named with a page open: the first letter gave the keyboard back to the page (every text field in a popover) | `dec30 name-a-space` |

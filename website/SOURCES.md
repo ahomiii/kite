@@ -73,5 +73,6 @@ Each of the four views is an inline SVG in `index.html` (the first holds the sha
 - The first slide shows the Moon page in vertical tabs with the green `Work` and blue `Reading` groups.
 - The Google Earth illustration uses NASA’s [Apollo 17 photograph](https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg) for the globe, with horizontal `Atlas` and `Trip` groups.
 - The Wikipedia media viewer shows Vincent van Gogh’s [The Starry Night](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg) from the Google Art Project, with `Art History` and `Playlists` groups in the `Studio` space.
-- Appearance follows `Resources/Pages/settings.html` with `Daily` and `Kite` groups. Search, appearance, speed, download and info use the Leo icon paths from `Resources/Pages/kite.js`. Copyright Brave Software, Inc. [Leo source](https://github.com/brave/leo), [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/).
+- Appearance follows `Resources/Pages/settings.html` with `Daily` and `Kite` groups.
+- The windows follow the design of December 30, 2026: group containers with the folder icon of `ArcFolderIcon.swift`, the Horizontal bars, and `settings.html` with its own icons.
 - The tab icons are crisp inline vectors or local assets from the sites shown.

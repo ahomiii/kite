@@ -106,6 +106,29 @@ header {
   align-items: center;
   gap: 12px;
 }
+.back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #24252a;
+}
+.back:hover {
+  background: #2e2f35;
+}
+.back svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 #steps {
   flex: 1;
   display: flex;
@@ -580,13 +603,9 @@ summary {
 
 /* ---------- Footer ---------- */
 .actions {
-  display: grid;
-  grid-template: 'back other main' / 88px 104px 1fr;
+  display: flex;
   gap: 10px;
 }
-#back { grid-area: back; }
-#secondary { grid-area: other; }
-#primary { grid-area: main; }
 .primary,
 .secondary,
 .legalBar button {
@@ -611,6 +630,9 @@ summary {
 }
 .secondary:hover {
   background: #303136;
+}
+.actions .secondary {
+  min-width: 104px;
 }
 button:disabled {
   opacity: 0.42;
@@ -871,9 +893,8 @@ html:not(.inWindow) .opening { display: none; }
   width: 50%;
   height: 39%;
 }
-.valley .sky { width: 100%; height: 100%; inset: 0; }
-body:is(.dawn, :not([data-step='welcome'])) .valley .river { display: none; }
-/* Night until the sun is ready to rise (sunrise.js draws over this). */
+body:not([data-step='welcome']) .valley .river, .dawn .valley .river { display: none; }
+/* Before dawn, until sunrise.js draws over it. */
 .dawn .valley { background: #0a1226; }
 .dawn .valley img { opacity: 0; }
 
@@ -908,6 +929,14 @@ html.inWindow {
 }
 .inWindow header { display: contents; }
 .inWindow body[data-step='welcome'] header { display: none; }
+.inWindow .back {
+  position: absolute;
+  top: max(44px, var(--controls-bottom, 30px) + 10px);
+  left: 22px;
+  width: 44px;
+  height: 44px;
+  background: var(--card);
+}
 .inWindow #steps {
   position: absolute;
   left: 50%;
@@ -1124,7 +1153,7 @@ html.inWindow {
   text-wrap: balance;
 }
 
-.inWindow section[data-step='import']:not(:has(.grid)),
+.inWindow section[data-step='import']:not(:has(.grid)), .inWindow #error,
 .inWindow section[data-step='agents'] .lead {
   padding: 16px;
   border-radius: 16px;
@@ -1139,34 +1168,16 @@ html.inWindow {
   border-radius: 14px;
 }
 .inWindow #importBody .grid { grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); }
-/* Three places that never move or change width, on the edges of the answers above. */
 .inWindow .actions {
   position: absolute;
   left: 50%;
   bottom: var(--footer);
   transform: translateX(-50%);
-  display: grid;
-  grid-template: 'back main other' / 1fr 180px 1fr;
-  gap: 12px;
-  width: min(444px, 92vw);
   white-space: nowrap;
 }
-.inWindow .actions button { min-width: 0; padding-inline: 8px; border-radius: 24px; }
+.inWindow .actions button { min-width: 152px; border-radius: 24px; }
+.inWindow .actions .secondary { min-width: 100px; }
 .inWindow .primary { color: #142346; background: white; }
-/* Over the buttons, so a message never pushes the answers. */
-.inWindow #error {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: calc(var(--footer) + 58px);
-  width: min(444px, 92vw);
-  margin: 0;
-  padding: 12px 16px;
-  border-radius: 16px;
-  background: #3a2413;
-  text-align: center;
-  transform: translateX(-50%);
-}
 .inWindow #consent {
   position: absolute;
   inset: auto 0 0;
@@ -1179,7 +1190,7 @@ html.inWindow {
 }
 @media (hover: hover) and (pointer: fine) {
   .inWindow .primary:hover { box-shadow: 0 4px 16px #091a4455; }
-  .inWindow .secondary:enabled:hover { background: #29486f; }
+  .inWindow :is(.back, .secondary):enabled:hover { background: #29486f; }
   .inWindow .choice[aria-checked='true']:hover { background: #26436e; }
 }
 @media (max-width: 739px) {

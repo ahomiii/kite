@@ -666,6 +666,47 @@
 .setup .meter { height: 6px; background: #29292b; border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
 .setup .meter i { height: 100%; display: block; width: 100%; transform: scaleX(0); transform-origin: left; background: white; }
 
+/* Browser engine: Kite's own settings page, then each tab's hover card. */
+#demoEngine .tab i:empty { background: url(assets/kite-logo.svg) center/contain no-repeat !important; }
+#demoEngine .win { transition: opacity .22s, transform .3s cubic-bezier(.2,.8,.2,1); }
+#demoEngine .win.relaunch { opacity: 0; transform: scale(.97); }
+.eng-set { position: absolute; inset: 0; padding: 22px 92px; background: #141415; }
+.eng-set h4 { margin: 0 0 14px; font-size: 24px; line-height: 30px; letter-spacing: -.01em; }
+.eng-group { padding: 7px; border-radius: 14px; background: #1f1f21; }
+.eng-mode, .eng-now { display: flex; align-items: center; justify-content: space-between; height: 68px; padding: 0 14px; border-radius: 10px; font-size: 15.5px; }
+.eng-mode small { display: block; margin-top: 2px; color: #b4b4b8; font-size: 13.5px; font-weight: 450; }
+.eng-mode i { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 2px #8a8a8d; }
+.eng-mode.on { background: #35353f; }
+.eng-mode.on i { box-shadow: inset 0 0 0 2px #bcc6f3, inset 0 0 0 4.5px #35353f; background: #bcc6f3; }
+.eng-now b { padding: 8px 15px; border-radius: 10px; color: #8a8a90; background: #2c2c2f; font-size: 14px; transition: background .16s, color .16s; }
+.eng-now b.ready { color: #212848; background: #bcc6f3; }
+.eng-now b.down { transform: scale(.97); }
+.eng-stream { position: absolute; inset: 0; background: linear-gradient(transparent 70%, #050a18cc), url(assets/valley.webp) center 62% / cover; }
+.eng-play { position: absolute; left: 24px; right: 24px; bottom: 20px; display: flex; align-items: center; gap: 16px; color: #fff; }
+.eng-play .g { width: 20px; height: 20px; }
+.eng-play span { flex: 1; height: 4px; border-radius: 2px; background: #ffffff55; }
+.eng-play span i { display: block; width: 38%; height: 100%; border-radius: inherit; background: #fff; }
+.eng-board { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eng-board text { font: 700 17px -apple-system, sans-serif; fill: #1b1b1f; }
+.eng-card {
+  position: absolute;
+  z-index: 25;
+  top: 42px;
+  display: grid;
+  width: 248px;
+  padding: 11px 14px 12px;
+  border-radius: 9px;
+  background: #2b2b2e;
+  box-shadow: 0 0 0 1px #48484d, 0 12px 28px #0009;
+  opacity: 0;
+  transition: opacity .16s;
+}
+.eng-card.show { opacity: 1; }
+.eng-card b { font-size: 15.5px; }
+.eng-card span { font-weight: 450; font-size: 14px; line-height: 20px; color: #d8d8dc; }
+.eng-card .m { margin-top: 6px; font-variant-numeric: tabular-nums; }
+.eng-card :is(.m, .e) { color: #b4b4b8; }
+
 @media (prefers-reduced-motion: reduce) {
   .stage * { animation: none !important; transition: none !important; }
 }

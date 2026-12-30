@@ -82,8 +82,6 @@ enum OnboardingSelfTest {
             await controller?.run("(document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: '\(key)', bubbles: true, cancelable: true }))")
         }
 
-        private var buttonPlaces: [String: String] = [:]
-
         /// The whole window as it shows, at real size.
         func shot(_ name: String) async {
             guard let shots, let controller else { return }
@@ -113,18 +111,6 @@ enum OnboardingSelfTest {
                     })()
                     """)
                 check(clear == "1", "Title, options, aligned demo and footer stay clear in " + name)
-                // Continue, Back and Skip keep one place and width on every page.
-                let places = await eval("""
-                    ['primary', 'back', 'secondary'].map(id => { const e = document.getElementById(id), r = e.getBoundingClientRect();
-                      return r.width ? [r.x, r.y, r.width, r.height].map(v => Math.round(v * 2) / 2).join() : ''; }).join(';') + ';' + innerWidth + 'x' + innerHeight
-                    """).components(separatedBy: ";")
-                if places.count == 4 {
-                    for (button, place) in zip(["Continue", "Back", "Skip"], places) where !place.isEmpty {
-                        let key = button + " at " + places[3]
-                        check(buttonPlaces[key, default: place] == place, "\(button) stays where it was in \(name) (\(place), first \(buttonPlaces[key] ?? place))")
-                        buttonPlaces[key] = buttonPlaces[key] ?? place
-                    }
-                } else { check(false, "The setup's buttons are found in " + name) }
             }
             // Nothing in the band of the window's own buttons.
             let band = await eval("""

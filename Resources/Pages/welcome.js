@@ -103,13 +103,38 @@ function progress(page) {
   if (!steps.childElementCount) steps.append(...pages.map(() => h('span')));
   [...steps.children].forEach((item, i) => item.classList.toggle('done', i <= at));
 }
-// A step fades in with a small move from the side it comes from. Buttons never move.
-function enterQuestion(back) {
-  const reduced = reduceMotion.matches || standalone;
-  const from = { opacity: 0, transform: reduced ? 'none' : 'translateX(' + (back ? -20 : 20) + 'px)' };
-  for (const element of $('#content section:not([hidden])').children) {
+// The title always crosses the same point in the sky. Move the outgoing text
+// separately so its controls stop accepting clicks as soon as the step changes.
+function enterQuestion(back, oldTitle) {
+  const section = $('#content section:not([hidden])');
+  const title = section.querySelector('h1');
+  const reduced = reduceMotion.matches;
+  const offset = (back ? -1 : 1) * (reduced || standalone ? 0 : innerWidth * .85);
+  const timing = { duration: offset ? 460 : 140, easing: 'cubic-bezier(.42, 0, .22, 1)' };
+  const slide = x => 'translateX(' + x + 'px)';
+  $('#deck .departing')?.remove();
+  if (oldTitle && offset) {
+    const outgoing = oldTitle.cloneNode(true);
+    outgoing.removeAttribute('id');
+    outgoing.setAttribute('aria-hidden', 'true');
+    outgoing.classList.add('departing');
+    $('#deck').append(outgoing);
+    const exit = outgoing.animate([
+      { opacity: 1, transform: slide(0) },
+      { opacity: 0, transform: slide(-offset) }
+    ], { ...timing, fill: 'forwards' });
+    exit.onfinish = () => outgoing.remove();
+  }
+  title.getAnimations().forEach(animation => animation.cancel());
+  title.animate([
+    { opacity: 0, transform: slide(offset) },
+    { opacity: 1, transform: slide(0) }
+  ], timing);
+  for (const element of section.children) {
+    if (element === title) continue;
     element.getAnimations().forEach(animation => animation.cancel());
-    element.animate([from, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    element.animate([{ opacity: 0 }, { opacity: 1 }],
+      { delay: reduced || standalone ? 0 : 140, duration: reduced ? 140 : 260, fill: 'backwards' });
   }
 }
 
@@ -117,6 +142,7 @@ function step(page) {
   if (!pages.includes(page) || (!standalone && page !== 'welcome' && !accepted)) return;
   if (page !== 'welcome') endDawn();
   const previous = current;
+  const oldTitle = $('#content section:not([hidden]) h1');
   current = page;
   error();
   $('#content').scrollTop = 0;
@@ -127,7 +153,7 @@ function step(page) {
   render();
   syncDemo();
   if (ready && page !== previous) {
-    enterQuestion(pages.indexOf(page) < pages.indexOf(previous));
+    enterQuestion(pages.indexOf(page) < pages.indexOf(previous), oldTitle);
     const heading = document.querySelector('section[data-step="' + page + '"] h1');
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
@@ -350,12 +376,11 @@ function available(p) {
     spaces: p.hasSpaces
   };
 }
-function optionsView(keys, usable = keys) {
+function optionsView(keys) {
   const group = h('div.options');
   for (const key of keys) {
     const input = h('input', { type: 'checkbox', 'data-type': key });
-    input.disabled = !usable.includes(key);
-    input.checked = options.has(key) && !input.disabled;
+    input.checked = options.has(key);
     input.onchange = () => {
       input.checked ? options.add(key) : options.delete(key);
       if (phase === 'review') {
@@ -408,7 +433,7 @@ let renderedPhase = 'pick';
 function renderImport() {
   if (renderedPhase !== phase) {
     $('#content').scrollTop = 0;
-    enterQuestion(phase === 'pick');
+    enterQuestion(phase === 'pick', $('#importTitle'));
     renderedPhase = phase;
   }
   const title = $('#importTitle');
@@ -455,22 +480,22 @@ function renderImport() {
           gridFocus(p.id);
         }, '', 'checkbox')
       );
-      if (p.needsPrimaryPassword) {
+      if (selected.includes(p.id) && p.needsPrimaryPassword && options.has('passwords')) {
         const field = h('input.pp', {
           type: 'password',
           'aria-label': 'Primary password for ' + p.profile,
           placeholder: 'Firefox primary password',
           autocomplete: 'off'
         });
-        field.disabled = !selected.includes(p.id) || !options.has('passwords');
         field.value = passwords[p.id] || '';
         field.oninput = () => (passwords[p.id] = field.value);
         list.append(field);
       }
     });
-    const offered = Object.keys(typeNames).filter((k) => profiles.some((p) => available(p)[k]));
-    const keys = offered.filter((k) => profiles.some((p) => selected.includes(p.id) && available(p)[k]));
-    body.append(list, h('div.spacer'), optionsView(offered, keys));
+    const keys = Object.keys(typeNames).filter((k) =>
+      profiles.some((p) => selected.includes(p.id) && available(p)[k])
+    );
+    body.append(list, h('div.spacer'), optionsView(keys));
     actions(
       'Import',
       standalone ? 'Cancel' : 'Skip',
@@ -496,7 +521,7 @@ function renderImport() {
     title.textContent = 'Browser data unavailable.';
     lead('Kite could not read profiles in the selected folder. Try another browser or bring an exported file.');
     body.append(fileButtons());
-    actions('Choose another', standalone ? 'Done' : 'Skip');
+    actions('Choose another browser', standalone ? 'Done' : 'Skip');
     return;
   }
   if (phase === 'running') {
@@ -570,7 +595,7 @@ function renderImport() {
       })
     );
   if (report.safariPasswordsNeedExport || picked.key === 'safari') body.append(fileButtons());
-  actions(standalone ? 'Done' : 'Continue', 'Import more');
+  actions(standalone ? 'Done' : 'Continue', 'Import another browser');
 }
 function gridFocus(key) {
   document.querySelector('#importBody [data-id="' + CSS.escape(key) + '"]')?.focus();
@@ -923,7 +948,7 @@ const sky = (() => {
     if (document.hidden) { running = false; return; }
     const t = (now - began) / 1000;
     lastT = t;
-    if (current === 'welcome' && !document.body.classList.contains('dawn')) river(t);
+    if (current === 'welcome') river(t);
     const sway = (1 - Math.cos((2 * Math.PI * t) / 7)) / 2;
     kite.style.transform = 'translate(' + f2(-3 * sway) + 'px,' + f2(-7 * sway) + 'px) rotate(' + f2(-2.5 * sway) + 'deg)';
     drawTail(t, Math.min(1, t / 1.6));
@@ -982,10 +1007,10 @@ function river(time) {
   }
 }
 
-// The words come in while the sun is still on its way up.
 function endDawn() {
   if (!document.body.classList.contains('dawn')) return;
   document.body.classList.remove('dawn');
+  sunrise.finish();
   $('#deck').inert = false;
   if (current === 'welcome') primary.focus({ preventScroll: true });
 }
@@ -993,17 +1018,11 @@ function endDawn() {
 async function startDawn() {
   $('#deck').inert = true;
   // A suspended WebKit frame loop must never strand someone on the opening scene.
-  setTimeout(() => {
-    if (!document.body.classList.contains('dawn')) return;
-    sunrise.finish();
-    endDawn();
-  }, 4200);
+  setTimeout(endDawn, 5600);
   try {
-    if (await sunrise.prepare() && document.body.classList.contains('dawn')) sunrise.play(endDawn);
-    else endDawn();
-  } catch {
-    endDawn();
-  }
+    if (await sunrise.prepare() && document.body.classList.contains('dawn')) await sunrise.play();
+  } catch {}
+  endDawn();
 }
 
 sky.start();
@@ -1014,10 +1033,7 @@ sky.start();
     step(current);
     ready = true;
     if (document.body.classList.contains('dawn')) startDawn();
-    else if (!standalone) {
-      primary.focus({ preventScroll: true });
-      sunrise.prepare().then(sunrise.finish).catch(() => {});
-    }
+    else if (!standalone) primary.focus({ preventScroll: true });
     await call('ready');
   } catch (e) {
     endDawn();

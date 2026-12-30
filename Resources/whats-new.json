@@ -3,24 +3,39 @@
     {
       "version": "1.1.0",
       "date": "",
+      "highlights": [
+        {
+          "title": "WebKit or Chromium",
+          "text": "Download a second engine in Settings ▸ Browser engine, then choose WebKit, Chromium or Automatic, for every site or just one. Ad blocking, passwords, passkeys, video downloads and AI agents work the same in both."
+        },
+        {
+          "title": "Spaces in your colors",
+          "text": "Give each space a color and the window takes it on. Each one can keep its own favorites, too."
+        },
+        {
+          "title": "Split view",
+          "text": "See up to four tabs side by side, stacked or in a grid. ⌥-click a link to open it next to the page."
+        },
+        {
+          "title": "Three performance modes",
+          "text": "Efficiency, Balanced or Performance: you decide how much memory Kite uses for speed."
+        },
+        {
+          "title": "Import from 22 more browsers",
+          "text": "Dia with its spaces, Orion, Helium, Comet, DuckDuckGo and more."
+        }
+      ],
       "notes": [
-        "Spaces have colors: pick one for each space and the window takes it on.",
-        "Each space can keep its own favorites.",
-        "Closing a tab takes you back to the tab you used before it.",
-        "Split view: up to four tabs side by side, stacked or in a grid. Option-click a link to open it next to the page.",
-        "⌥⌘-click a link to open it in a little window, and Shift-click to peek at it.",
+        "Setup runs in your browser window and shows each choice live.",
+        "⌥⌘-click a link to open it in a little window, or Shift-click to peek at it.",
         "Links from other apps can open in a little window.",
         "Change any keyboard shortcut in Settings.",
-        "Three performance modes: Efficiency, Balanced and Performance.",
-        "Point at a tab to see how much memory it uses.",
         "The sidebar can sit on the right, and its color can follow the page, the space or stay black and white.",
-        "Tab groups sit in a soft container in their color.",
-        "Setup runs in your browser window and shows each choice live.",
-        "Import from 22 more browsers, including Dia with its spaces, Orion, Helium, Comet and DuckDuckGo.",
         "Settings are easier to find, with clearer names, Reset all settings and this page.",
-        "A second engine, Chromium, as an optional download in Settings ▸ Browser engine. Choose WebKit, Chromium, or Automatic, which keeps streaming sites on WebKit. You can also pick the engine per site.",
-        "The Chromium engine updates itself in the background whenever a new stable version is out.",
-        "Ad blocking, saved passwords, passkeys, video downloads, preloading and AI agents work the same with either engine."
+        "Point at a tab to see how much memory it uses.",
+        "Closing a tab takes you back to the tab you used before it.",
+        "Tab groups sit in a soft container in their color.",
+        "The Chromium engine updates itself in the background."
       ]
     },
     {
@@ -28,24 +43,24 @@
       "date": "2026-12-19",
       "notes": [
         "Ad blocking starts within a second on the first launch.",
+        "Saved passwords and sign-ins are better protected.",
         "Force dark mode makes websites a little lighter and easier to read.",
-        "Screenshot thumbnails show over full screen.",
-        "A download the server refuses says why.",
-        "Web pages can open the print panel.",
         "Closed pinned tabs and favorites reopen where they were.",
+        "Web pages can open the print panel.",
+        "Screenshot thumbnails show over full screen.",
         "Clearing recent history removes only the recent visits.",
-        "Saved passwords and sign-ins are better protected."
+        "A download the server refuses says why."
       ]
     },
     {
       "version": "1.0.0",
       "date": "2026-12-14",
       "notes": [
-        "Smoother tab grouping.",
-        "Clearer preloading statistics.",
-        "More readable sidebars in dark mode.",
         "New in Appearance: force dark mode on websites and edge-to-edge full screen.",
-        "Safer downloads, better private browsing, and better password and session recovery."
+        "Safer downloads, better private browsing, and better password and session recovery.",
+        "Smoother tab grouping.",
+        "More readable sidebars in dark mode.",
+        "Clearer preloading statistics."
       ]
     },
     {
