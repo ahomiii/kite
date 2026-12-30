@@ -321,6 +321,9 @@ extension BrowserWindowController {
     /// the window or hidden, another tab's page, a container of the page.
     func keepsKeyboardFocus(_ responder: NSResponder?, in host: NSWindow) -> Bool {
         let page = keyboardPage.flatMap { $0.window === host ? $0 : nil }
+        // While a popover has the keyboard (the space editor's name field), AppKit still calls the browser window the
+        // key window and answers with the popover's first responder: the keys are the popover's.
+        if let popover = (responder as? NSView)?.window, popover !== host, popover.parent === host, popover.isVisible { return true }
         guard let view = responder as? NSView, view.window === host, !view.isHiddenOrHasHiddenAncestor else { return false }
         // Chromium's page is only a frame around the renderer, which is what takes keys.
         if let page = page as? ChromiumWebView, view === page { return !page.canFocusRenderer }

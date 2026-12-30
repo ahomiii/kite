@@ -189,6 +189,23 @@ extension TabsRegression {
             t.layout(window)
             t.check(window.webContainer.pageView === window.splits.view, "also back in Vertical")
         },
+        RegressionCase("dec30 name-a-space", "A new space couldn't be named: the first letter went to the page behind the popover") { t in
+            guard let (server, port) = await t.server({ _, _ in SelfTestHTTPServer.Response() }) else { return }
+            _ = server
+            guard let (window, chrome) = t.vertical(), await t.tab("http://127.0.0.1:\(port)/page", in: window) != nil,
+                  let host = window.window, let page = window.keyboardPage else { t.check(false, "a page"); return }
+            chrome.showSpaceEditor(for: nil)
+            guard let editor = NSApp.windows.compactMap({ $0.contentViewController as? ArcSpaceEditor }).first,
+                  let popover = editor.view.window else { t.check(false, "the editor is open"); return }
+            t.check(await t.until(2) { popover.firstResponder is NSText }, "its name field is being edited")
+            // What AppKit answers as the browser window's first responder while the popover has the keyboard.
+            t.check(window.keepsKeyboardFocus(popover.firstResponder, in: host), "a key press leaves the keyboard there")
+            let stray = NSTextField(frame: .zero)
+            t.check(!window.keepsKeyboardFocus(stray, in: host) && window.keepsKeyboardFocus(page is ChromiumWebView ? host.firstResponder : page, in: host),
+                    "everything else as before")
+            editor.popover?.close()
+            t.check(await t.until(2) { !popover.isVisible }, "it closes")
+        },
         RegressionCase("fefa830a drag-only-tab", "Dragging a group's only tab made the group's header vanish") { t in
             guard let (window, chrome) = t.vertical() else { return }
             let tabs = t.sleepers(["Ant", "Bee", "Cow"], in: window)
