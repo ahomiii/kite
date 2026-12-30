@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Images</title>
+<!-- What one request costs the page's main thread: 500 images per round, already in the memory cache, added and
+     removed as a feed or a photo grid does; `same` uses one address, `many` fifty. -->
+<style>img { width: 20px; height: 20px }</style><body><div id="grid"></div><script>
+const svg = n => `pixel-${n}-with-an-ordinary-length-name/thumbnail_320x200.svg`;
+const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+async function round(name) {
+  const t = performance.now(), part = document.createDocumentFragment();
+  for (let i = 0; i < 500; i++) { const img = new Image(); img.src = name(i); part.append(img); }
+  grid.replaceChildren(part);
+  void grid.offsetHeight;
+  const ms = performance.now() - t;
+  await frame(); await frame();
+  return ms;
+}
+addEventListener('load', async () => {
+  for (let i = 0; i < 4; i++) { await round(() => svg(0)); await round(i => svg(i % 50)); }
+  await benchStart();
+  const same = [], many = [];
+  for (let i = 0; i < 12; i++) { same.push(await round(() => svg(0))); many.push(await round(i => svg(i % 50))); }
+  benchDone({ same, many });
+});
+</script></body>

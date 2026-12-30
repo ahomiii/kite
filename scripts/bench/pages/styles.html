@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Inline styles</title>
+<!-- Animating by script: 2,000 elements get a new inline transform and background per frame, as animation libraries
+     do. `write` is the time to set them, `flush` style and layout after it. A page with any selector on the `style`
+     attribute in force (a filter list's `div[style^="…"]`) pays for it at every such write. -->
+<style>#stage { position: relative; height: 600px; overflow: hidden } #stage div { position: absolute; width: 12px; height: 12px }</style>
+<body><div id="stage"></div><script>
+for (let i = 0; i < 2000; i++) { const d = document.createElement('div'); d.className = 'dot'; d.style.left = (i % 70) * 13 + 'px'; d.style.top = Math.floor(i / 70) * 13 + 'px'; stage.append(d); }
+const dots = [...stage.children], frame = () => new Promise(r => requestAnimationFrame(r));
+async function run(frames) {
+  const write = [], flush = [];
+  for (let n = 0; n < frames; n++) {
+    await frame();
+    const t = performance.now();
+    for (let i = 0; i < dots.length; i++) { dots[i].style.transform = `rotate(${(n * 3 + i) % 360}deg)`; dots[i].style.backgroundColor = `hsl(${(n + i) % 360} 80% 50%)`; }
+    const u = performance.now();
+    void getComputedStyle(dots[1999]).transform; void stage.offsetHeight;
+    write.push(u - t); flush.push(performance.now() - u);
+  }
+  return { write, flush };
+}
+addEventListener('load', async () => { await run(120); await benchStart(); benchDone(await run(300)); });
+</script></body>

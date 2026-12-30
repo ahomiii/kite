@@ -1,0 +1,16 @@
+{
+ "nextId": 2,
+ "version": 3,
+ "logins": [
+  {
+   "id": 1,
+   "hostname": "https://dev.example.com",
+   "httpRealm": null,
+   "formSubmitURL": "https://dev.example.com",
+   "encryptedUsername": "MDIEEPgAAAAAAAAAAAAAAAAAAAEwFAYIKoZIhvcNAwcECBQVFhcYGRobBAj5YJEFAKtNPA==",
+   "encryptedPassword": "MDoEEPgAAAAAAAAAAAAAAAAAAAEwFAYIKoZIhvcNAwcECBwdHh8gISIjBBCzjD2kLooo2lPeS7IN14Ix",
+   "encType": 1,
+   "timePasswordChanged": 1700000000000
+  }
+ ]
+}

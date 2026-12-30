@@ -1,0 +1,7 @@
+/* Kite Rounded: Open Runde Bold, a little heavier and tighter (scripts/kite-rounded.py; SIL OFL 1.1, see OFL.txt).
+   Every browser gets this one file: `ui-rounded` exists in Safari and Kite only, so the headings looked different elsewhere. */
+@font-face { font-family: 'Kite Rounded'; font-style: normal; font-weight: 700 800; font-display: swap; src: url(kite-rounded.woff2) format('woff2'); }
+
+/* The fonts of the page inside the hero's window (Inter and Public Sans, both OFL 1.1), cut down to its letters. */
+@font-face { font-family: 'Window Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../window/inter.woff2) format('woff2'); }
+@font-face { font-family: 'Window Public Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url(../window/public-sans.woff2) format('woff2'); }

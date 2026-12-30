@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>Scrolling</title>
+<!-- Scrolling a long page (4,000 cards with a picture each, sticky header, a lazy-loading observer, a scroll
+     listener) 90 px per frame: `frame` is the main thread's time for the frame's scroll events, observers, style,
+     layout and paint, `feed` the time to add 50 more cards at the end, as an endless feed does. -->
+<style>body { font: 15px/1.45 system-ui; margin: 0 } header { position: sticky; top: 0; background: #fff8; backdrop-filter: blur(8px); padding: 12px; z-index: 1 }
+main { max-width: 680px; margin: auto } article { border: 1px solid #ddd; border-radius: 12px; margin: 12px 0; padding: 12px } img { width: 64px; height: 64px; float: left; margin-right: 12px }</style>
+<body><header><b id="at"></b></header><main id="feed"></main><script>
+const words = 'the quick brown fox jumps over a lazy dog while seven wizards vex two jolly giants near misty quartz harbours'.split(' ');
+const text = (n, seed) => Array.from({ length: n }, (_, i) => words[(i * 7 + seed * 3) % words.length]).join(' ');
+const seen = new IntersectionObserver(list => { for (const e of list) if (e.isIntersecting) { e.target.src = e.target.dataset.src; seen.unobserve(e.target); } }, { rootMargin: '600px' });
+let count = 0;
+function more(n) {
+  const part = document.createDocumentFragment();
+  for (let i = 0; i < n; i++, count++) {
+    const card = document.createElement('article'), img = new Image();
+    img.dataset.src = `pixel-${count % 400}-with-an-ordinary-length-name/photo_640x480.svg`;
+    const title = document.createElement('h3'), link = document.createElement('a');
+    link.href = '#post-' + count; link.textContent = text(6, count); title.append(link);
+    const p = document.createElement('p'); p.textContent = text(30 + count % 20, count);
+    card.append(img, title, p); part.append(card); seen.observe(img);
+  }
+  feed.append(part);
+  void feed.offsetHeight;
+}
+addEventListener('scroll', () => { at.textContent = Math.round(scrollY); }, { passive: true });
+// From the start of a frame to the first task after it: events, animation frame, observers, style, layout, paint.
+const frame = step => new Promise(r => requestAnimationFrame(() => { const t = performance.now(); if (step) scrollBy(0, step); const c = new MessageChannel(); c.port1.onmessage = () => r(performance.now() - t); c.port2.postMessage(0); }));
+more(4000);
+addEventListener('load', async () => {
+  for (let i = 0; i < 60; i++) await frame(90);
+  await benchStart();
+  const times = [], feedTimes = [];
+  for (let i = 0; i < 900; i++) {
+    times.push(await frame(90));
+    if (i % 60 == 59) { const t = performance.now(); more(50); feedTimes.push(performance.now() - t); }
+  }
+  benchDone({ frame: times, feed: feedTimes });
+});
+</script></body>

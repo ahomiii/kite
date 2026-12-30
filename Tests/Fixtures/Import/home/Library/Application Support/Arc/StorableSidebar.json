@@ -1,0 +1,141 @@
+{
+ "sidebar": {
+  "containers": [
+   {
+    "global": {}
+   },
+   {
+    "spaces": [
+     "S1",
+     {
+      "id": "S1",
+      "title": "Work",
+      "containerIDs": [
+       "unpinned",
+       "U1",
+       "pinned",
+       "P1"
+      ],
+      "customInfo": {
+       "iconType": {
+        "emoji_v2": "💼"
+       }
+      }
+     },
+     "S2",
+     {
+      "id": "S2",
+      "title": "Home",
+      "containerIDs": [
+       "unpinned",
+       "U2",
+       "pinned",
+       "P2"
+      ]
+     }
+    ],
+    "items": [
+     "FAV",
+     {
+      "id": "FAV",
+      "childrenIds": [
+       "T0"
+      ],
+      "title": null,
+      "data": {
+       "itemContainer": {}
+      }
+     },
+     "T0",
+     {
+      "id": "T0",
+      "title": "Mail",
+      "data": {
+       "tab": {
+        "savedURL": "https://mail.arc.example/",
+        "savedTitle": "Inbox"
+       }
+      },
+      "childrenIds": []
+     },
+     "P1",
+     {
+      "id": "P1",
+      "childrenIds": [
+       "T1",
+       "F1"
+      ],
+      "title": null,
+      "data": {
+       "itemContainer": {}
+      }
+     },
+     "T1",
+     {
+      "id": "T1",
+      "title": null,
+      "data": {
+       "tab": {
+        "savedURL": "https://docs.arc.example/",
+        "savedTitle": "Docs"
+       }
+      },
+      "childrenIds": []
+     },
+     "F1",
+     {
+      "id": "F1",
+      "title": "Projects",
+      "data": {
+       "list": {}
+      },
+      "childrenIds": [
+       "T2"
+      ]
+     },
+     "T2",
+     {
+      "id": "T2",
+      "title": "Project 1",
+      "data": {
+       "tab": {
+        "savedURL": "https://proj.arc.example/1",
+        "savedTitle": "P1"
+       }
+      },
+      "childrenIds": []
+     },
+     "P2",
+     {
+      "id": "P2",
+      "childrenIds": [
+       "T3"
+      ],
+      "title": null,
+      "data": {
+       "itemContainer": {}
+      }
+     },
+     "T3",
+     {
+      "id": "T3",
+      "title": "Home page",
+      "data": {
+       "tab": {
+        "savedURL": "https://home.arc.example/",
+        "savedTitle": "Home"
+       }
+      },
+      "childrenIds": []
+     }
+    ],
+    "topAppsContainerIDs": [
+     {
+      "default": true
+     },
+     "FAV"
+    ]
+   }
+  ]
+ }
+}

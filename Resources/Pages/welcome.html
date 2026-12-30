@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to Kite</title>
+<link rel="stylesheet" href="welcome.css">
+<script src="kite.js"></script>
+<script>document.documentElement.classList.toggle('inWindow', new URLSearchParams(location.search).get('mode') !== 'import');</script>
+</head>
+<body>
+<script>
+if (document.documentElement.classList.contains('inWindow')) {
+  document.body.dataset.step = 'welcome';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('dawn');
+}
+</script>
+<div class="landscape" aria-hidden="true"></div>
+<div class="opening" aria-hidden="true"><div class="valley">
+  <img src="valley.heic" alt="">
+  <canvas class="sky"></canvas>
+  <canvas class="river" width="1100" height="500"></canvas>
+</div></div>
+<div class="flight" aria-hidden="true"><svg class="kite" viewBox="132.5 161.8 779 779" overflow="visible"><defs> <linearGradient id="kg1" x1="615.9" y1="754.5" x2="384" y2="906" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3A2CC0"/><stop offset="1" stop-color="#6F95FF"/></linearGradient> <linearGradient id="kg2" x1="475.1" y1="189.8" x2="418.2" y2="403.9" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8FDCFF"/><stop offset="1" stop-color="#55B9FF"/></linearGradient> <linearGradient id="kg3" x1="475.1" y1="189.8" x2="729.6" y2="326.2" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7A78FA"/><stop offset="1" stop-color="#5B54EC"/></linearGradient> <linearGradient id="kg4" x1="522" y1="378" x2="615.9" y2="754.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#45A2FF"/><stop offset="1" stop-color="#2569EE"/></linearGradient> <linearGradient id="kg5" x1="584.3" y1="362.5" x2="615.9" y2="754.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4A3BDB"/><stop offset="1" stop-color="#2F1FA6"/></linearGradient> <linearGradient id="kg6" x1="476.5" y1="195.6" x2="613.4" y2="744.8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.00"/></linearGradient> </defs><path id="tail" fill="url(#kg1)"/><g><!-- kite --> <path fill="url(#kg2)" d="M314.4 429.8L475.1 189.8L522 378Z"/> <path fill="url(#kg3)" d="M475.1 189.8L729.6 326.2L522 378Z"/> <path fill="url(#kg4)" d="M314.4 429.8L522 378L615.9 754.5Z"/> <path fill="url(#kg5)" d="M522 378L729.6 326.2L615.9 754.5Z"/> </g> <g><!-- crease --> <path fill="url(#kg6)" d="M478.9 195L474.1 196.2L612.7 745L614.2 744.6Z"/> </g></svg></div>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<main id="deck">
+  <header>
+    <div id="steps" role="progressbar" aria-label="Setup progress" aria-valuemin="1"></div>
+  </header>
+  <div id="content">
+    <section data-step="welcome">
+      <h1 class="welcome-title">Welcome to Kite</h1>
+    </section>
+    <section data-step="layout" hidden>
+      <h1>Where should your tabs go?</h1>
+      <div class="stack" id="layouts" role="radiogroup" aria-label="Tab layout"></div>
+      <div class="setting side" id="sideRow"><strong id="sideLabel">Sidebar</strong><div class="segmented" id="sidebarSide" role="radiogroup" aria-labelledby="sideLabel"></div></div>
+    </section>
+    <section data-step="color" hidden>
+      <h1>Choose your colors</h1>
+      <div class="stack" id="colors" role="radiogroup" aria-label="Browser colors"></div>
+      <div class="swatches" id="swatches" role="radiogroup" aria-label="Fixed color"></div>
+    </section>
+    <section data-step="import" hidden>
+      <h1 id="importTitle">Bring your browser with you.</h1>
+      <p class="lead" id="importLead" role="status" hidden></p>
+      <div id="importBody"></div>
+    </section>
+    <section data-step="performance" hidden>
+      <h1>Performance mode</h1>
+      <div class="stack" id="modes" role="radiogroup" aria-label="Performance mode"></div>
+    </section>
+    <section data-step="agents" hidden>
+      <h1>Connect your AI agent</h1>
+      <p class="lead">Let Codex, Claude Code or another agent you use open tabs, search the web and fill out forms in Kite.</p>
+      <div class="group">
+        <label class="setting"><strong>Allow AI agents</strong><input type="checkbox" role="switch" id="agentEnabled"></label>
+        <label class="setting"><strong>Show agents&rsquo; tabs</strong><input type="checkbox" role="switch" id="agentTabs"></label>
+        <div class="copyRow"><button id="copyPrompt" class="secondary copy" type="button"><span aria-live="polite">Copy setup prompt</span></button></div>
+      </div>
+    </section>
+    <section data-step="analytics" hidden>
+      <h1>Help improve Kite?</h1>
+      <div class="setting share"><label for="shareTelemetry"><strong>Share anonymous usage analytics&nbsp;❤️</strong></label><button id="improveDetails" class="link" type="button">What&rsquo;s included</button><input type="checkbox" role="switch" id="shareTelemetry"></div>
+    </section>
+    <div id="demo" aria-hidden="true" data-tab="new">
+      <div class="demoBar">
+        <div class="demoTools"><i></i><i></i><i></i></div>
+        <div class="demoAddress"></div>
+        <div class="demoTabs">
+          <span data-tab="new"><svg><use href="#i-logo"/></svg>New Tab</span>
+          <span data-tab="radio"><svg><use href="#i-file-audio"/></svg>Radio</span>
+          <span data-tab="weather"><svg><use href="#i-globe"/></svg>Weather</span>
+        </div>
+      </div>
+      <div class="demoPage">
+        <div data-tab="new"></div>
+        <div data-tab="radio">
+          <div class="record"></div>
+          <strong>Valley FM</strong>
+          <div class="levels"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div data-tab="weather"><span>Budapest</span><strong>18°</strong>Clear skies</div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <p id="error" role="alert" hidden></p>
+    <p id="consent">By continuing, you agree to the <button id="termsLink" class="link" type="button">Terms of Use</button> and the <button id="privacyLink" class="link" type="button">Privacy Policy</button>.</p>
+    <div class="actions"><button id="back" class="secondary" type="button" hidden>Back</button><button id="secondary" class="secondary" type="button" hidden></button><button id="primary" class="primary" type="button" disabled>Continue</button></div>
+  </footer>
+</main>
+<dialog id="legal"><div class="legalBar"><button id="closeLegal" autofocus>Back to setup</button></div><div id="legalBody"></div></dialog>
+<script src="sunrise.js"></script>
+<script src="welcome.js"></script>
+</body></html>

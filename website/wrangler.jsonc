@@ -1,0 +1,26 @@
+// The website at https://trykite.dev: the static files of this folder (assets) and worker.js for the
+// downloads, /download/apple-silicon and /download/intel, from Kite's own R2 bucket (kite-downloads,
+// never ClamNotes'). Sparkle's update feeds stay on the public kite-releases GitHub repository
+// (SUFeedURL in Resources/Info.plist); scripts/publish-release.sh uploads the DMGs here too.
+// Deploy from this folder: npx wrangler@4 deploy
+{
+  "name": "kite-site",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  // The domain is on this Cloudflare account: deploying makes its DNS records and certificate.
+  "routes": [
+    { "pattern": "trykite.dev", "custom_domain": true },
+    { "pattern": "www.trykite.dev", "custom_domain": true }
+  ],
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  },
+  // Create once: wrangler r2 bucket create kite-downloads
+  "r2_buckets": [{ "binding": "DOWNLOADS", "bucket_name": "kite-downloads" }]
+}

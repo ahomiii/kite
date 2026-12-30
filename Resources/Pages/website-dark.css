@@ -1,0 +1,30 @@
+/* Force dark mode in WebKit tabs. A user style sheet in every frame; website-dark.js only sets the
+   attribute. The filter changes the page's own colors as they are painted (images and video are left
+   alone) and is inherited, so new content is dark from its first frame. System colors and native
+   controls skip it and follow color-scheme.
+   invert(.08): white becomes #141414 and black #ebebeb. brightness: lifts gray text a little. */
+[data-kite-dark~=on] {
+  color-scheme: dark !important;
+  -apple-color-filter: invert(1) brightness(1.12) invert(.08) hue-rotate(180deg) !important;
+}
+/* A site whose own dark style follows color-scheme only. */
+[data-kite-dark~=scheme] { color-scheme: dark !important; }
+/* Unstyled text and links: a dark page's light ones would be turned dark again, and the script takes
+   light text for a dark block. */
+:root[data-kite-dark~=on] { color: #000; }
+[data-kite-dark~=on] a:link { color: #0000ee; }
+[data-kite-dark~=on] a:visited { color: #551a8b; }
+/* A page on light gray: its gray becomes the ground, so white cards don't end up darker than it. */
+[data-kite-dark~=gray] { -apple-color-filter: brightness(1.08) invert(1) brightness(1.12) invert(.08) hue-rotate(180deg) !important; }
+[data-kite-dark~=grayer] { -apple-color-filter: brightness(1.18) invert(1) brightness(1.12) invert(.08) hue-rotate(180deg) !important; }
+/* A white card on such a page: one step lighter than the ground. */
+[data-kite-dark~=card] { -apple-color-filter: invert(1) brightness(1.12) invert(.115) hue-rotate(180deg) !important; }
+/* A block that is dark already, or white text over a picture: as the site made it. */
+[data-kite-dark~=off] { color-scheme: light !important; -apple-color-filter: none !important; }
+/* A light picture behind dark text: the picture is dimmed, the text turns light. */
+[data-kite-dark~=dim] { background-color: #cecece !important; background-blend-mode: multiply !important; }
+/* A drop shadow would glow. */
+[data-kite-dark~=flat] { box-shadow: none !important; }
+/* A black logo on nothing. */
+[data-kite-dark~=ink] { filter: invert(1) hue-rotate(180deg) !important; }
+[data-kite-dark~=shade] { filter: brightness(.28) !important; }

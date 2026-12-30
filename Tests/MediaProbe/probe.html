@@ -1,0 +1,349 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kite media capability probe</title>
+<style>
+  body { font: 12px/1.4 ui-monospace, Menlo, monospace; margin: 16px; }
+  #status { font: 600 14px -apple-system, system-ui; margin-bottom: 8px; }
+</style>
+<div id="status">Probing…</div>
+<pre id="out"></pre>
+<script>
+// Media capability probe: what streaming sites (Netflix, Disney+, Prime Video,
+// Apple TV+, Max, YouTube, Twitch, Spotify) check before choosing a player,
+// a DRM and a quality. Runs in any browser and prints one flat JSON object,
+// so Kite and Safari can be diffed key by key (scripts/media-probe.sh).
+//
+// Query: ?report=<url>  POST the JSON there when done (the probe server).
+//        ?who=<name>    label stored in the result.
+// Kite's self-test (-KiteMediaSelfTest) reads `window.__probeResult`.
+'use strict';
+const R = {};
+const params = new URLSearchParams(location.search);
+const set = (k, v) => { R[k] = v; };
+const timeout = (p, ms = 4000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+const err = e => 'error:' + (e && (e.name || e.message) || String(e));
+const native = f => typeof f === 'function' && /\{\s*\[native code\]\s*\}\s*$/.test(Function.prototype.toString.call(f));
+
+// ---------------------------------------------------------------- identity
+function identity() {
+  const n = navigator;
+  set('ua', n.userAgent);
+  set('ua.appVersion', n.appVersion);
+  set('ua.vendor', n.vendor);
+  set('ua.platform', n.platform);
+  set('ua.maxTouchPoints', n.maxTouchPoints);
+  set('ua.userAgentData', typeof n.userAgentData);
+  set('ua.webdriver', n.webdriver);
+  set('ua.language', n.language);
+  set('ua.cookieEnabled', n.cookieEnabled);
+  set('ua.pdfViewerEnabled', n.pdfViewerEnabled);
+  set('ua.plugins', Array.from(n.plugins || []).map(p => p.name).join('|'));
+  set('ua.mimeTypes', (n.mimeTypes || []).length);
+  set('ua.hardwareConcurrency', n.hardwareConcurrency);
+  set('ua.deviceMemory', typeof n.deviceMemory);
+  // Safari-only globals some sites use to recognize Safari.
+  set('global.safari', typeof window.safari);
+  set('global.safari.pushNotification', typeof (window.safari && window.safari.pushNotification));
+  set('global.ApplePaySession', typeof window.ApplePaySession);
+  // Their exact shape (Safari's own objects): what detection snippets look at.
+  const sf = window.safari, pn = sf && sf.pushNotification;
+  set('global.safari.toString', sf ? Object.prototype.toString.call(sf) : null);
+  set('global.safari.keys', sf ? Object.keys(sf).join(',') : null);
+  const shape = d => d ? Object.entries(d).map(([k, v]) => k + ':' + (typeof v === 'boolean' ? v : typeof v)).join(',') : null;
+  set('global.safari.descriptor', shape(Object.getOwnPropertyDescriptor(window, 'safari')));
+  set('global.safari.pushNotification.descriptor', sf ? shape(Object.getOwnPropertyDescriptor(sf, 'pushNotification')) : null);
+  set('global.safari.pushNotification.permission.descriptor', pn ? shape(Object.getOwnPropertyDescriptor(Object.getPrototypeOf(pn), 'permission')) : null);
+  set('global.safari.pushNotification.lengths', pn ? [pn.permission.length, pn.requestPermission.length, pn.permission.name, pn.requestPermission.name, 'prototype' in pn.permission].join(',') : null);
+  set('global.safari.pushNotification.permission.toString', pn ? Function.prototype.toString.call(pn.permission) : null);
+  set('global.safari.pushNotification.protoProto', pn ? Object.getPrototypeOf(Object.getPrototypeOf(pn)) === Object.prototype : null);
+  set('global.safari.frozen', sf ? [Object.isFrozen(sf), Object.isExtensible(sf)].join(',') : null);
+  set('global.safari.permission.badArgs', pn ? (() => { try { return JSON.stringify(pn.permission()); } catch (e) { return err(e); } })() : null);
+  set('fullscreen.toString.sample', Function.prototype.toString.call(Element.prototype.requestFullscreen));
+  set('fullscreen.getter.sample', Function.prototype.toString.call(Object.getOwnPropertyDescriptor(Document.prototype, 'fullscreenElement').get));
+  set('fullscreen.lengths', [Element.prototype.requestFullscreen.length, Element.prototype.requestFullscreen.name, Document.prototype.exitFullscreen.length, HTMLVideoElement.prototype.webkitEnterFullscreen.name, HTMLVideoElement.prototype.webkitSetPresentationMode && HTMLVideoElement.prototype.webkitSetPresentationMode.length, Object.getOwnPropertyDescriptor(Document.prototype, 'fullscreenElement').get.name, 'prototype' in Element.prototype.requestFullscreen].join(','));
+  set('Function.toString.native', native(Function.prototype.toString) && Function.prototype.toString.call(Function.prototype.toString));
+  set('Function.toString.descriptor', shape(Object.getOwnPropertyDescriptor(Function.prototype, 'toString')));
+  set('global.safari.inWindowPrototype', sf ? !Object.prototype.hasOwnProperty.call(window, 'safari') : null);
+  set('global.safari.pushNotification.toString', pn ? String(pn) : null);
+  set('global.safari.pushNotification.protoNames', pn ? Object.getOwnPropertyNames(Object.getPrototypeOf(pn)).sort().join(',') : null);
+  set('global.safari.pushNotification.ownNames', pn ? Object.getOwnPropertyNames(pn).sort().join(',') : null);
+  set('global.safari.pushNotification.constructor', pn ? (pn.constructor && pn.constructor.name) : null);
+  set('global.safari.pushNotification.permission', pn && pn.permission ? (() => { try { return JSON.stringify(pn.permission('web.com.example.kite-probe')); } catch (e) { return err(e); } })() : null);
+  set('global.safari.pushNotification.permission.native', pn ? native(pn.permission) : null);
+  set('global.safari.pushNotification.requestPermission', pn ? typeof pn.requestPermission : null);
+  set('global.SafariRemoteNotification', typeof window.SafariRemoteNotification);
+  set('global.safari.pushNotification.toStrings', pn ? [typeof pn.toString, pn.toString === Object.prototype.toString, Object.prototype.toString.call(pn), pn.toString(), String(pn), Object.prototype.hasOwnProperty.call(Object.getPrototypeOf(pn), 'toString'), pn.valueOf === Object.prototype.valueOf, typeof pn[Symbol.toPrimitive]].join(',') : null);
+  // Not compared: Safari's object is a JSC API "callback object" whose Symbol.toStringTag
+  // lookups answer "CallbackObject" without an own symbol; a script can't build that.
+
+  set('global.safari.detect', (function (p) { return p.toString() === '[object SafariRemoteNotification]'; })(!window['safari'] || (typeof safari !== 'undefined' && window['safari'].pushNotification)));
+  // In-app web view tells: page-visible message handlers.
+  set('global.webkit', typeof window.webkit);
+  set('global.webkit.messageHandlers', window.webkit && window.webkit.messageHandlers ? 'object' : 'undefined');
+  set('global.chrome', typeof window.chrome);
+  set('isSecureContext', window.isSecureContext);
+  set('crossOriginIsolated', window.crossOriginIsolated);
+  // Version token as sites parse it.
+  const m = n.userAgent.match(/Version\/([\d.]+) Safari\/([\d.]+)/);
+  set('ua.safariVersion', m ? m[1] : null);
+  set('ua.safariBuild', m ? m[2] : null);
+}
+
+// ---------------------------------------------------------------- display
+function display() {
+  set('screen.width', screen.width);
+  set('screen.height', screen.height);
+  set('screen.colorDepth', screen.colorDepth);
+  set('screen.pixelDepth', screen.pixelDepth);
+  set('devicePixelRatio', devicePixelRatio);
+  for (const q of ['(dynamic-range: high)', '(dynamic-range: standard)', '(video-dynamic-range: high)',
+                   '(color-gamut: srgb)', '(color-gamut: p3)', '(color-gamut: rec2020)',
+                   '(prefers-reduced-motion: reduce)', '(hover: hover)', '(pointer: fine)',
+                   '(display-mode: browser)', '(display-mode: fullscreen)'])
+    set('mq' + q, matchMedia(q).matches);
+}
+
+// ---------------------------------------------------------------- codecs
+const VIDEO = {
+  'avc-high-4.0': 'video/mp4; codecs="avc1.640028"',
+  'avc-high-5.1': 'video/mp4; codecs="avc1.640033"',
+  'hevc-main': 'video/mp4; codecs="hvc1.1.6.L120.90"',
+  'hevc-main10-L153': 'video/mp4; codecs="hvc1.2.4.L153.B0"',
+  'hevc-main10-hev1': 'video/mp4; codecs="hev1.2.4.L153.B0"',
+  'dv-p5-uhd': 'video/mp4; codecs="dvh1.05.06"',
+  'dv-p5-dvhe': 'video/mp4; codecs="dvhe.05.06"',
+  'dv-p8': 'video/mp4; codecs="dvh1.08.07"',
+  'av1-main10-hdr': 'video/mp4; codecs="av01.0.13M.10.0.110.09.16.09.0"',
+  'av1-main8': 'video/mp4; codecs="av01.0.08M.08"',
+  'vp9-p2': 'video/mp4; codecs="vp09.02.51.10.01.09.16.09.00"',
+  'vp9-webm': 'video/webm; codecs="vp9"',
+  'vp9-webm-p2': 'video/webm; codecs="vp09.02.51.10.01.09.16.09.00"',
+};
+const AUDIO = {
+  'aac-lc': 'audio/mp4; codecs="mp4a.40.2"',
+  'he-aac': 'audio/mp4; codecs="mp4a.40.5"',
+  'ac-3': 'audio/mp4; codecs="ac-3"',
+  'ec-3': 'audio/mp4; codecs="ec-3"',
+  'ec-3-joc': 'audio/mp4; codecs="ec-3"; channels=16/JOC',
+  'opus-mp4': 'audio/mp4; codecs="opus"',
+  'opus-webm': 'audio/webm; codecs="opus"',
+  'flac': 'audio/mp4; codecs="flac"',
+  'alac': 'audio/mp4; codecs="alac"',
+};
+const HLS = ['application/vnd.apple.mpegurl', 'application/x-mpegURL', 'audio/mpegurl'];
+
+function codecs() {
+  const v = document.createElement('video');
+  for (const [k, t] of Object.entries({ ...VIDEO, ...AUDIO })) set('canPlayType.' + k, v.canPlayType(t));
+  for (const t of HLS) set('canPlayType.' + t, v.canPlayType(t));
+  set('MediaSource', typeof window.MediaSource);
+  set('ManagedMediaSource', typeof window.ManagedMediaSource);
+  set('WebKitMediaSource', typeof window.WebKitMediaSource);
+  set('SourceBuffer.changeType', typeof (window.SourceBuffer && SourceBuffer.prototype.changeType));
+  for (const [name, MS] of [['MSE', window.MediaSource], ['MMS', window.ManagedMediaSource]]) {
+    if (!MS) continue;
+    for (const [k, t] of Object.entries({ ...VIDEO, ...AUDIO })) set(name + '.' + k, MS.isTypeSupported(t));
+    // Width/height/framerate hints in the type string (Netflix, YouTube use them).
+    set(name + '.hevc-2160p60', MS.isTypeSupported('video/mp4; codecs="hvc1.2.4.L153.B0"; width=3840; height=2160; framerate=60'));
+    set(name + '.avc-2160p', MS.isTypeSupported('video/mp4; codecs="avc1.640033"; width=3840; height=2160'));
+    set(name + '.vp9-2160p-webm', MS.isTypeSupported('video/webm; codecs="vp9"; width=3840; height=2160; framerate=60'));
+    set(name + '.eotf-pq', MS.isTypeSupported('video/mp4; codecs="hvc1.2.4.L153.B0"; eotf=smpte2084'));
+  }
+}
+
+// ---------------------------------------------------------------- media capabilities
+async function capabilities() {
+  const mc = navigator.mediaCapabilities;
+  set('mediaCapabilities', typeof mc);
+  if (!mc) return;
+  const video = (contentType, width, height, extra = {}) => ({ contentType, width, height, bitrate: 15e6, framerate: 24, ...extra });
+  const hdr = { hdrMetadataType: 'smpteSt2086', colorGamut: 'rec2020', transferFunction: 'pq' };
+  const tests = {
+    'avc-1080p': { video: video('video/mp4; codecs="avc1.640028"', 1920, 1080) },
+    'hevc-2160p': { video: video('video/mp4; codecs="hvc1.2.4.L153.B0"', 3840, 2160) },
+    'hevc-2160p-hdr10': { video: video('video/mp4; codecs="hvc1.2.4.L153.B0"', 3840, 2160, hdr) },
+    'hevc-2160p-hlg': { video: video('video/mp4; codecs="hvc1.2.4.L153.B0"', 3840, 2160, { colorGamut: 'rec2020', transferFunction: 'hlg' }) },
+    'dv-2160p': { video: video('video/mp4; codecs="dvh1.05.06"', 3840, 2160, { ...hdr, hdrMetadataType: 'smpteSt2094-10' }) },
+    'av1-2160p-hdr': { video: video('video/mp4; codecs="av01.0.13M.10.0.110.09.16.09.0"', 3840, 2160, hdr) },
+    'vp9-2160p60-hdr': { video: video('video/webm; codecs="vp09.02.51.10.01.09.16.09.00"', 3840, 2160, { ...hdr, framerate: 60 }) },
+    'vp9-2160p60': { video: video('video/webm; codecs="vp09.00.51.08"', 3840, 2160, { framerate: 60 }) },
+    'ec-3-atmos': { audio: { contentType: 'audio/mp4; codecs="ec-3"', channels: '16', bitrate: 768000, samplerate: 48000, spatialRendering: true } },
+    'ec-3-5.1': { audio: { contentType: 'audio/mp4; codecs="ec-3"', channels: '6', bitrate: 640000, samplerate: 48000 } },
+    'aac': { audio: { contentType: 'audio/mp4; codecs="mp4a.40.2"', channels: '2', bitrate: 128000, samplerate: 48000 } },
+  };
+  for (const type of ['media-source', 'file']) {
+    for (const [k, config] of Object.entries(tests)) {
+      try {
+        const r = await timeout(mc.decodingInfo({ type, ...config }));
+        set(`decodingInfo.${type}.${k}`, [r.supported, r.smooth, r.powerEfficient].map(Number).join(''));
+      } catch (e) { set(`decodingInfo.${type}.${k}`, err(e)); }
+    }
+  }
+  // Media Capabilities with a key system (EME extension): what Netflix asks for 4K.
+  for (const [k, ks] of [['fps-hevc-2160p-hdr', 'com.apple.fps'], ['fps-avc-1080p', 'com.apple.fps'], ['widevine-avc', 'com.widevine.alpha']]) {
+    const v = k.includes('hevc') ? tests['hevc-2160p-hdr10'].video : tests['avc-1080p'].video;
+    try {
+      const r = await timeout(mc.decodingInfo({ type: 'media-source', video: v, keySystemConfiguration: { keySystem: ks, initDataType: 'cenc', video: { robustness: '' } } }));
+      set(`decodingInfo.keySystem.${k}`, [r.supported, r.smooth, r.powerEfficient].map(Number).join('') + (r.keySystemAccess ? '+access' : ''));
+    } catch (e) { set(`decodingInfo.keySystem.${k}`, err(e)); }
+  }
+}
+
+// ---------------------------------------------------------------- EME
+async function eme() {
+  set('eme.requestMediaKeySystemAccess', typeof navigator.requestMediaKeySystemAccess);
+  set('eme.MediaKeys', typeof window.MediaKeys);
+  set('eme.MediaKeys.getStatusForPolicy', typeof (window.MediaKeys && MediaKeys.prototype.getStatusForPolicy));
+  set('eme.WebKitMediaKeys', typeof window.WebKitMediaKeys);
+  set('eme.setMediaKeys', typeof HTMLMediaElement.prototype.setMediaKeys);
+  set('eme.webkitSetMediaKeys', typeof HTMLMediaElement.prototype.webkitSetMediaKeys);
+  if (window.WebKitMediaKeys) {
+    for (const [k, t] of [['fps1', 'com.apple.fps.1_0'], ['fps2', 'com.apple.fps.2_0'], ['fps3', 'com.apple.fps.3_0'], ['fps', 'com.apple.fps']]) {
+      try { set('legacy.isTypeSupported.' + k, WebKitMediaKeys.isTypeSupported(t)); } catch (e) { set('legacy.isTypeSupported.' + k, err(e)); }
+      try { set('legacy.isTypeSupported.' + k + '.mp4', WebKitMediaKeys.isTypeSupported(t, 'video/mp4')); } catch (e) { set('legacy.isTypeSupported.' + k + '.mp4', err(e)); }
+    }
+    try { new WebKitMediaKeys('com.apple.fps.1_0'); set('legacy.create', 'ok'); } catch (e) { set('legacy.create', err(e)); }
+  }
+  if (!navigator.requestMediaKeySystemAccess) return;
+  const cfg = (video, audio, extra = {}) => [{
+    initDataTypes: ['cenc', 'sinf', 'skd'],
+    videoCapabilities: video.map(c => ({ contentType: c, robustness: '' })),
+    audioCapabilities: audio.map(c => ({ contentType: c, robustness: '' })),
+    distinctiveIdentifier: 'optional', persistentState: 'optional', sessionTypes: ['temporary'], ...extra,
+  }];
+  const systems = ['com.apple.fps', 'com.apple.fps.1_0', 'com.apple.fps.2_0', 'com.apple.fps.3_0', 'org.w3.clearkey', 'com.widevine.alpha', 'com.microsoft.playready', 'com.microsoft.playready.recommendation'];
+  for (const ks of systems) {
+    try {
+      const a = await timeout(navigator.requestMediaKeySystemAccess(ks, cfg([VIDEO['avc-high-4.0']], [AUDIO['aac-lc']])));
+      set('eme.' + ks, 'ok');
+      if (ks === 'com.apple.fps') {
+        const c = a.getConfiguration();
+        set('eme.fps.config.initDataTypes', (c.initDataTypes || []).join(','));
+        set('eme.fps.config.distinctiveIdentifier', c.distinctiveIdentifier);
+        set('eme.fps.config.persistentState', c.persistentState);
+        set('eme.fps.config.sessionTypes', (c.sessionTypes || []).join(','));
+        try {
+          const keys = await timeout(a.createMediaKeys());
+          set('eme.fps.createMediaKeys', 'ok');
+          try { set('eme.fps.setServerCertificate', typeof keys.setServerCertificate); } catch (e) {}
+          try {
+            const s = keys.createSession('temporary');
+            set('eme.fps.createSession', typeof s.generateRequest);
+          } catch (e) { set('eme.fps.createSession', err(e)); }
+          if (keys.getStatusForPolicy) {
+            for (const v of ['1.0', '1.4', '2.0', '2.2', '2.3']) {
+              try { set('eme.fps.hdcp.' + v, await timeout(keys.getStatusForPolicy({ minHdcpVersion: v }))); }
+              catch (e) { set('eme.fps.hdcp.' + v, err(e)); }
+            }
+          }
+        } catch (e) { set('eme.fps.createMediaKeys', err(e)); }
+      }
+    } catch (e) { set('eme.' + ks, err(e)); }
+  }
+  // FairPlay with each codec Netflix/Disney+/Apple TV+ use for 4K/HDR/Atmos.
+  const one = async (k, video, audio, extra) => {
+    try {
+      const a = await timeout(navigator.requestMediaKeySystemAccess('com.apple.fps', cfg(video, audio, extra)));
+      const c = a.getConfiguration();
+      set('eme.fps.' + k, (c.videoCapabilities || []).map(x => x.contentType).concat((c.audioCapabilities || []).map(x => x.contentType)).length + ' caps');
+    } catch (e) { set('eme.fps.' + k, err(e)); }
+  };
+  for (const [k, t] of Object.entries(VIDEO)) await one('video.' + k, [t], []);
+  for (const [k, t] of Object.entries(AUDIO)) await one('audio.' + k, [], [t]);
+  await one('persistent-license', [VIDEO['avc-high-4.0']], [], { sessionTypes: ['persistent-license'], persistentState: 'required' });
+  await one('distinctiveIdentifier-required', [VIDEO['avc-high-4.0']], [], { distinctiveIdentifier: 'required' });
+  await one('persistentState-required', [VIDEO['avc-high-4.0']], [], { persistentState: 'required' });
+  for (const rob of ['HW_SECURE_ALL', 'SW_SECURE_DECODE', '3000', '150'])
+    try {
+      await timeout(navigator.requestMediaKeySystemAccess('com.apple.fps', [{ initDataTypes: ['cenc'], videoCapabilities: [{ contentType: VIDEO['hevc-main10-L153'], robustness: rob }] }]));
+      set('eme.fps.robustness.' + rob, 'ok');
+    } catch (e) { set('eme.fps.robustness.' + rob, err(e)); }
+}
+
+// ---------------------------------------------------------------- player features
+async function player() {
+  const v = document.createElement('video');
+  set('pip.document.pictureInPictureEnabled', document.pictureInPictureEnabled);
+  set('pip.requestPictureInPicture', typeof v.requestPictureInPicture);
+  set('pip.webkitSupportsPresentationMode', typeof v.webkitSupportsPresentationMode === 'function' ? v.webkitSupportsPresentationMode('picture-in-picture') : 'n/a');
+  set('pip.webkitSetPresentationMode', typeof v.webkitSetPresentationMode);
+  set('airplay.WebKitPlaybackTargetAvailabilityEvent', typeof window.WebKitPlaybackTargetAvailabilityEvent);
+  set('airplay.webkitShowPlaybackTargetPicker', typeof v.webkitShowPlaybackTargetPicker);
+  set('airplay.webkitCurrentPlaybackTargetIsWireless', typeof v.webkitCurrentPlaybackTargetIsWireless);
+  set('remotePlayback', typeof v.remote);
+  set('mediaSession', typeof navigator.mediaSession);
+  if (navigator.mediaSession) {
+    for (const a of ['play', 'pause', 'seekbackward', 'seekforward', 'previoustrack', 'nexttrack', 'seekto', 'skipad', 'stop'])
+      try { navigator.mediaSession.setActionHandler(a, () => {}); navigator.mediaSession.setActionHandler(a, null); set('mediaSession.' + a, 'ok'); }
+      catch (e) { set('mediaSession.' + a, err(e)); }
+    set('mediaSession.setPositionState', typeof navigator.mediaSession.setPositionState);
+  }
+  set('audioSession', typeof navigator.audioSession);
+  set('fullscreen.enabled', document.fullscreenEnabled);
+  set('fullscreen.webkitFullscreenEnabled', document.webkitFullscreenEnabled);
+  set('fullscreen.requestFullscreen', typeof Element.prototype.requestFullscreen);
+  set('fullscreen.requestFullscreen.native', native(Element.prototype.requestFullscreen));
+  set('fullscreen.webkitRequestFullscreen.native', native(Element.prototype.webkitRequestFullscreen));
+  set('fullscreen.exitFullscreen.native', native(Document.prototype.exitFullscreen));
+  set('fullscreen.webkitEnterFullscreen.native', native(HTMLVideoElement.prototype.webkitEnterFullscreen));
+  set('fullscreen.webkitSupportsFullscreen', v.webkitSupportsFullscreen);
+  set('fullscreen.fullscreenElement.getter.native', native((Object.getOwnPropertyDescriptor(Document.prototype, 'fullscreenElement') || {}).get));
+  set('video.webkitDecodedFrameCount', typeof v.webkitDecodedFrameCount);
+  set('video.getVideoPlaybackQuality', typeof v.getVideoPlaybackQuality);
+  set('video.requestVideoFrameCallback', typeof v.requestVideoFrameCallback);
+  set('video.disableRemotePlayback', typeof v.disableRemotePlayback);
+  set('video.webkitWirelessVideoPlaybackDisabled', typeof v.webkitWirelessVideoPlaybackDisabled);
+  set('video.audioTracks', typeof v.audioTracks);
+  set('video.videoTracks', typeof v.videoTracks);
+  set('VTTCue', typeof window.VTTCue);
+  set('DataCue', typeof window.WebKitDataCue);
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    set('audio.sampleRate', ac.sampleRate);
+    set('audio.maxChannelCount', ac.destination.maxChannelCount);
+    set('audio.contextState', ac.state);
+    ac.close();
+  } catch (e) { set('audio.context', err(e)); }
+  await autoplay();
+}
+
+// Autoplay policy: muted video may start alone; audible media needs a user gesture.
+function wav() {
+  const rate = 8000, n = rate / 2, b = new DataView(new ArrayBuffer(44 + n));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true);
+  b.setUint16(22, 1, true); b.setUint32(24, rate, true); b.setUint32(28, rate, true); b.setUint16(32, 1, true);
+  b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+async function autoplay() {
+  const src = wav();
+  for (const [k, muted, tag] of [['autoplay.muted-video', true, 'video'], ['autoplay.audible-audio', false, 'audio'], ['autoplay.audible-video', false, 'video']]) {
+    const m = document.createElement(tag);
+    m.muted = muted; m.src = src;
+    try { await timeout(m.play(), 3000); set(k, 'played'); } catch (e) { set(k, err(e)); }
+    m.pause(); m.removeAttribute('src'); m.load();
+  }
+}
+
+// ---------------------------------------------------------------- run
+(async () => {
+  const sections = { identity, display, codecs, capabilities, eme, player };
+  for (const [name, f] of Object.entries(sections)) {
+    try { await f(); } catch (e) { set('probe.' + name, err(e)); }
+  }
+  set('probe.who', params.get('who') || '');
+  set('probe.done', true);
+  window.__probeResult = R;
+  const json = JSON.stringify(R, null, 1);
+  document.getElementById('out').textContent = json;
+  document.getElementById('status').textContent = 'Done: ' + Object.keys(R).length + ' checks';
+  document.title = 'probe done';
+  const report = params.get('report');
+  if (report) {
+    try { await fetch(report, { method: 'POST', body: json, headers: { 'Content-Type': 'application/json' } }); document.getElementById('status').textContent += ' (reported)'; }
+    catch (e) { document.getElementById('status').textContent += ' (report failed: ' + e + ')'; }
+  }
+})();
+</script>

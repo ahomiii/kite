@@ -1,0 +1,287 @@
+# Kite for iPhone and iPad. Generate the Xcode project with `scripts/ios-build.sh`
+# (or `xcodegen --spec iOS/project.yml`); the .xcodeproj is not checked in.
+#
+# UIKit + WKWebView, no SwiftUI, no storyboards (launch time, size). The ad blocker is
+# the same BlockerKit the Mac app uses (the root Package.swift's `BlockerKit` product).
+name: Kite
+options:
+  bundleIdPrefix: local.kite
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  generateEmptyDirectories: true
+# Bench: Release optimizations plus the bench hooks (KITE_BENCH), for KitePerfTests
+# (scripts/ios-bench-*.sh). Release itself carries no benchmark scenarios.
+configs:
+  Debug: debug
+  Release: release
+  Bench: release
+packages:
+  KitePackage:
+    path: ..
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ${KITE_TEAM}
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: minimal
+  configs:
+    Release:
+      # Size: optimize the app's own UI glue for size (BlockerKit stays -O, in its package),
+      # strip everything, dead-strip, no bitcode/dSYM in the bundle.
+      SWIFT_OPTIMIZATION_LEVEL: -Osize
+      SWIFT_COMPILATION_MODE: wholemodule
+      DEAD_CODE_STRIPPING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_STYLE: all
+      COPY_PHASE_STRIP: YES
+      DEPLOYMENT_POSTPROCESSING: YES
+      GCC_OPTIMIZATION_LEVEL: s
+      LLVM_LTO: YES_THIN
+      ASSETCATALOG_COMPILER_OPTIMIZATION: space
+      SWIFT_ENFORCE_EXCLUSIVITY: unchecked
+    Bench:
+      # The same as Release, plus the bench hooks.
+      SWIFT_OPTIMIZATION_LEVEL: -Osize
+      SWIFT_COMPILATION_MODE: wholemodule
+      DEAD_CODE_STRIPPING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_STYLE: all
+      COPY_PHASE_STRIP: YES
+      DEPLOYMENT_POSTPROCESSING: YES
+      GCC_OPTIMIZATION_LEVEL: s
+      LLVM_LTO: YES_THIN
+      ASSETCATALOG_COMPILER_OPTIMIZATION: space
+      SWIFT_ENFORCE_EXCLUSIVITY: unchecked
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: KITE_BENCH
+      ONLY_ACTIVE_ARCH: YES
+targets:
+  # The app target is "KiteApp" (product, module and scheme are still "Kite"): the root
+  # package also has a product named "Kite" (the Mac app), and UI tests resolve
+  # TEST_TARGET_NAME by name, which picked the package's executable.
+  KiteApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Kite
+        excludes:
+          - "**/*.md"
+      - path: ../Resources/Blocker
+        type: folder
+        buildPhase: resources
+      - path: ../Resources/AppIcon.icon
+        buildPhase: resources
+      - path: ../Resources/Pages/NOTICE.md
+        buildPhase: resources
+      # The Mac's Terms of Use and Privacy Notice (Settings ▸ About Kite).
+      - path: ../Resources/Pages/terms.html
+        buildPhase: resources
+      # Reader (Readability.js, Apache-2.0): copied as the bundle's reader/ folder.
+      - path: ../Resources/Pages/reader
+        type: folder
+        buildPhase: resources
+      # The start page's picture: the Mac's new tab landscape (Horizontal layout).
+      - path: ../Resources/Pages/welcome-landscape.jpg
+        buildPhase: resources
+      # Shared with the Mac app, compiled unchanged (iOS/Kite/Predict adds more of Sources/Kite/Predict).
+      - path: ../Sources/Kite/Predict/PerformanceMode.swift
+        group: Kite/Predict/Shared
+      # Net A (the typing net) and its ML core, the Mac's very files: the same shape, features,
+      # file format and training, so a net trained on an iPhone is one a Mac can read and the
+      # collected nets can be averaged. iOS/Kite/Predict/SharedPredictSupport.swift gives them
+      # the few Mac types they name.
+      - path: ../Sources/Kite/Predict/TinyNet.swift
+        group: Kite/Predict/Shared
+      - path: ../Sources/Kite/Predict/Trainer.swift
+        group: Kite/Predict/Shared
+      - path: ../Sources/Kite/Predict/SampleStore.swift
+        group: Kite/Predict/Shared
+      - path: ../Sources/Kite/Predict/SearchPredictor.swift
+        group: Kite/Predict/Shared
+      - path: ../Sources/Kite/Predict/SearchPredictorFeatures.swift
+        group: Kite/Predict/Shared
+      - path: ../Sources/Kite/Predict/SearchPredictorFiles.swift
+        group: Kite/Predict/Shared
+      - path: ../Sources/Kite/Predict/SearchPredictorNet.swift
+        group: Kite/Predict/Shared
+      - path: ../Sources/Kite/Predict/SearchPredictorPretrain.swift
+        group: Kite/Predict/Shared
+      - path: ../Sources/Kite/Predict/SearchPredictorStats.swift
+        group: Kite/Predict/Shared
+      - path: ../Sources/Kite/Predict/NewTabPredictor.swift
+        group: Kite/Predict/Shared
+      # Search keywords (":g cats"), the Mac's file unchanged.
+      - path: ../Sources/Kite/Features/SearchKeywords.swift
+        group: Kite/Features/Shared
+      # Addresses and payment cards: the Mac's store and page script, compiled unchanged (iOS/Kite/Autofill).
+      - path: ../Sources/Kite/Autofill/AutofillStore.swift
+        group: Kite/Autofill/Shared
+      - path: ../Sources/Kite/Autofill/AutofillScript.swift
+        group: Kite/Autofill/Shared
+      # HTTPS-First (exceptions, session memory, the 1.5 s bound): the Mac's file unchanged.
+      - path: ../Sources/Kite/Web/HTTPSFirst.swift
+        group: Kite/Web/Shared
+    dependencies:
+      - package: KitePackage
+        product: BlockerKit
+      - package: KitePackage
+        product: LoginSyncKit
+      - sdk: libsqlite3.tbd
+    info:
+      path: Kite/Info.plist
+      properties:
+        CFBundleDisplayName: Kite
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleIconName: AppIcon
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes:
+          - fetch
+          - audio
+          - remote-notification
+        BGTaskSchedulerPermittedIdentifiers:
+          - local.kite.browser.blocker-update
+        # YES only in builds signed with the iCloud entitlements (scripts/ios-build.sh device, KITE_TEAM).
+        KiteLoginSync: $(KITE_ICLOUD)
+        ITSAppUsesNonExemptEncryption: false
+        # ProMotion iPhones: animations and scrolling at up to 120 Hz (else capped at 60).
+        CADisableMinimumFrameDurationOnPhone: true
+        NSCameraUsageDescription: Websites you allow can use the camera.
+        NSMicrophoneUsageDescription: Websites you allow can use the microphone.
+        NSLocationWhenInUseUsageDescription: Websites you allow can see your location.
+        NSPhotoLibraryAddUsageDescription: Kite saves images you choose to your photo library.
+        NSFaceIDUsageDescription: Kite uses Face ID to protect your saved passwords and private tabs.
+        # Downloads live in Documents/Downloads, visible in Files ▸ On My iPhone ▸ Kite.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # Handoff of the page on screen; "Open in New Window" (iPad).
+        NSUserActivityTypes:
+          - NSUserActivityTypeBrowsingWeb
+          - local.kite.browser.open-window
+          - local.kite.browser.window
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+        CFBundleURLTypes:
+          - CFBundleURLName: local.kite.browser
+            CFBundleURLSchemes: [kite, kites]
+        # Home Screen quick actions (BrowserViewController.handle(shortcut:)).
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: newTab
+            UIApplicationShortcutItemTitle: New Tab
+            UIApplicationShortcutItemIconSymbolName: plus.square.on.square
+          - UIApplicationShortcutItemType: newPrivateTab
+            UIApplicationShortcutItemTitle: New Private Tab
+            UIApplicationShortcutItemIconSymbolName: hand.raised
+        # Files Kite shows (opened in a tab, OpenFiles); never the default app for them.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Web Page
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.html, com.apple.webarchive]
+          - CFBundleTypeName: PDF Document
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.adobe.pdf]
+          - CFBundleTypeName: Text
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.plain-text]
+          - CFBundleTypeName: Image
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.image]
+        # Windows opened from a tab ("Move to New Window", a tab dragged out of the tab bar).
+    entitlements:
+      path: Kite/Kite.entitlements
+      properties: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.kite.browser
+        KITE_ICLOUD: "NO"
+        PRODUCT_NAME: Kite
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: NO
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleDefault
+  KiteTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [KiteTests]
+    dependencies:
+      - target: KiteApp
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Kite.app/Kite
+        BUNDLE_LOADER: $(TEST_HOST)
+  KitePerfTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [KitePerfTests]
+    dependencies:
+      - target: KiteApp
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: KiteApp
+        STRIP_INSTALLED_PRODUCT: NO
+        DEPLOYMENT_POSTPROCESSING: NO
+        LLVM_LTO: NO
+  KiteUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [KiteUITests]
+    dependencies:
+      - target: KiteApp
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: KiteApp
+schemes:
+  Kite:
+    build:
+      targets:
+        KiteApp: all
+        KiteTests: [test]
+        KiteUITests: [test]
+    test:
+      targets: [KiteTests, KiteUITests]
+      gatherCoverageData: false
+    run:
+      config: Debug
+    archive:
+      config: Release
+  # Performance tests (launch, page loads, memory, idle CPU) on the Bench configuration:
+  # scripts/ios-bench-launch.sh, scripts/ios-bench-memory.sh.
+  KitePerf:
+    build:
+      targets:
+        KiteApp: all
+        KitePerfTests: [test]
+    test:
+      config: Bench
+      targets: [KitePerfTests]
+      gatherCoverageData: false

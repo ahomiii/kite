@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.device.camera</key><true/>
+	<key>com.apple.security.device.audio-input</key><true/>
+	<key>com.apple.security.personal-information.location</key><true/>
+	<!-- The optional Chromium engine (docs/chromium-engine.md) is Ardia's framework, signed by Ardia's team,
+	     loaded with dlopen: the hardened runtime's library validation would refuse it. Kite checks the
+	     framework's signature itself before installing it (EngineVerifier). -->
+	<key>com.apple.security.cs.disable-library-validation</key><true/>
+</dict>
+</plist>

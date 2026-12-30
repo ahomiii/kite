@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>Typing</title>
+<!-- Typing into a long document (3,000 formatted paragraphs in one editable area): per key the events a key press
+     sends, the edit, style and layout; `key` is the time until the page has laid out again, `search` the same in a
+     plain text field above it. -->
+<style>body { font: 16px/1.5 system-ui; margin: 0 auto; max-width: 720px } #doc { outline: none } input { width: 100% }</style>
+<body><input id="field"><div id="doc" contenteditable="true" spellcheck="false"></div><script>
+const words = 'the quick brown fox jumps over a lazy dog while seven wizards vex two jolly giants near misty quartz harbours'.split(' ');
+const text = (n, seed) => Array.from({ length: n }, (_, i) => words[(i * 7 + seed * 3) % words.length]).join(' ');
+for (let i = 0; i < 3000; i++) {
+  const p = document.createElement(i % 12 ? 'p' : 'h2');
+  p.append(text(i % 12 ? 18 : 4, i));
+  if (i % 3 == 0) { const b = document.createElement('b'); b.append(' ' + text(3, i)); p.append(b, ' ', Object.assign(document.createElement('a'), { href: '#' + i, textContent: text(2, i) })); }
+  doc.append(p);
+}
+const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+function press(target, char) {
+  const t = performance.now(), init = { key: char, code: 'Key' + char.toUpperCase(), bubbles: true, cancelable: true, composed: true };
+  target.dispatchEvent(new KeyboardEvent('keydown', init));
+  target.dispatchEvent(new KeyboardEvent('keypress', init));
+  document.execCommand('insertText', false, char);
+  target.dispatchEvent(new KeyboardEvent('keyup', init));
+  void document.body.offsetHeight;
+  return performance.now() - t;
+}
+async function type(target, count) {
+  const times = [];
+  for (let i = 0; i < count; i++) { times.push(press(target, 'abcdefghij'[i % 10])); await frame(); }
+  return times;
+}
+addEventListener('load', async () => {
+  const caret = () => { doc.focus(); const r = document.createRange(); r.selectNodeContents(doc.children[1500].firstChild); r.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(r); };
+  caret(); await type(doc, 30);
+  field.focus(); await type(field, 30);
+  caret();
+  await benchStart();
+  const key = await type(doc, 200);
+  field.focus();
+  const search = await type(field, 200);
+  benchDone({ key, search });
+});
+</script></body>

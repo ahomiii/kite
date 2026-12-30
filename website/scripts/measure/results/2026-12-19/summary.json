@@ -1,0 +1,58 @@
+{
+ "kite": {
+  "launchMs": 326,
+  "linkMs": 0.0,
+  "memoryMB": 1630.3,
+  "memoryGB": 1.59,
+  "validMemoryRuns": 3,
+  "ads": 0
+ },
+ "safari": {
+  "launchMs": 826,
+  "linkMs": 290.0,
+  "memoryMB": 2043.4,
+  "memoryGB": 2.0,
+  "validMemoryRuns": 3,
+  "ads": 42
+ },
+ "chrome": {
+  "launchMs": 520,
+  "linkMs": 301.5,
+  "memoryMB": 1662.5,
+  "memoryGB": 1.62,
+  "validMemoryRuns": 3,
+  "ads": 44
+ },
+ "brave": {
+  "launchMs": 564,
+  "linkMs": 509.5,
+  "memoryMB": 1637.3,
+  "memoryGB": 1.6,
+  "validMemoryRuns": 3,
+  "ads": 0
+ },
+ "firefox": {
+  "launchMs": 957,
+  "linkMs": 285.0,
+  "memoryMB": 2131,
+  "memoryGB": 2.08,
+  "validMemoryRuns": 3,
+  "ads": 44
+ },
+ "dia": {
+  "launchMs": 954,
+  "linkMs": 476.0,
+  "memoryMB": 2291.4,
+  "memoryGB": 2.24,
+  "validMemoryRuns": 2,
+  "ads": 1
+ },
+ "helium": {
+  "launchMs": 545,
+  "linkMs": 287.0,
+  "memoryMB": 1744.2,
+  "memoryGB": 1.7,
+  "validMemoryRuns": 3,
+  "ads": 0
+ }
+}

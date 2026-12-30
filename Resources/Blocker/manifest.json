@@ -1,0 +1,207 @@
+{
+  "advanced" : {
+    "bytes" : 2989824,
+    "file" : "advanced.txt.lzma",
+    "rules" : 25096,
+    "sha256" : "65d6d55ee38810131699267e40ed9236b9e9b16b0ce619e6300ab4d377d2f05b"
+  },
+  "componentAdvanced" : {
+    "cookies" : {
+      "bytes" : 368608,
+      "file" : "advanced-cookies.txt.lzma",
+      "rules" : 3205,
+      "sha256" : "3c2cab56cc1bbfd33986b77f2459e220c4c2030388cf62b6ff09bdc655c38118"
+    }
+  },
+  "extendedCss" : {
+    "bytes" : 42684,
+    "file" : "extended-css.js.lzma",
+    "sha256" : "79267878994b3d85ee2a6b4ed14653ff9056821c558965c45c48eecf2a5ab92a",
+    "version" : "2.1.1"
+  },
+  "format" : 6,
+  "generated" : "2026-11-29T20:58:37Z",
+  "generic" : {
+    "ads" : {
+      "bytes" : 676936,
+      "file" : "generic-ads.json.lzma",
+      "rules" : 13894,
+      "sha256" : "7cfe987e21d29a342a10b6e1867e978bc63e9c0d6cfc0311afbc5228b56409b6"
+    },
+    "cookies" : {
+      "bytes" : 595811,
+      "file" : "generic-cookies.json.lzma",
+      "rules" : 15066,
+      "sha256" : "e4d6cf3689548486dcd0490b1f70946699de4724b53ea34dde059d71ab6c6baf"
+    }
+  },
+  "lists" : [
+    {
+      "bytes" : 7276798,
+      "component" : "ads",
+      "id" : "adguard-base",
+      "name" : "AdGuard Base (EasyList + AdGuard English)",
+      "sha256" : "21856576053f0a179d425f70ae9da74d326f42855df8398d2c460a1f40bf73d8",
+      "version" : "2.5.8.5"
+    },
+    {
+      "bytes" : 1582875,
+      "component" : "ads",
+      "id" : "easyprivacy",
+      "name" : "EasyPrivacy",
+      "sha256" : "406192a06e81c3f03a1db17e1dd56f7d117130614d4e6827e78ef0e972092daa",
+      "version" : "2.1.75.72"
+    },
+    {
+      "bytes" : 2504541,
+      "component" : "ads",
+      "id" : "ublock-filters",
+      "name" : "uBlock filters – Ads",
+      "sha256" : "987caea23ffd06e1af5f019964f6165d3716129406c827fd6efd558d011242d4"
+    },
+    {
+      "bytes" : 195383,
+      "component" : "ads",
+      "id" : "ublock-privacy",
+      "name" : "uBlock filters – Privacy",
+      "sha256" : "c65e08cab12eea3e5091e34f045f1c5caa2f26a5a4a47eb3ccbc25d315a9d01e"
+    },
+    {
+      "bytes" : 273512,
+      "component" : "ads",
+      "id" : "ublock-badware",
+      "name" : "uBlock filters – Badware risks",
+      "sha256" : "d76e1613accf6258b994f3b694102db580fd3b534dedfbc703273d3df40ddb79"
+    },
+    {
+      "bytes" : 78939,
+      "component" : "ads",
+      "id" : "ublock-quick-fixes",
+      "name" : "uBlock filters – Quick fixes",
+      "sha256" : "1834c527cefc732552da286413538d0d66e1dab4cb260514b6e975373b0fea6c"
+    },
+    {
+      "bytes" : 282030,
+      "component" : "ads",
+      "id" : "ublock-unbreak",
+      "name" : "uBlock filters – Unbreak",
+      "sha256" : "7408fa4731c50e2a1a910e1122941402699ddbab274476bd42ff069f401f0dbc"
+    },
+    {
+      "bytes" : 74617,
+      "component" : "ads",
+      "id" : "peter-lowe",
+      "name" : "Peter Lowe’s Ad and tracking server list",
+      "sha256" : "95a71bf18e44b6f133634c5d5c6933bcbb422dfeb47ebf2f2751a164571fc650",
+      "version" : "2.0.20.56"
+    },
+    {
+      "bytes" : 221335,
+      "component" : "ads",
+      "id" : "brave-firstparty",
+      "name" : "Brave First Party Adblock Filters",
+      "sha256" : "b849dd57dfe5ab36a073c47929600a375a4f6088a5e69ac9044e341e80879f5a"
+    },
+    {
+      "bytes" : 97733,
+      "component" : "ads",
+      "id" : "hufilter",
+      "name" : "Hufilter",
+      "sha256" : "c4736ab0eb09b5672d4e6d235ad6dfe91ce58d1a7b6f23811529d42c84e06d2f",
+      "version" : "202611251442"
+    },
+    {
+      "bytes" : 1299099,
+      "component" : "cookies",
+      "id" : "easylist-cookie",
+      "name" : "EasyList Cookie List",
+      "sha256" : "c52bb108ddb4d59422760733ac6fa11248a30779744d081479b6159e6d320ded",
+      "version" : "2.1.72.45"
+    },
+    {
+      "bytes" : 3460087,
+      "component" : "ads",
+      "id" : "adguard-cname",
+      "name" : "AdGuard CNAME-cloaked trackers",
+      "sha256" : "2fa7d7bf5e151073c9827586006806a3a9337456c838fe9e8fd812bb128430f6"
+    },
+    {
+      "bytes" : 378152,
+      "component" : "cookies",
+      "id" : "ublock-cookies",
+      "name" : "uBlock filters – Cookie Notices (refusals only)",
+      "sha256" : "ce6d9acd3e0e6dd5c4fe9c5a4b9fd8c8ce54e9ad1cadedd66c77f36e7ed702e6"
+    }
+  ],
+  "native" : [
+    {
+      "bytes" : 17201024,
+      "component" : "ads",
+      "file" : "native-ads-1.json.lzma",
+      "group" : 1,
+      "popup" : {
+        "file" : "popup-ads-1.json.lzma",
+        "sha256" : "b5b5db8e773ca067271a345e21a197de14a41892df9cec0c6b23f9f2420ea605"
+      },
+      "rules" : 137900,
+      "sha256" : "763b3cb51364ca84c70701d7d1939a791e2d8c672750f364c3012bc2d4fa842a"
+    },
+    {
+      "bytes" : 1819951,
+      "component" : "cookies",
+      "file" : "native-cookies-1.json.lzma",
+      "group" : 1,
+      "popup" : {
+        "file" : "popup-cookies-1.json.lzma",
+        "sha256" : "5de0214b61c36b1d62d51c764a48a4bb6f4d8c4b55cf97945a838bcbc23bcf2c"
+      },
+      "rules" : 9690,
+      "sha256" : "6e2631c863330891ad4f6ed6a700589344137439d1bbd3081caa316a2b208a23"
+    },
+    {
+      "bytes" : 10658914,
+      "component" : "ads",
+      "file" : "native-ads-2.json.lzma",
+      "group" : 2,
+      "rules" : 48380,
+      "sha256" : "1cc0ead71f80584e3fba9c2f8e1aa65247766dfb2d8e32f4cddd2f7f4cd74736"
+    },
+    {
+      "bytes" : 30171,
+      "component" : "ads",
+      "file" : "native-ads-3.json.lzma",
+      "group" : 3,
+      "rules" : 145,
+      "sha256" : "6ab6a0b950479c9d21cc203e753fac390df3e361d3576b350db088d512b6d66a"
+    },
+    {
+      "bytes" : 14038306,
+      "component" : "cname",
+      "file" : "native-cname-1.json.lzma",
+      "group" : 1,
+      "rules" : 110168,
+      "sha256" : "48a112e7f19a6d6115f3d5bd709b7b40f906be811d1700ea9fc448d2eecea8dd"
+    }
+  ],
+  "privilegedRules" : 1668,
+  "scriptlets" : {
+    "bytes" : 577216,
+    "count" : 100,
+    "file" : "scriptlets.json.lzma",
+    "sha256" : "cf5cf650fe9a05cc948e5a45937da19cd822a851bcb9a90354a4eb96e20ee663",
+    "version" : "2.4.2"
+  },
+  "starter" : {
+    "bytes" : 270029,
+    "file" : "starter-ads.json.lzma",
+    "rules" : 810,
+    "sha256" : "5356ed75d1463243babb015ff170c308164d8a335e6d33b7034f63523ec035ba"
+  },
+  "uboScriptlets" : {
+    "bytes" : 256994,
+    "count" : 153,
+    "file" : "scriptlets-ubo.json.lzma",
+    "sha256" : "c81ef39899e1658f7d335dc14108e75e265f903272b544eb8760bc4dbee44147",
+    "version" : "1.77.4"
+  }
+}

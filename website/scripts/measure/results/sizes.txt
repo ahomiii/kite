@@ -1,0 +1,8 @@
+116672	/Applications/Kite.app
+1549128	/Applications/Google Chrome.app
+657792	/Applications/Brave Browser.app
+35376	/System/Cryptexes/App/System/Applications/Safari.app
+116672	/Applications/Kite.app
+1549128	/Applications/Google Chrome.app
+657792	/Applications/Brave Browser.app
+35376	/System/Cryptexes/App/System/Applications/Safari.app

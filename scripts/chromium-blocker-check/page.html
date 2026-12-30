@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><title>kite blocker test</title>
+<div class="adsbygoogle-box" id="ad1" style="width:10px;height:10px">ad</div>
+<div class="kite-ok" id="ok1">content</div><div class="kite-test-hide" id="hide1">x</div>
+<script>
+window.r = {};
+const urls = ["https://ad.doubleclick.net/ddm/ad/kite-test.gif", "https://www.google-analytics.com/collect?v=1&kite=1",
+  "https://pagead2.googlesyndication.com/pagead/kite.gif", "https://ad.adverticum.net/kite-test.gif", "https://adsrvr.org/kite-test.gif",
+  "/ok.png"];
+for (const u of urls) { const i = new Image(); i.onload = () => r[u] = 'load'; i.onerror = () => r[u] = 'error'; i.src = u; document.body.append(i); }
+</script>

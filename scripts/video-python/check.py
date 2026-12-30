@@ -52,9 +52,9 @@ def check():
 
     # Patterns taken from the tables are what Python's own compiler makes.
     import re._compiler as compiler
-    from yt_dlp.extractor.lazy_extractors import YoutubeIE
-    assert compiler.compile.__module__ == "_kite_boot" and YoutubeIE._match_valid_url("https://youtu.be/BaW_jenozKc")
-    assert re.compile(YoutubeIE._VALID_URL).groupindex["id"]
+    from yt_dlp.extractor.lazy_extractors import VimeoIE
+    assert compiler.compile.__module__ == "_kite_boot" and VimeoIE._match_valid_url("https://vimeo.com/56015672")
+    assert re.compile(VimeoIE._VALID_URL).groupindex["id"]
     print("kite-check ok")
 
 

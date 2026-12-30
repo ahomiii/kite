@@ -1,0 +1,10 @@
+{
+ "brave": {
+  "tabs": {
+   "vertical_tabs_enabled": true
+  }
+ },
+ "bookmark_bar": {
+  "show_on_all_tabs": false
+ }
+}

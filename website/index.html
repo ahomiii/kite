@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kite Browser for Mac | Built-in ad blocker</title>
+<meta name="description" content="Download Kite, a free, lightweight web browser for Mac. Block ads, trackers and cookie pop-ups by default, and let Claude or Codex browse in separate tabs.">
+<meta name="robots" content="max-image-preview:large">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/icon-64.png" type="image/png" sizes="64x64">
+<link rel="icon" href="/assets/kite-logo.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/assets/icon-256.png" sizes="256x256">
+<link rel="canonical" href="https://trykite.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kite">
+<meta property="og:url" content="https://trykite.dev/">
+<meta property="og:title" content="Kite Browser for Mac | Built-in ad blocker">
+<meta property="og:description" content="Download Kite, a free, lightweight web browser for Mac. Block ads, trackers and cookie pop-ups by default, and let Claude or Codex browse in separate tabs.">
+<meta property="og:image" content="https://trykite.dev/assets/kite-browser.jpg?v=3">
+<meta property="og:image:secure_url" content="https://trykite.dev/assets/kite-browser.jpg?v=3">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fast as the wind, light as a kite. A blue kite flies over a moonlit mountain valley.">
+<meta property="og:video" content="https://trykite.dev/assets/og.mp4?v=3">
+<meta property="og:video:secure_url" content="https://trykite.dev/assets/og.mp4?v=3">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1200">
+<meta property="og:video:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kite Browser for Mac | Built-in ad blocker">
+<meta name="twitter:description" content="Download Kite, a free, lightweight web browser for Mac. Block ads, trackers and cookie pop-ups by default, and let Claude or Codex browse in separate tabs.">
+<meta name="twitter:image" content="https://trykite.dev/assets/kite-browser.jpg?v=3">
+<meta name="twitter:image:alt" content="Fast as the wind, light as a kite. A blue kite flies over a moonlit mountain valley.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://trykite.dev/#website",
+      "url": "https://trykite.dev/",
+      "name": "Kite",
+      "alternateName": "Kite Browser"
+    },
+    {
+      "@type": "WebPage",
+      "url": "https://trykite.dev/",
+      "name": "Kite Browser for Mac | Built-in ad blocker",
+      "isPartOf": { "@id": "https://trykite.dev/#website" },
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "@id": "https://trykite.dev/#hero",
+        "url": "https://trykite.dev/assets/kite-browser.jpg?v=3",
+        "width": 1200,
+        "height": 630
+      },
+      "mainEntity": {
+        "@type": "SoftwareApplication",
+        "name": "Kite",
+        "url": "https://trykite.dev/",
+        "image": { "@id": "https://trykite.dev/#hero" },
+        "applicationCategory": "BrowserApplication",
+        "operatingSystem": "macOS 13 or later",
+        "processorRequirements": "Apple Silicon or Intel",
+        "downloadUrl": [
+          "https://trykite.dev/download/apple-silicon",
+          "https://trykite.dev/download/intel"
+        ],
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "offers": { "@type": "Offer", "price": 0 },
+        "publisher": {
+          "@type": "Person",
+          "name": "Artur Berkovics",
+          "brand": {
+            "@type": "Brand",
+            "name": "Kite",
+            "logo": "https://trykite.dev/assets/icon-256.png"
+          }
+        }
+      }
+    }
+  ]
+}
+</script>
+<link rel="preload" href="assets/fonts/kite-rounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/valley.webp" as="image" type="image/webp" media="(min-width: 761px)">
+<link rel="preload" href="assets/valley-phone.webp" as="image" type="image/webp" media="(max-width: 760px)">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="demos.css">
+</head>
+<body>
+<a class="skip" href="#compare">Skip to the comparison</a>
+
+<main id="top">
+  <!-- Hero: the night landscape at full width, the kite and the words centered in its sky, and Kite's window over its foreground. -->
+  <section class="hero">
+    <div class="hero-picture" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <svg class="flight" viewBox="132.5 161.8 779 779" aria-hidden="true" overflow="visible">
+        <defs>
+          <linearGradient id="kg1" x1="615.9" y1="754.5" x2="384" y2="906" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3A2CC0"/><stop offset="1" stop-color="#6F95FF"/></linearGradient>
+          <linearGradient id="kg2" x1="475.1" y1="189.8" x2="418.2" y2="403.9" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8FDCFF"/><stop offset="1" stop-color="#55B9FF"/></linearGradient>
+          <linearGradient id="kg3" x1="475.1" y1="189.8" x2="729.6" y2="326.2" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7A78FA"/><stop offset="1" stop-color="#5B54EC"/></linearGradient>
+          <linearGradient id="kg4" x1="522" y1="378" x2="615.9" y2="754.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#45A2FF"/><stop offset="1" stop-color="#2569EE"/></linearGradient>
+          <linearGradient id="kg5" x1="584.3" y1="362.5" x2="615.9" y2="754.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4A3BDB"/><stop offset="1" stop-color="#2F1FA6"/></linearGradient>
+          <linearGradient id="kg6" x1="476.5" y1="195.6" x2="613.4" y2="744.8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.28"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+          <clipPath id="sail">
+            <path d="M332 404L458 215Q474 191 499 203L703 312Q729 326 722 353L616 754.5L331 448Q316 427 332 404Z"/>
+          </clipPath>
+          <g id="kiteBody" clip-path="url(#sail)">
+            <path fill="url(#kg2)" d="M314.4 429.8L475.1 189.8L522 378Z"/>
+            <path fill="url(#kg3)" d="M475.1 189.8L729.6 326.2L522 378Z"/>
+            <path fill="url(#kg4)" d="M314.4 429.8L522 378L615.9 754.5Z"/>
+            <path fill="url(#kg5)" d="M522 378L729.6 326.2L615.9 754.5Z"/>
+            <path fill="url(#kg6)" d="M478.9 195L474.1 196.2L612.7 745L614.2 744.6Z"/>
+          </g>
+        </defs>
+        <g class="kite-g">
+          <path class="tail-rest" fill="url(#kg1)"/>
+          <use href="#kiteBody"/>
+        </g>
+      </svg>
+      <h1>Fast as the wind,<br>light as a kite.</h1>
+      <div class="cta">
+        <a class="button" data-dl="center" href="https://github.com/ahomiii/kite-releases/releases/latest">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+          Download for Mac
+        </a>
+        <span class="fine">macOS 13 or later · Apple Silicon &amp; Intel</span>
+      </div>
+    </div>
+    <section class="wrap shot" aria-label="Kite browser previews" aria-roledescription="carousel">
+      <div class="windows">
+        <!-- 1. A page about the Moon with green Work and blue Reading groups. It is no real site (SOURCES.md). -->
+        <svg class="window" viewBox="0 0 1452 907" role="img" aria-label="A page about the Moon with vertical tabs">
+        <defs>
+          <path id="wChev" fill="#fff" d="M4.2 122.2l195.1 195.1 196.5-196.6-37.9-38-157.8 157.8L43.3 83.7z"/>
+          <clipPath id="wPage"><rect width="1212" height="887" rx="8"/></clipPath>
+          <rect id="wActive" x="8" width="214" height="36" rx="12" fill="#39393b"/>
+          <rect id="wActiveGroup" x="28" width="194" height="36" rx="12" fill="#39393b"/>
+          <g id="wSidebarChrome">
+            <g id="wLights"><circle fill="#ff6059" cx="20.1" cy="24.2" r="7.1"/><circle fill="#ffbd44" cx="43.3" cy="24.2" r="7.1"/><circle fill="#28ca42" cx="66.5" cy="24.2" r="7.1"/></g>
+            <g class="w-line" stroke="#b9b9bb">
+              <rect x="80" y="17.8" width="17.2" height="13.6" rx="3"/><path d="M86.6 17.8v13.6M82.2 21h2M82.2 23.6h2M82.2 26.2h2"/>
+              <path d="M111.6 20.4h14.8M111.6 24.2h14.8M111.6 28h14.8"/>
+              <circle cx="147.8" cy="23" r="5.6"/><path d="M152 27.2l3.5 3.6"/>
+              <path d="M213 63.2a6.7 6.7 0 1 1-5.2-3.1h1.6M206.2 56.8l3.4 3.3-3.4 3.3"/>
+            </g>
+            <path class="w-line" stroke="#6d6d70" d="M186.6 24.6h-14M178.4 18.8l-5.8 5.8 5.8 5.8M200.7 24.6h14M208.9 18.8l5.8 5.8-5.8 5.8"/>
+            <rect x="8.2" y="46.5" width="181.3" height="36" rx="12" fill="#1b1b1c"/>
+            <path stroke="#222224" d="M18.4 134.5h193.4"/>
+            <path class="w-line" stroke="#8e8e90" d="M26 163.6v11.2M20.4 169.2h11.2"/>
+            <text class="w-s w-dim" x="44.7" y="174.1">New Tab</text>
+            <path fill="#b4b4b6" fill-rule="evenodd" d="M17.3 875.2h13.4a1.2 1.2 0 0 1 1.2 1.2v1.5a1.2 1.2 0 0 1-1.2 1.2H17.3a1.2 1.2 0 0 1-1.2-1.2v-1.5a1.2 1.2 0 0 1 1.2-1.2ZM17.2 880.2h13.6v7.4a2.3 2.3 0 0 1-2.3 2.3h-9a2.3 2.3 0 0 1-2.3-2.3ZM21.4 881.8a.6.6 0 0 0 0 1.3h5.2a.6.6 0 0 0 0-1.3Z"/>
+            <path class="w-line" stroke="#b4b4b6" d="M205.5 875.8v13.4M198.8 882.5h13.4"/>
+          </g>
+          <g id="wSpacePersonal">
+            <path fill="#8e8e90" d="M26.1 96.5a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8ZM20.6 107.9c0-3 2.4-4.6 5.5-4.6s5.5 1.6 5.5 4.6Z"/>
+            <text class="w-s w-dim w-semi" x="44.7" y="106.4">Personal</text>
+          </g>
+          <g id="wSpaceStudio">
+            <path fill="#8e8e90" d="M26 95.8a6.2 6.2 0 1 0 0 12.4c1.2 0 2-.7 2-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.4-.6-.4-1 0-.7.6-1.2 1.4-1.2h1.2a2.5 2.5 0 0 0 2.5-2.5c0-2.7-2.8-4.9-6.2-4.9Zm-2.5 5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2.5-1.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm2.6 1.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
+            <text class="w-s w-dim w-semi" x="44.7" y="106.4">Studio</text>
+          </g>
+          <!-- Crisp vector tab icons (16x16 view coordinates) -->
+          <path id="moon" fill="#f2ead6" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          <g id="icoMoon">
+            <rect width="16" height="16" rx="3.5" fill="#2a3150"/>
+            <use href="#moon" transform="translate(2.2 2.2) scale(.48)"/>
+          </g>
+          <g id="icoMdn">
+            <rect width="16" height="16" rx="3" fill="#232328"/>
+            <path fill="#fff" d="M2.6 12.2 4.6 3.8h2.2l1.2 5.4 1.3-5.4h2.2l1.9 8.4h-2l-1-5.2-1.4 5.2H7L5.6 7l-1 5.2z"/>
+          </g>
+          <g id="icoGithub">
+            <circle cx="8" cy="8" r="7.2" fill="#2b2c30"/>
+            <path fill="#f0f0f2" fill-rule="evenodd" d="M8 2.2a5.8 5.8 0 0 0-1.83 11.3c.29.05.4-.12.4-.28v-1.08c-1.62.35-1.96-.69-1.96-.69-.26-.67-.65-.85-.65-.85-.53-.36.04-.36.04-.36.58.04.89.6.89.6.52.89 1.36.63 1.7.48.05-.37.2-.63.36-.77-1.29-.15-2.65-.65-2.65-2.88 0-.64.23-1.16.6-1.57-.06-.15-.26-.74.06-1.54 0 0 .49-.16 1.6.6a5.54 5.54 0 0 1 2.9 0c1.11-.76 1.6-.6 1.6-.6.32.8.12 1.39.06 1.54.37.41.6.93.6 1.57 0 2.24-1.36 2.73-2.66 2.88.21.18.4.53.4 1.07v1.59c0 .16.11.34.4.28A5.8 5.8 0 0 0 8 2.2Z"/>
+          </g>
+          <g id="icoParks">
+            <rect width="16" height="16" rx="3.5" fill="#1e462c"/>
+            <path fill="#8de3a8" d="M8 2.6 12.2 9h-2.1l2.4 3.4H3.5L5.9 9H3.8z"/>
+            <rect x="7.1" y="12.2" width="1.8" height="2" rx=".4" fill="#c7f0d3"/>
+          </g>
+          <g id="icoFlight">
+            <rect width="16" height="16" rx="3.5" fill="#233754"/>
+            <path fill="#f5c84c" d="M13 4.2c.4.4.2 1.1-.4 1.7l-2.3 2.2 1.6 4.4-1.1 1-2.2-3.5-2 1.9.3 1.6-.9.8-.9-1.9-1.9-.9.8-.9 1.6.3 1.9-2-3.5-2.2 1-1.1 4.4 1.6 2.2-2.3c.6-.6 1.3-.8 1.7-.4Z"/>
+          </g>
+          <g id="icoWeather">
+            <rect width="16" height="16" rx="3.5" fill="#1f4d7a"/>
+            <circle cx="9.8" cy="6.2" r="2.8" fill="#ffd15c"/>
+            <path fill="#f2f6ff" d="M4.8 12.4h6.4a2.2 2.2 0 0 0 .3-4.38 3 3 0 0 0-5.7-.72 2.1 2.1 0 0 0-1 5.1Z"/>
+          </g>
+          <g id="icoMoma">
+            <rect width="16" height="16" rx="3" fill="#f3f3f5"/>
+            <path fill="#111114" d="M2.6 11.8V4.2h2.2l1.6 4.1L8 4.2h2.2v7.6H8.6V7L7 11.1H5.8L4.2 7v4.8zm8.6-2.5c0-1.6 1-2.7 2.2-2.7.5 0 .9.1 1.2.4v4.5c-.3.3-.7.4-1.2.4-1.2 0-2.2-1-2.2-2.6Z"/>
+          </g>
+          <g id="icoColor">
+            <circle cx="8" cy="8" r="6.8" fill="#22232a"/>
+            <path fill="#ff6b8b" d="M8 8V1.8A6.2 6.2 0 0 1 13.4 4.9Z"/>
+            <path fill="#ffd166" d="M8 8 13.4 4.9a6.2 6.2 0 0 1 0 6.2Z"/>
+            <path fill="#52d68a" d="M8 8l5.4 3.1A6.2 6.2 0 0 1 8 14.2Z"/>
+            <path fill="#5ab2ff" d="M8 8v6.2a6.2 6.2 0 0 1-5.4-3.1Z"/>
+            <path fill="#9d84ff" d="M8 8 2.6 11.1a6.2 6.2 0 0 1 0-6.2Z"/>
+            <path fill="#ff8f5e" d="M8 8 2.6 4.9A6.2 6.2 0 0 1 8 1.8Z"/>
+            <circle cx="8" cy="8" r="2.2" fill="#18191e"/>
+          </g>
+          <g id="icoHN">
+            <rect width="16" height="16" rx="3" fill="#ff6600"/>
+            <path fill="#fff" d="M4.2 3.5h2l1.8 4 1.8-4h2L8.9 9.1v3.4H7.1V9.1z"/>
+          </g>
+          <clipPath id="globe"><circle cx="748" cy="488" r="328"/></clipPath>
+          <radialGradient id="atmosphere">
+            <stop offset=".90" stop-color="#9ed1ff"/><stop offset=".912" stop-color="#4a83c0"/>
+            <stop offset=".935" stop-color="#193459"/><stop offset="1" stop-color="#06090f"/>
+          </radialGradient>
+          <g id="switchOn"><rect width="38" height="22" rx="11" fill="#bcc6f3"/><circle cx="27" cy="11" r="8" fill="#212848"/></g>
+          <g id="switchOff"><rect width="38" height="22" rx="11" fill="#464649"/><circle cx="11" cy="11" r="8" fill="#ddd"/></g>
+        </defs>
+          <use href="#wActive" y="230"/>
+          <use href="#wSidebarChrome"/>
+          <use href="#wSpacePersonal"/>
+          <text class="w-s w-mid" x="21.6" y="69.6">moon.trykite.dev</text>
+          <image href="assets/window/openstreetmap.webp" x="18" y="201" width="16" height="16"/><text class="w-s" x="45" y="214">OpenStreetMap</text>
+          <use href="#icoMoon" x="18" y="241"/><text class="w-s" x="45" y="254">Earth’s Moon</text>
+          <g transform="translate(10 278)">
+            <rect width="62" height="26" rx="8" fill="#173322"/>
+            <path class="w-line" stroke="#6fe097" d="M8 11l4 4 4-4"/>
+            <text class="w-c" style="fill:#6fe097" x="24" y="18">Work</text>
+            <text class="w-c w-mid" x="72" y="18">2</text>
+            <path stroke="#6fe097" stroke-width="2" stroke-linecap="round" d="M12 27v80"/>
+          </g>
+          <use href="#icoMdn" x="34" y="317"/><text class="w-s" x="61" y="330">MDN Web Docs</text>
+          <use href="#icoGithub" x="34" y="357"/><text class="w-s" x="61" y="370">GitHub - WebKit/We…</text>
+          <g transform="translate(10 398)">
+            <rect width="84" height="26" rx="8" fill="#132b46"/>
+            <path class="w-line" stroke="#8dc8ff" d="M8 11l4 4 4-4"/>
+            <text class="w-c" style="fill:#8dc8ff" x="24" y="18">Reading</text>
+            <text class="w-c w-mid" x="94" y="18">2</text>
+            <path stroke="#8dc8ff" stroke-width="2" stroke-linecap="round" d="M12 27v80"/>
+          </g>
+          <image href="assets/window/gutenberg.webp" x="34" y="437" width="16" height="16"/><text class="w-s" x="61" y="450">Free eBooks | Project…</text>
+          <image href="assets/window/wikipedia.webp" x="34" y="477" width="16" height="16"/><text class="w-s" x="61" y="490">Kite</text>
+          <image href="assets/window/wikipedia.webp" x="18" y="517" width="16" height="16"/><text class="w-s" x="45" y="530">Moon</text>
+          <g transform="translate(230 10)" clip-path="url(#wPage)">
+            <path fill="#000" d="M0 0h1212v887H0z"/>
+            <text class="w-n" x="32" y="51.9">Menu</text>
+            <g transform="translate(95.2 37)" fill="#fff"><path d="M7.65 15.3a7.65 7.65 0 1 1 0-15.3 7.65 7.65 0 0 1 0 15.3Zm0-14.3a6.65 6.65 0 1 0 0 13.3 6.65 6.65 0 0 0 0-13.3Z"/><path d="M7.65 9.1l2.5-2.5.55.6-3.05 3.05L4.6 7.2l.55-.6z"/></g>
+            <path stroke="#565c65" fill="none" d="M161.4 30h199v31h-199z"/><text class="w-p w-search" x="170" y="51">Search...</text>
+            <use href="#moon" transform="translate(585 24) scale(1.7)"/>
+            <text class="w-n" x="903.0" y="50.7">Stories</text><use href="#wChev" transform="translate(973.1 38.3) scale(0.02825)"/>
+            <text class="w-n" x="1016.3" y="50.7">Eclipses</text><use href="#wChev" transform="translate(1097.1 38.3) scale(0.02825)"/>
+            <text class="w-n" x="1140.3" y="50.7">Atlas</text>
+            <path fill="#17171b" d="M0 86.3h1212v129.5H0zM0 855.8h1212V887H0z"/>
+            <text class="w-b w-bdim" x="48" y="135.3">Astronomy</text><text class="w-b w-bdim" x="122.9" y="135.3">/</text><text class="w-b" x="137.6" y="135.3">Earth’s Moon</text>
+            <text class="w-m" x="314.2" y="196.8">Home</text><text class="w-m" x="384.1" y="196.8">Near Side</text><use href="#wChev" transform="translate(459.9 186.7) scale(0.025)"/><text class="w-m" x="499.9" y="196.8">Far Side</text><use href="#wChev" transform="translate(565.0 186.7) scale(0.025)"/><text class="w-m" x="605.0" y="196.8">Interior</text><text class="w-m" x="684.0" y="196.8">Tides</text><text class="w-m" x="751.6" y="196.8">Motion</text><use href="#wChev" transform="translate(808.7 186.7) scale(0.025)"/><text class="w-m" x="848.7" y="196.8">History</text>
+            <image href="assets/window/moon.webp" y="215.8" width="1212" height="640"/>
+            <text class="w-h" x="24" y="548.5">The Moon</text>
+            <text class="w-p" x="24" y="633.9">Earth’s nearest neighbor lifts the tides and steadies our planet’s</text>
+            <text class="w-p" x="24" y="662.9">tilt. Seen from the ground, it only ever turns the same side to us,</text>
+            <text class="w-p" x="24" y="692">lit a little differently each night of the month.</text>
+          </g>
+        </svg>
+        <!-- 2. Google Earth with horizontal tabs (Teal Atlas and Amber Trip groups) -->
+        <svg class="window" viewBox="0 0 1452 907" role="img" aria-label="Google Earth with horizontal tabs" aria-hidden="true">
+          <rect width="1452" height="907" fill="#1f1f23"/>
+          <use href="#wLights" y="-3"/>
+          <rect x="345" y="5" width="185" height="36" rx="10" fill="#39393b"/>
+          <rect x="91" y="8" width="58" height="26" rx="8" fill="#123a40"/>
+          <text x="120" y="26" text-anchor="middle" style="fill:#74e4ec">Atlas</text>
+          <rect x="737" y="8" width="54" height="26" rx="8" fill="#423013"/>
+          <text x="764" y="26" text-anchor="middle" style="fill:#ffcf7a">Trip</text>
+          <path stroke="#65dce5" stroke-width="2" d="M91 41h629"/><path stroke="#ffcf7a" stroke-width="2" d="M737 41h615"/>
+          <image href="assets/window/maps.png" x="166" y="13" width="16" height="16"/><text x="191" y="26">Google Maps</text><path d="M314 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
+          <image href="assets/window/earth-icon.png" x="357" y="13" width="16" height="16"/><text x="382" y="26">Google Earth</text><path d="M499 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
+          <image href="assets/window/openstreetmap.webp" x="550" y="13" width="16" height="16"/><text x="575" y="26">OpenStreetMap</text><path d="M697 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
+          <use href="#icoParks" x="808" y="13"/><text x="833" y="26">National Parks</text><path d="M962 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
+          <use href="#icoFlight" x="994" y="13"/><text x="1019" y="26">Flight Radar</text><path d="M1146 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
+          <use href="#icoWeather" x="1178" y="13"/><text x="1203" y="26">Weather</text><path d="M1327 17l8 8m0-8-8 8" class="w-line" stroke="#bababc"/>
+          <path class="w-line" stroke="#d3d3d5" d="M1377 15v12m-6-6h12m37-3 5 5 5-5"/>
+          <rect y="42" width="1452" height="41" fill="#39393b"/>
+          <rect x="186" y="46" width="1080" height="32" rx="8" fill="#1c1c1d"/>
+          <text x="226" y="67">earth.google.com/web/</text>
+          <g class="w-line" stroke="#d9d9db">
+            <path d="M30 62H16m6-6-6 6 6 6m25-6h14m-6-6 6 6-6 6m43-10a7 7 0 1 0 0 9m-5-9h5v-5"/>
+            <path d="M198 59h14m-14 6h14"/><circle cx="203" cy="59" r="2" fill="#1c1c1d"/><circle cx="208" cy="65" r="2" fill="#1c1c1d"/>
+            <path d="M1207 54l2.5 5.3 5.7.7-4.1 4 .9 5.6-5-2.7-5 2.7.9-5.6-4.1-4 5.7-.7zM1242 54l-7 3v5q0 5 7 9 7-4 7-9v-5z"/>
+            <path d="M1380 54v11m-5-5 5 5 5-5m-12 6v3h14v-3m29-9h15m-15 5h15m-15 5h15"/>
+          </g>
+          <rect y="83" width="1452" height="824" fill="#06090f"/>
+          <path class="stars" stroke="#dce8ff" stroke-linecap="round"/>
+          <circle cx="748" cy="488" r="362" fill="url(#atmosphere)"/>
+          <image href="assets/window/earth.webp" x="376" y="116" width="746" height="746" clip-path="url(#globe)"/>
+          <rect y="83" width="62" height="824" fill="#202124"/>
+          <g fill="none" stroke="#e8eaed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 115h20m-20 7h20m-20 7h20M37 196l5 5"/>
+            <circle cx="30" cy="189" r="8"/><circle cx="31" cy="254" r="10"/><path d="M36 249l-3 7-7 3 3-7zM21 314l10-6 10 6-10 6zM21 321l10 6 10-6M31 373v18m-9-9h18"/>
+            <rect x="21" y="440" width="20" height="15" rx="2"/><path d="M26 440v5m5-5v3m5-3v5"/>
+          </g>
+          <image href="assets/window/earth-icon.png" x="15" y="857" width="32" height="32"/>
+          <text x="88" y="132" style="font:500 24px Arial;fill:white">Google Earth</text>
+          <g fill="#292a2d"><circle cx="1408" cy="670" r="22"/><circle cx="1408" cy="724" r="22"/><rect x="1386" y="756" width="44" height="92" rx="22"/></g>
+          <path fill="#e94235" d="M1408 654l-6 16h12z"/><path fill="#eee" d="M1408 686l6-16h-12z"/>
+          <text x="1408" y="730" text-anchor="middle" style="font-size:16px;fill:white">3D</text>
+          <path d="M1399 780h18m-9-9v18m-9 36h18M1195 875v5h92v-5" class="w-line" stroke="white"/>
+          <text x="1300" y="884">2,000 km</text>
+        </svg>
+        <!-- 3. The Starry Night in Wikipedia's media viewer (Rose Art History and Violet Playlists groups) -->
+        <svg class="window" viewBox="0 0 1452 907" role="img" aria-label="The Starry Night in Wikipedia’s media viewer" aria-hidden="true">
+          <use href="#wActiveGroup" y="307"/>
+          <use href="#wSidebarChrome"/>
+          <use href="#wSpaceStudio"/>
+          <text class="w-s w-mid" x="21.6" y="69.6">en.wikipedia.org</text>
+          <image href="assets/window/figma.png" x="18" y="201" width="16" height="16"/><text class="w-s" x="45" y="214">Figma</text>
+          <image href="assets/window/pinterest.png" x="18" y="241" width="16" height="16"/><text class="w-s" x="45" y="254">Pinterest</text>
+          <g transform="translate(10 278)">
+            <rect width="108" height="26" rx="8" fill="#401e33"/>
+            <path class="w-line" stroke="#ffadd1" d="M8 11l4 4 4-4"/>
+            <text class="w-c" style="fill:#ffadd1" x="25" y="18">Art History</text>
+            <text class="w-c w-mid" x="118" y="18">3</text>
+            <path stroke="#ffadd1" stroke-width="2" stroke-linecap="round" d="M12 27v120"/>
+          </g>
+          <image href="assets/window/wikipedia.webp" x="34" y="317" width="16" height="16"/><text class="w-s" x="61" y="330">The Starry Night</text>
+          <use href="#icoMoma" x="34" y="357"/><text class="w-s" x="61" y="370">MoMA Collection</text>
+          <use href="#icoColor" x="34" y="397"/><text class="w-s" x="61" y="410">Color Theory</text>
+          <g transform="translate(10 438)">
+            <rect width="92" height="26" rx="8" fill="#2b1e48"/>
+            <path class="w-line" stroke="#c7b3ff" d="M8 11l4 4 4-4"/>
+            <text class="w-c" style="fill:#c7b3ff" x="25" y="18">Playlists</text>
+            <text class="w-c w-mid" x="102" y="18">2</text>
+            <path stroke="#c7b3ff" stroke-width="2" stroke-linecap="round" d="M12 27v80"/>
+          </g>
+          <image href="assets/window/spotify.png" x="34" y="477" width="16" height="16"/><text class="w-s" x="61" y="490">Spotify</text>
+          <image href="assets/window/youtube.png" x="34" y="517" width="16" height="16"/><text class="w-s" x="61" y="530">YouTube</text>
+          <g transform="translate(230 10)" clip-path="url(#wPage)">
+            <rect width="1212" height="887" fill="#101012"/>
+            <text x="62" y="46" text-anchor="middle" style="font:small-caps 19px Georgia;fill:white">Wikipedia</text>
+            <image href="assets/window/starry.webp" x="125" y="15" width="962" height="762"/>
+            <g class="w-line" stroke="#fff" style="stroke-width:2.4">
+              <path d="M1161 27l20 20m0-20-20 20M1160 97v-8h8m6 0h8v8m0 6v8h-8m-6 0h-8v-8"/>
+            </g>
+            <rect y="792" width="1212" height="95" fill="#202122"/>
+            <text x="32" y="832" style="font:600 23px Arial;fill:white">The Starry Night</text>
+            <text x="32" y="862" style="font:16px Arial;fill:#c8ccd1">Vincent van Gogh, 1889 · Museum of Modern Art, New York</text>
+            <g class="w-line" stroke="white" style="stroke-width:2">
+              <path d="M1080 827v16m-7-7 7 7 7-7m-17 10v5h20v-5M1139 830l-14 8 14 8"/>
+              <circle cx="1142" cy="828" r="3.5"/><circle cx="1122" cy="838" r="3.5"/><circle cx="1142" cy="848" r="3.5"/>
+              <path d="M1170 842l9-9 9 9"/>
+            </g>
+          </g>
+        </svg>
+        <!-- 4. Kite Settings, Appearance (Coral Daily and Indigo Kite groups). Leo icons from Resources/Pages/kite.js, MPL-2.0, © Brave Software, Inc. -->
+        <svg class="window" viewBox="0 0 1452 907" role="img" aria-label="Kite Settings, Appearance" aria-hidden="true">
+          <use href="#wActiveGroup" y="507"/>
+          <use href="#wSidebarChrome"/>
+          <use href="#wSpacePersonal"/>
+          <text class="w-s w-mid" x="21.6" y="69.6">kite://settings</text>
+          <image href="assets/window/gmail.png" x="18" y="201" width="16" height="16"/><text class="w-s" x="45" y="214">Inbox · Gmail</text>
+          <image href="assets/window/notion.png" x="18" y="241" width="16" height="16"/><text class="w-s" x="45" y="254">Notion</text>
+          <g transform="translate(10 278)">
+            <rect width="68" height="26" rx="8" fill="#3f2416"/>
+            <path class="w-line" stroke="#ffad85" d="M8 11l4 4 4-4"/>
+            <text class="w-c" style="fill:#ffad85" x="25" y="18">Daily</text>
+            <text class="w-c w-mid" x="78" y="18">3</text>
+            <path stroke="#ffad85" stroke-width="2" stroke-linecap="round" d="M12 27v120"/>
+          </g>
+          <use href="#icoHN" x="34" y="317"/><text class="w-s" x="61" y="330">Hacker News</text>
+          <image href="assets/window/reddit.png" x="34" y="357" width="16" height="16"/><text class="w-s" x="61" y="370">Reddit</text>
+          <image href="assets/window/youtube.png" x="34" y="397" width="16" height="16"/><text class="w-s" x="61" y="410">YouTube</text>
+          <g transform="translate(10 438)">
+            <rect width="64" height="26" rx="8" fill="#1b264a"/>
+            <path class="w-line" stroke="#9fc0ff" d="M8 11l4 4 4-4"/>
+            <text class="w-c" style="fill:#9fc0ff" x="25" y="18">Kite</text>
+            <text class="w-c w-mid" x="74" y="18">2</text>
+            <path stroke="#9fc0ff" stroke-width="2" stroke-linecap="round" d="M12 27v80"/>
+          </g>
+          <image href="assets/kite-logo.svg" x="34" y="477" width="16" height="16"/><text class="w-s" x="61" y="490">trykite.dev</text>
+          <image href="assets/kite-logo.svg" x="34" y="517" width="16" height="16"/><text class="w-s" x="61" y="530">Settings</text>
+          <g class="settings" transform="translate(230 10)" clip-path="url(#wPage)">
+            <rect width="1212" height="887" fill="#1c1c1d"/>
+            <rect width="244" height="887" fill="#141415"/>
+            <image href="assets/kite-logo.svg" x="22" y="20" width="32" height="32"/>
+            <text x="64" y="45" style="font-size:21px;font-weight:650">Settings</text>
+            <rect x="16" y="68" width="212" height="38" rx="10" fill="#1c1c1d"/>
+            <circle class="w-line" stroke="#bbb" cx="36" cy="86" r="6"/>
+            <path class="w-line" stroke="#bbb" d="M40 90l5 5"/>
+            <text x="56" y="92" class="detail">Search settings</text>
+            <g transform="translate(24 137) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></g></g>
+            <text x="54" y="151">General</text>
+            <rect x="12" y="168" width="220" height="44" rx="10" fill="#2a2b32"/>
+            <g transform="translate(24 181) scale(.75)" color="#bcc6f3"><path fill="currentColor" fill-rule="evenodd" d="M15.166 17c-1.016 0-1.214.207-1.216.21-.067.156.146.774.26 1.107.284.827.638 1.856.033 2.704-.626.877-1.929.979-2.855.979C5.948 22 2 17.794 2 12 2 6.486 6.486 2 12 2s10 4.486 10 10c0 1.857-1.44 5-6.834 5M12 3.667c-4.595 0-8.333 3.738-8.333 8.333 0 4.83 3.246 8.333 7.721 8.333 1.284 0 1.497-.278 1.499-.28.106-.15-.137-.855-.253-1.194-.277-.804-.62-1.804-.04-2.617.58-.815 1.746-.909 2.572-.909 4.079 0 5.167-2.095 5.167-3.333 0-4.595-3.738-8.333-8.333-8.333m5 9.166a1.667 1.667 0 1 1 .001-3.334A1.667 1.667 0 0 1 17 12.833m-3.333-4.166a1.667 1.667 0 1 1 0-3.335 1.667 1.667 0 0 1 0 3.335m-4.999 1.666A1.667 1.667 0 1 1 8.666 7a1.667 1.667 0 0 1 .002 3.334m.832 3.334a1.667 1.667 0 1 1-3.334 0 1.667 1.667 0 0 1 3.334 0"/></g>
+            <text x="54" y="195" class="accent">Appearance</text>
+            <g transform="translate(24 225) scale(.75)" color="#c9c9ca"><path fill="currentColor" fill-rule="evenodd" d="M10.498 2a8.498 8.498 0 1 0 5.843 14.67l4.292 4.291a.8.8 0 1 0 1.131-1.13l-4.367-4.368A8.498 8.498 0 0 0 10.499 2M3.6 10.498a6.898 6.898 0 1 1 13.797 0 6.898 6.898 0 0 1-13.797 0"/></g>
+            <text x="54" y="239">Search</text>
+            <g transform="translate(24 269) scale(.75)" color="#c9c9ca"><path fill="currentColor" fill-rule="evenodd" d="M10.007 10.174a.83.83 0 0 1 1.179 0l1.888 1.888c.137-.036.278-.062.426-.062.92 0 1.667.748 1.667 1.667s-.748 1.666-1.667 1.666a1.67 1.67 0 0 1-1.667-1.666c0-.149.026-.29.063-.427l-1.889-1.888a.833.833 0 0 1 0-1.178M21.59 7.59l-1.285 1.285a8.3 8.3 0 0 1 1.53 4.793c0 4.595-3.74 8.333-8.334 8.333a8.35 8.35 0 0 1-6.21-2.777.833.833 0 1 1 1.242-1.111 6.68 6.68 0 0 0 4.968 2.221 6.674 6.674 0 0 0 6.666-6.666A6.674 6.674 0 0 0 13.5 7a6.66 6.66 0 0 0-5.068 2.336.833.833 0 1 1-1.266-1.083 8.32 8.32 0 0 1 5.501-2.875V3.667h-.834a.833.833 0 0 1 0-1.667h3.334a.833.833 0 1 1 0 1.667h-.833v1.709a8.3 8.3 0 0 1 3.958 1.487l1.286-1.286a.83.83 0 0 1 1.178 0l.833.834a.833.833 0 0 1 0 1.178M6.001 12H1.833a.834.834 0 1 1 0-1.667H6A.833.833 0 0 1 6 12m-2.501.833h5a.833.833 0 0 1 0 1.667h-5a.833.833 0 0 1 0-1.667m.834 2.5h2.5a.833.833 0 1 1 0 1.667h-2.5a.834.834 0 1 1 0-1.667"/></g>
+            <text x="54" y="283">Performance</text>
+            <g transform="translate(24 313) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20.2c.8-3.9 3.8-6.2 7.4-6.2s6.6 2.3 7.4 6.2"/></g></g>
+            <text x="54" y="327">Profiles &amp; sync</text>
+            <g transform="translate(24 371) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.6 3 8.4 7 9.8 4-1.4 7-5.2 7-9.8V6z"/><rect x="9" y="10.8" width="6" height="4.6" rx="1"/><path d="M10.2 10.8V9.6a1.8 1.8 0 0 1 3.6 0v1.2"/></g></g>
+            <text x="54" y="385">Privacy &amp; security</text>
+            <g transform="translate(24 415) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.2"/><path d="M11 12.5 19.5 4M16 7.5l2.5 2.5M14 9.5l2 2"/></g></g>
+            <text x="54" y="429">Passwords &amp; autofill</text>
+            <g transform="translate(24 459) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.2l2 5.6 5.6 2-5.6 2-2 5.6-2-5.6-5.6-2 5.6-2z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></g></g>
+            <text x="54" y="473">AI agents</text>
+            <g transform="translate(24 517) scale(.75)" color="#c9c9ca"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.2 2"/></g></g>
+            <text x="54" y="531">History</text>
+            <g transform="translate(24 561) scale(.75)" color="#c9c9ca"><path fill="currentColor" fill-rule="evenodd" d="M12 2.5c.428 0 .775.347.775.776V14.49l3.039-3.038a.776.776 0 0 1 1.097 1.096l-4.363 4.363a.776.776 0 0 1-1.096 0l-4.363-4.363a.776.776 0 0 1 1.097-1.096l3.039 3.038V3.276c0-.429.347-.776.775-.776M3.276 15.587c.428 0 .775.347.775.775v2.181c0 .777.63 1.406 1.406 1.406h13.086c.777 0 1.406-.63 1.406-1.406v-2.18a.775.775 0 1 1 1.551 0v2.18a2.957 2.957 0 0 1-2.957 2.957H5.457A2.957 2.957 0 0 1 2.5 18.543v-2.18c0-.43.347-.776.776-.776"/></g>
+            <text x="54" y="575">Downloads</text>
+            <g transform="translate(24 605) scale(.75)" color="#c9c9ca"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2m0 1.538a8.462 8.462 0 1 0 0 16.924 8.462 8.462 0 0 0 0-16.924m0 6.924a.77.77 0 0 1 .77.768v4.847a.769.769 0 0 1-1.54 0V11.23a.77.77 0 0 1 .77-.768M12 7a1.1 1.1 0 1 1 0 2.2A1.1 1.1 0 0 1 12 7"/></g>
+            <text x="54" y="619">About</text>
+            <g transform="translate(24 649) scale(.75)" color="#c9c9ca"><path d="M4 6h13v6a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 7h1a4 4 0 1 1 0 8h-2M3 21h16" class="w-line" stroke="currentColor"/></g>
+            <text x="54" y="663">Support Kite</text>
+            <text x="364" y="57" style="font-size:26px;font-weight:700">Appearance</text>
+            <g fill="#141415">
+              <rect x="364" y="91" width="728" height="182" rx="14"/>
+              <rect x="364" y="287" width="728" height="202" rx="14"/>
+              <rect x="364" y="549" width="728" height="202" rx="14"/>
+            </g>
+            <text x="382" y="120">Tab layout</text>
+            <rect x="382" y="141" width="58" height="40" rx="7" fill="#2b2b2d"/>
+            <rect x="386" y="145" width="15" height="6" rx="2" fill="#c9c9ca"/>
+            <rect x="404" y="145" width="15" height="6" rx="2" fill="#656568"/>
+            <rect x="386" y="154" width="50" height="23" rx="3" fill="#1c1c1d"/>
+            <text x="454" y="166">Horizontal</text>
+            <circle cx="1065" cy="161" r="8" fill="none" stroke="#909093" stroke-width="1.5"/>
+            <rect x="382" y="209" width="58" height="40" rx="7" fill="#292a30"/>
+            <rect x="386" y="213" width="13" height="6" rx="2" fill="#bcc6f3"/>
+            <rect x="386" y="222" width="13" height="6" rx="2" fill="#666c86"/>
+            <rect x="386" y="231" width="13" height="6" rx="2" fill="#666c86"/>
+            <rect x="402" y="213" width="34" height="32" rx="3" fill="#1c1c1d"/>
+            <text x="454" y="234">Vertical</text>
+            <circle cx="1065" cy="229" r="8" fill="none" stroke="#bcc6f3" stroke-width="2"/>
+            <circle cx="1065" cy="229" r="4.5" fill="#bcc6f3"/>
+            <text x="382" y="324">Color mode</text>
+            <rect x="864" y="301" width="210" height="36" fill="none" stroke="#39393b" rx="8"/>
+            <text x="878" y="324">Dark</text>
+            <path class="w-line" stroke="#c9c9ca" d="M1047 317l5 5 5-5"/>
+            <g transform="translate(0 377)">
+              <text x="382">Dark mode for websites</text><rect x="556" y="-14" width="37" height="18" rx="6" fill="#343546"/><text x="562" style="font-size:11px;fill:#bcc6f3">Beta</text>
+              <text class="detail" x="382" y="20">Use each site’s dark theme and darken any remaining light areas.</text>
+              <use href="#switchOn" x="1036" y="-6"/>
+            </g>
+            <g transform="translate(0 445)">
+              <text x="382">Edge-to-edge full screen</text><rect x="555" y="-14" width="37" height="18" rx="6" fill="#343546"/><text x="561" style="font-size:11px;fill:#bcc6f3">Beta</text>
+              <text class="detail" x="382" y="20">Use the full height of the display in full screen.</text>
+              <use href="#switchOff" x="1036" y="-6"/>
+            </g>
+            <text x="366" y="531" style="font-size:16px;font-weight:650">Vertical sidebar</text>
+            <g transform="translate(0 576)">
+              <text x="382">Colorful sidebar</text>
+              <text class="detail" x="382" y="20">Match the sidebar to the current page.</text>
+              <use href="#switchOn" x="1036" y="-6"/>
+            </g>
+            <g transform="translate(0 644)">
+              <text x="382">Hide the sidebar</text>
+              <text class="detail" x="382" y="20">Move to the left edge or press ⌘S to show it again.</text>
+              <use href="#switchOff" x="1036" y="-6"/>
+            </g>
+            <text x="382" y="725">Sidebar width</text>
+            <rect x="845" y="717" width="165" height="5" rx="2.5" fill="#464649"/>
+            <rect x="845" y="717" width="48" height="5" rx="2.5" fill="#bcc6f3"/>
+            <circle cx="893" cy="719.5" r="8" fill="#bcc6f3"/>
+            <text x="1026" y="725">230 pt</text>
+          </g>
+        </svg>
+      </div>
+      <div class="gallery-controls" hidden>
+        <button type="button" aria-label="Previous preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M13 4l-6 6 6 6"/></svg></button>
+        <button type="button" class="dot" aria-label="Moon" aria-current="true"></button>
+        <button type="button" class="dot" aria-label="Google Earth"></button>
+        <button type="button" class="dot" aria-label="Wikipedia"></button>
+        <button type="button" class="dot" aria-label="Settings"></button>
+        <button type="button" aria-label="Next preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 4l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+  </section>
+
+  <!-- Kite next to Safari, Chrome, Brave, Firefox, Dia and Helium (scripts/measure, SOURCES.md). -->
+  <section class="compare wrap" id="compare">
+    <h2 class="compare-title reveal">Kite vs the rest:</h2>
+    <div class="cmp-view reveal">
+      <div class="cmp-scroll" tabindex="0" role="region" aria-label="Browser comparison, scrolls sideways">
+        <table class="cmp">
+          <caption class="vh">Kite next to Safari, Chrome, Brave, Firefox, Dia and Helium on the same Mac</caption>
+          <thead>
+            <tr>
+              <td class="cmp-corner"></td><th scope="col" class="cmp-k"><span class="cmp-h"><img src="assets/kite-logo.svg" alt="" width="42" height="42"><span>Kite</span></span></th><th scope="col"><span class="cmp-h"><img src="assets/browsers/logos/safari.webp" alt="" width="34" height="34"><span>Safari</span></span></th><th scope="col"><span class="cmp-h"><img src="assets/browsers/logos/chrome.webp" alt="" width="34" height="34"><span>Chrome</span></span></th><th scope="col"><span class="cmp-h"><img src="assets/browsers/logos/brave.webp" alt="" width="34" height="34"><span>Brave</span></span></th><th scope="col"><span class="cmp-h"><img src="assets/browsers/logos/firefox.webp" alt="" width="34" height="34"><span>Firefox</span></span></th><th scope="col"><span class="cmp-h"><img src="assets/browsers/logos/dia.webp" alt="" width="34" height="34"><span>Dia</span></span></th><th scope="col"><span class="cmp-h"><img src="assets/browsers/logos/helium.webp" alt="" width="34" height="34"><span>Helium</span></span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-row="launch"><th scope="row">Opens in</th><td class="cmp-k best">0.33 s</td><td>0.83 s</td><td>0.52 s</td><td>0.56 s</td><td>0.96 s</td><td>0.95 s</td><td>0.55 s</td></tr>
+            <tr data-row="link"><th scope="row">Opens a link in<small>Kite in Performance mode</small></th><td class="cmp-k best">Instantly</td><td>0.29 s</td><td>0.30 s</td><td>0.51 s</td><td>0.29 s</td><td>0.48 s</td><td>0.29 s</td></tr>
+            <tr data-row="memory"><th scope="row">Memory with 8 sites open</th><td class="cmp-k best">1.6 GB</td><td>2.0 GB</td><td class="best">1.6 GB</td><td class="best">1.6 GB</td><td>2.1 GB</td><td>2.2 GB</td><td>1.7 GB</td></tr>
+            <tr data-row="size"><th scope="row">App size</th><td class="cmp-k">79.6 MB</td><td>Built in</td><td>1.5 GB</td><td>619 MB</td><td>530 MB</td><td>1.5 GB</td><td>328 MB</td></tr>
+            <tr data-row="ads"><th scope="row">Ads on 5 big sites</th><td class="cmp-k best">0</td><td>42</td><td>44</td><td class="best">0</td><td>44</td><td>1</td><td class="best">0</td></tr>
+            <tr data-row="speed"><th scope="row">Speedometer 3.1<small>Kite with ad blocker off</small></th><td class="cmp-k best">39.0</td><td>37.2</td><td>37.6</td><td>34.9</td><td>34.0</td><td>38.5</td><td>35.9</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="cmp-note reveal">Tested with Kite 1.0.1 on a 2021 MacBook Pro, December 18, 2026. Best of three runs. Results vary by Mac, network and site.</p>
+  </section>
+
+  <section class="features" id="features">
+    <!-- 1. Ad blocking -->
+    <article class="feature wrap">
+      <div class="copy reveal">
+        <h3>No ads. No pop-ups.</h3>
+        <p>Kite blocks ads, trackers and cookie pop-ups for you. Nothing to install, nothing to set up.</p>
+      </div>
+      <div class="demo reveal"><div class="stage" id="demoAds" aria-label="Kite turning its ad blocker off and on for a news site"></div></div>
+    </article>
+
+    <!-- 2. Performance mode -->
+    <article class="feature wrap flip">
+      <div class="copy reveal">
+        <h3>Waiting for pages? Not anymore.</h3>
+        <p>Kite sees where you're headed, from where your mouse is going or what you're typing, and opens the page before you get there. What it learns stays on your Mac.</p>
+      </div>
+      <div class="demo reveal"><div class="stage" id="demoPreload" aria-label="Two addresses typed into new Kite tabs, each open the moment Return is pressed"></div></div>
+    </article>
+
+    <!-- 3. Tab search -->
+    <article class="feature wrap" id="tab-search">
+      <div class="copy reveal">
+        <h3>Search through your tabs in natural language.</h3>
+        <p>Lost in your tabs? Describe the one you want in your own words, and Kite finds it.</p>
+      </div>
+      <div class="demo reveal"><div class="stage" id="demoTabSearch" aria-label="Searching open tabs for red furniture and an electric scooter"></div></div>
+    </article>
+
+    <!-- 4. Agents -->
+    <article class="feature wrap flip" id="agents">
+      <div class="copy reveal">
+        <h3>Let your agents use Kite.</h3>
+        <p>Claude, Codex and other AI agents can use Kite in tabs of their own. They never touch yours, and they ask you first.</p>
+      </div>
+      <div class="demo reveal"><div class="stage" id="demoAgent" aria-label="Claude Code testing a signup form in Kite with an invalid email address and then a valid one"></div></div>
+    </article>
+
+    <!-- 5. Video -->
+    <article class="feature wrap">
+      <div class="copy reveal">
+        <h3>Save any video.</h3>
+        <p>Download a video, or just its sound, in the quality you want.</p>
+        <p class="note">Only save what you have the right to.</p>
+      </div>
+      <div class="demo reveal"><div class="stage" id="demoVideo" aria-label="Saving a video with Kite"></div></div>
+    </article>
+
+    <!-- 6. Import -->
+    <article class="feature wrap flip">
+      <div class="copy reveal">
+        <h3>Bring everything with you.</h3>
+        <p>Bookmarks, passwords, history and the sites you're signed in to come over from Chrome, Safari, Arc, Brave and more, in one go.</p>
+      </div>
+      <div class="demo reveal"><div class="stage" id="demoImport" aria-label="Importing from Chrome into Kite"></div></div>
+    </article>
+  </section>
+
+  <section class="source" id="open-source">
+    <div class="wrap source-inner reveal">
+      <div class="copy">
+        <h2>We are open source!</h2>
+        <p>Read Kite's code, change it and build your own, under GPL-3.0.</p>
+        <a class="button" href="https://github.com/ahomiii/kite">github.com/ahomiii/kite</a>
+      </div>
+      <svg class="source-mark" viewBox="0 0 24 24" role="img" aria-label="GitHub"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap reveal">
+      <img src="assets/icon-256.png" alt="" width="128" height="128">
+      <h2>Let it fly.</h2>
+      <p>Setup takes about a minute.</p>
+      <a class="button" data-dl="center" href="https://github.com/ahomiii/kite-releases/releases/latest">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+        Download Kite
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-held">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top"><img src="assets/icon-64.png" alt="" width="24" height="24">Kite</a>
+      <nav aria-label="Footer">
+        <a href="terms.html">Terms of Use</a>
+        <a href="terms.html#privacy">Privacy Notice</a>
+        <a href="https://github.com/ahomiii/kite-releases/releases">Releases</a>
+        <a href="terms.html#licenses">Open source</a>
+        <a href="mailto:legal@trykite.dev">Contact</a>
+      </nav>
+      <p class="fine">© 2026 Artur Berkovics. Apple, Mac, macOS, Safari, Touch ID, iCloud and AirPlay are trademarks of Apple Inc., registered in the U.S. and other countries. Other names are trademarks of their owners.</p>
+    </div>
+    <div class="footer-mark" aria-hidden="true"><span class="face">Kite</span><span class="glow">Kite</span></div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script src="demos.js"></script>
+<script src="footer.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.build/
+build/
+*.xcodeproj
+.DS_Store
+.build-*/
+.claude/
+__pycache__/
+.wrangler/
+Sources/Kite/Personal/

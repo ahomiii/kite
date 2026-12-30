@@ -8,7 +8,7 @@ license file next to it; the licenses that must ship with the app are copied to
 
 | Folder | What | License | Ships in the app as |
 |---|---|---|---|
-| `SafariConverterLib/` | AdGuard SafariConverterLib 4.3.0 (`ContentBlockerConverter`, `FilterEngine` targets only; CLI, tests and the JS `Extension/` were dropped). Includes ClamBlock's local `$popup` resource-type patch. | GPL-3.0-only | compiled into the separate program `Contents/Helpers/kite-filter-tool` (`Tools/kite-filter-tool/`), never into Kite; source published with `scripts/stage-open-components.sh` |
+| `SafariConverterLib/` | AdGuard SafariConverterLib 4.3.0 (`ContentBlockerConverter`, `FilterEngine` targets only; CLI, tests and the JS `Extension/` were dropped). Includes ClamBlock's local `$popup` resource-type patch. | GPL-3.0-only | compiled into the separate program `Contents/Helpers/kite-filter-tool` (`Tools/kite-filter-tool/`), never into Kite; source in Kite's public repository, https://github.com/ahomiii/kite |
 | `PunycodeSwift/` | gumob/PunycodeSwift 3.0.0 | MIT | compiled code |
 | `swift-psl/` | ameshkov/swift-psl 1.1.43, **patched** (see below); `data/` holds its PSL tries | MIT (code), MPL-2.0 (PSL data) | compiled code + `Blocker/psl/*.bin` |
 | `AdGuardScriptlets/` | `@adguard/scriptlets` 2.4.2 `dist/scriptlets.corelibs.json` | GPL-3.0 | `Blocker/scriptlets.json.lzma` |
@@ -38,3 +38,16 @@ swift-argument-parser (only used by the converter's CLI) is intentionally not ve
   `||chartbeat.com^$3p` rule that replaces it).
   `rules-for-domain`: `FilterEngine.rules(forPermittedDomain:)` returns the rules indexed under
   one exact domain (a domain-trie lookup), for uBlock Origin's `site>>` rules.
+
+## Downloaded at runtime (not in this repository or Kite's DMG)
+
+Kite fetches these only when the user turns on the Chromium engine (Settings ▸ Browser engine), from the
+publisher's own release, and verifies them before use (`docs/chromium-engine.md`, `Sources/Kite/Engine/`).
+
+| Component | What Kite uses | License | Source |
+|---|---|---|---|
+| **ArdiaCore** (Ardia's Chromium engine) | `Chromium Framework.framework` from Ardia's stable macOS release (`Ardia-<version>.zip`), Developer ID–signed by Ardia; loaded into Kite's process | GPL-3.0 as distributed (Chromium's own BSD-3-Clause and other component licences, Helium's patches GPL-3.0; Ardia's own code Apache-2.0) | https://github.com/ardia-browser/ardia (releases: https://github.com/ardia-browser/ardia/releases) |
+| **uBlock Origin** (Ardia's patched build) | `Contents/Resources/Extensions/ublock` of the same Ardia release, run as a component extension in Chromium tabs with Kite's filter lists | GPL-3.0 | upstream https://github.com/gorhill/uBlock; Ardia's patches in https://github.com/ardia-browser/ardia |
+
+Kite does not modify or redistribute these files; anyone who receives Kite gets them from Ardia's release
+with Ardia's own licence texts and source offer.

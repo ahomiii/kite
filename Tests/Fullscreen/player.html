@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kite fullscreen verification</title>
+<style>
+  * { box-sizing: border-box }
+  html, body { margin: 0; background: #383838; color: white; font: 16px system-ui }
+  header { height: 54px; padding: 14px; background: #262626 }
+  main { position: relative; margin: 14px 0 0 28px }
+  #movie_player { position: relative; width: 384px; height: 216px; background: #141414; overflow: hidden }
+  .picture { position: absolute; inset: 0 }
+  .netflix .picture { top: auto; height: 216px }
+  .netflix #movie_player:fullscreen .picture { top: 0; height: 100% }
+  video { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center }
+  .netflix main { position: fixed; top: 54px; transform: translate(17px, 9px) }
+  .netflix #nest { position: absolute; transform: translate(11px, 5px) }
+  .theater #movie_player { width: 640px; height: 360px }
+  #movie_player:fullscreen { width: 100vw; height: 100vh }
+  html:fullscreen main { margin: 0 }
+  html:fullscreen header { display: none }
+  button { position: absolute; right: 12px; bottom: 10px }
+</style>
+<header>Kite fullscreen verification</header>
+<main><div id="nest"><div id="movie_player"><div class="picture"><video id="v" muted playsinline></video></div><button id="toggle">Fullscreen</button></div></div></main>
+<script>
+  const mode = new URLSearchParams(location.search).get('layout') || 'netflix';
+  document.body.className = mode;
+  const player = document.getElementById('movie_player');
+  if (mode === 'plain') { v.controls = true; toggle.hidden = true; }
+  const canvas = document.createElement('canvas');
+  canvas.width = 640; canvas.height = 360;
+  const ctx = canvas.getContext('2d');
+  function paint(frame) {
+    ctx.fillStyle = '#00dc38';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#00a836';
+    ctx.fillRect((frame * 8) % 512, 96, 128, 112);
+  }
+  paint(0);
+  v.poster = canvas.toDataURL();
+  let changes = 0, changesTrusted = true;
+  window.startMovie = async () => {
+    v.src = 'moving-field.mp4';
+    v.loop = true; v.muted = true; v.volume = 0;
+    await v.play();
+  };
+  function togglePage() {
+    if (document.fullscreenElement) return document.exitFullscreen();
+    return (mode === 'netflix' ? player : document.documentElement).requestFullscreen();
+  }
+  toggle.onclick = togglePage;
+  document.addEventListener('keydown', e => {
+    if (mode !== 'plain' && e.key.toLowerCase() === 'f' && !e.metaKey && !e.ctrlKey && !e.repeat) {
+      e.preventDefault(); togglePage();
+    }
+    if (e.code === 'Space') { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+  });
+  function sizePlayer() {
+    if (mode === 'netflix' || !document.fullscreenElement) {
+      player.style.removeProperty('width'); player.style.removeProperty('height');
+    } else {
+      player.style.width = innerWidth + 'px'; player.style.height = innerHeight + 'px';
+    }
+  }
+  document.addEventListener('fullscreenchange', e => {
+    changes++; changesTrusted &&= e.isTrusted; sizePlayer();
+  });
+  window.addEventListener('resize', sizePlayer);
+  if (new URLSearchParams(location.search).has('play')) startMovie();
+</script>

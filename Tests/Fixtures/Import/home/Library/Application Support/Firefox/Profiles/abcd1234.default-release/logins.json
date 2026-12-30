@@ -1,0 +1,40 @@
+{
+ "nextId": 3,
+ "version": 3,
+ "potentiallyVulnerablePasswords": [],
+ "dismissedBreachAlertsByLoginGUID": {},
+ "logins": [
+  {
+   "id": 1,
+   "hostname": "https://forum.example.net",
+   "httpRealm": null,
+   "formSubmitURL": "https://forum.example.net",
+   "usernameField": "user",
+   "passwordField": "pass",
+   "encryptedUsername": "MEMEEPgAAAAAAAAAAAAAAAAAAAEwHQYJYIZIAWUDBAEqBBAAAQIDBAUGBwgJCgsMDQ4PBBBPWd0DY585sEDQsxALoSDT",
+   "encryptedPassword": "MEMEEPgAAAAAAAAAAAAAAAAAAAEwHQYJYIZIAWUDBAEqBBAQERITFBUWFxgZGhscHR4fBBAB3aZCXMr/wo1BxFupDkFJ",
+   "guid": "{1}",
+   "encType": 1,
+   "timeCreated": 1700000000000,
+   "timeLastUsed": 1700000000000,
+   "timePasswordChanged": 1700000000000,
+   "timesUsed": 1
+  },
+  {
+   "id": 2,
+   "hostname": "https://wiki.example.org",
+   "httpRealm": null,
+   "formSubmitURL": "",
+   "usernameField": "",
+   "passwordField": "",
+   "encryptedUsername": "MDIEEPgAAAAAAAAAAAAAAAAAAAEwFAYIKoZIhvcNAwcECAABAgMEBQYHBAi7LX7HKvsfqg==",
+   "encryptedPassword": "MDIEEPgAAAAAAAAAAAAAAAAAAAEwFAYIKoZIhvcNAwcECAgJCgsMDQ4PBAhm5a5Opu6CQg==",
+   "guid": "{2}",
+   "encType": 1,
+   "timeCreated": 1700000000000,
+   "timeLastUsed": 1700000000000,
+   "timePasswordChanged": 1700000000000,
+   "timesUsed": 1
+  }
+ ]
+}

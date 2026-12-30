@@ -1,0 +1,32 @@
+{
+ "checksum": "0",
+ "version": 1,
+ "roots": {
+  "bookmark_bar": {
+   "children": [
+    {
+     "id": "1",
+     "name": "Personal",
+     "type": "url",
+     "url": "https://personal.example/",
+     "date_added": "13300000000000000"
+    }
+   ],
+   "name": "Bookmarks bar",
+   "type": "folder",
+   "id": "0"
+  },
+  "other": {
+   "children": [],
+   "name": "Other bookmarks",
+   "type": "folder",
+   "id": "0"
+  },
+  "synced": {
+   "children": [],
+   "name": "Mobile bookmarks",
+   "type": "folder",
+   "id": "0"
+  }
+ }
+}

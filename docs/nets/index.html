@@ -1,0 +1,1355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Kite Prediction Lab</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d1016; --panel: #151a22; --panel2: #1f2631; --ink: #e8edf3; --dim: #9aa4b2; --line: #38424f;
+    --pos: #f2a650; --neg: #5fb0ee; --live: #7fe3bd; --on-live: #06281c; --warn: #f07a7a; --node: #313a47;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg: #f1f3f6; --panel: #ffffff; --panel2: #eceff3; --ink: #1c2330; --dim: #566072; --line: #c9d0d9;
+      --pos: #c96d0a; --neg: #2478c8; --live: #0b8059; --on-live: #ffffff; --warn: #c93b3b; --node: #cfd5de;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; }
+  body { padding: 24px 16px 40px; }
+  main { max-width: 1240px; margin: 0 auto; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 0 0 16px; }
+  h2 { font-size: 15px; margin: 0 0 12px; font-weight: 600; }
+  p { margin: 0; }
+  ::selection { background: var(--live); color: var(--on-live); }
+  :focus-visible { outline: 2px solid var(--live); outline-offset: 2px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--panel2); border-radius: 12px; padding: 3px; }
+  .seg button { border: 0; background: transparent; color: var(--dim); font: inherit; min-height: 44px; padding: 0 16px; border-radius: 9px; cursor: pointer; }
+  @media (hover: hover) and (pointer: fine) { .seg button:hover { color: var(--ink); } }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  #tabs { margin-bottom: 16px; }
+  .grid, .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
+  .card { background: var(--panel); border-radius: 12px; padding: 16px; min-width: 0; }
+  .stage { position: relative; padding: 0; overflow: hidden; display: grid; align-content: center; }
+  #scene { display: block; width: 100%; height: 480px; cursor: grab; touch-action: none; }
+  #scene:active { cursor: grabbing; }
+  .shape { position: absolute; left: 16px; top: 14px; font-size: 13px; color: var(--dim); pointer-events: none; }
+  .shape b { display: block; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .legend { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--dim); font-size: 12px; pointer-events: none; }
+  .legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  #tip { position: absolute; pointer-events: none; background: var(--panel2); border-radius: 8px; padding: 6px 10px; font-size: 12px; display: none; max-width: 260px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .act { border: 0; background: var(--panel2); color: var(--ink); font: inherit; min-height: 44px; padding: 0 16px; border-radius: 9px; cursor: pointer; }
+  label.act { display: inline-flex; align-items: center; }
+
+  .primary { background: var(--live); color: var(--on-live); font-weight: 600; min-width: 84px; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; }
+  dt { color: var(--dim); }
+  dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #demo dl { margin-top: 16px; }
+  #loss { width: 100%; height: 54px; display: block; margin-top: 12px; }
+  .outs { display: flex; gap: 16px; }
+  .outs div { flex: 1; min-width: 0; }
+  .outs span { display: block; color: var(--dim); font-size: 12px; }
+  .outs b { display: block; font-size: 24px; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #verdict { color: var(--dim); min-height: 41px; margin-top: 8px; }
+  .feat { display: grid; grid-template-columns: 1fr 56px 1fr 56px; gap: 6px 10px; align-items: center; font-size: 12px; color: var(--dim); }
+  .bar { height: 7px; background: var(--panel2); border-radius: 4px; position: relative; overflow: hidden; }
+  .bar i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--live); border-radius: 4px; }
+  .ctl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 24px; }
+  .ctl label { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 13px; align-content: start; }
+  .ctl label span { color: var(--dim); font-variant-numeric: tabular-nums; }
+  .ctl input[type=range] { grid-column: 1 / -1; width: 100%; height: 24px; accent-color: var(--live); margin: 0; }
+  .ctl select { grid-column: 1 / -1; width: 100%; min-height: 44px; font: inherit; background: var(--panel2); color: var(--ink); border: 0; border-radius: 9px; padding: 0 36px 0 12px; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238993a2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+  .play { display: block; width: 100%; height: 320px; border-radius: 9px; background: var(--panel2); cursor: crosshair; touch-action: none; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  .head h2 { margin: 0; }
+  .two { margin-top: 16px; }
+  .error { color: var(--warn); margin-top: 8px; }
+  [hidden] { display: none !important; }
+  h1 { margin: 0; }
+  header.head { margin-bottom: 16px; }
+  .experiment { display: flex; flex-direction: column; min-height: 480px; }
+  .experiment > .output { margin-top: auto; padding-top: 16px; }
+  #verdict { min-height: 21px; margin-top: 4px; }
+  .outs div:first-child:not(:only-child) { flex: 2; }
+  #playC b { flex-shrink: 0; }
+  #lastPick { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 20px;
+    margin-top: 12px; padding: 12px; border-radius: 9px; background: var(--panel2); }
+  #lastPick span { color: var(--dim); font-size: 13px; }
+  #lastPick b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #lastPick :nth-child(3), #lead { text-align: right; }
+  #lastPick .hit { color: var(--live); }
+  #detail { grid-column: 1 / -1; min-height: 19px; }
+  .outs div:last-child:not(:only-child) { text-align: right; }
+  .outs b { font-size: 21px; }
+  .outs span { font-size: 13px; white-space: nowrap; }
+  .outs b, .name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #query { display: block; width: 100%; padding: 0 14px; height: 48px; border: 0; border-radius: 9px;
+    background: var(--panel2); color: var(--ink); font: inherit; font-size: 16px; caret-color: var(--live); }
+  #query::placeholder { color: var(--dim); }
+  .rankings { display: grid; gap: 4px; margin-top: 12px; }
+  .rankings button { display: grid; grid-template-columns: minmax(0,1fr) 24% 62px; align-items: center;
+    gap: 10px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--panel2); color: var(--ink);
+    text-align: left; font: inherit; min-width: 0; min-height: 46px; cursor: pointer; }
+  .rankings b, #playC b { text-align: right; font-variant-numeric: tabular-nums; }
+  .rankings .bar { background: var(--line); }
+  .rankings button[aria-pressed=true] { outline: 2px solid var(--live); outline-offset: -2px; }
+  .rankings .leader, #playC .leader { color: var(--live); }
+  #playC { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14%; padding: 14px;
+    background: var(--panel2); border-radius: 9px; min-height: 326px; touch-action: none; }
+  #playC a { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    min-height: 44px; padding: 0 10px; color: var(--ink); background: var(--panel); border-radius: 9px;
+    text-decoration: none; font-size: 14px; }
+  #playC a span { text-decoration: underline; text-underline-offset: 3px; }
+  #playC .leader { outline: 2px solid var(--live); }
+  .ctl select { min-width: 0; cursor: pointer; }
+  .ctl input { cursor: pointer; }
+  .rankings { grid-template-columns: minmax(0,1fr); }
+  #sites button { min-height: 44px; }
+  #featD { grid-template-columns: minmax(0,1fr) 64px; font-size: 14px; overflow-wrap: anywhere; }
+  #own { gap: 7px 16px; }
+  #tip { max-width: min(300px, 94%); overflow-wrap: anywhere; }
+  @media (hover: hover) and (pointer: fine) {
+    .rankings button:hover, #playC a:hover, .act:hover { filter: brightness(1.07); box-shadow: 0 3px 12px #0002; }
+  }
+  @media (max-width: 960px) {
+    #playC { gap: 24px 6%; padding: 10px; }
+    #playC a { font-size: 13px; }
+    .feat { grid-template-columns: minmax(0,1fr) 70px; }
+  }
+  @media (max-width: 800px) {
+    .grid, .two { grid-template-columns: minmax(0,1fr); }
+    #scene { height: 360px; }
+    .experiment { min-height: 460px; }
+  }
+  @media (max-width: 520px) {
+    body { padding: 16px 10px; }
+    .card:not(.stage) { padding: 12px; }
+    #tabs { display: grid; grid-template-columns: 1fr 1fr; }
+    #scene { height: 315px; }
+    .outs { gap: 8px; }
+    .outs b { font-size: 17px; }
+    .outs span { font-size: 12px; white-space: normal; }
+    #playC a { flex-direction: column; justify-content: center; gap: 3px; padding: 4px; }
+    .ctl { gap: 10px; }
+    .ctl label { grid-template-columns: 1fr; }
+    .rankings button { grid-template-columns: minmax(0,1fr) 18% 55px; gap: 8px; }
+    #playB { height: 290px; }
+    #lastPick { gap: 4px 10px; padding: 10px; }
+    #lastPick b { font-size: 14px; }
+    #lastPick span { font-size: 12px; }
+    .legend { gap: 4px 10px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <h1>Kite Prediction Lab</h1>
+    <div class="row">
+      <button class="act" id="historyMode" hidden>Hide history</button>
+      <div class="seg" id="sourceSeg" role="group" aria-label="Weights" hidden>
+      <button data-source="own">Your weights</button>
+      <button data-source="demo">Demo weights</button>
+      </div>
+    </div>
+  </header>
+  <div class="seg" id="tabs" role="group" aria-label="Net">
+    <button data-net="A">Address bar</button>
+    <button data-net="B">Sleeping tabs</button>
+    <button data-net="C">Links</button>
+    <button data-net="D">Next site</button>
+  </div>
+
+  <div class="grid">
+    <div class="card experiment">
+      <section data-panel="A">
+        <h2>New window</h2>
+        <input id="query" type="search" placeholder="Search or enter a site" aria-label="Search or enter a site"
+               autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="240">
+        <div class="rankings" id="matches"></div>
+      </section>
+      <section data-panel="B" hidden>
+        <div class="head">
+          <h2>Sleeping tabs</h2>
+          <div class="seg" id="layoutSeg" role="group" aria-label="Tab layout">
+            <button data-layout="side" aria-pressed="true">Vertical</button>
+            <button data-layout="top" aria-pressed="false">Horizontal</button>
+          </div>
+        </div>
+        <canvas class="play" id="playB" tabindex="0" aria-label="Sleeping tabs. Use the arrow keys to select a tab and Enter to choose it."></canvas>
+      </section>
+      <section data-panel="C" hidden>
+        <div class="head"><h2>Page links</h2><button class="act" id="shuffle">New page</button></div>
+        <div id="playC"></div>
+      </section>
+      <section data-panel="D" hidden>
+        <div class="head"><h2>Next visit</h2><button class="act" id="now">Now</button></div>
+        <div class="ctl" id="controlsD"></div>
+        <div class="rankings" id="sites"></div>
+      </section>
+      <div class="output">
+        <div class="outs" id="outs"></div>
+        <p id="verdict"></p>
+        <div id="lastPick" role="status" aria-atomic="true">
+          <span>Last pick</span><span>Chance</span><span>Lead time</span>
+          <b id="picked" class="name">–</b><b id="chance">–</b><b id="lead">–</b>
+          <span id="detail" class="name"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card stage">
+      <canvas id="scene" role="img" aria-label="Every weight of the net, drawn as a line between its units"></canvas>
+      <div class="shape" id="shape"></div>
+      <div class="legend">
+        <span><i style="background:var(--pos)"></i>Pushes up</span>
+        <span><i style="background:var(--neg)"></i>Pushes down</span>
+        <span><i style="background:var(--live)"></i>Signal now</span>
+      </div>
+      <div id="tip"></div>
+    </div>
+
+  </div>
+  <div class="two">
+      <div class="card">
+        <h2>Training results</h2>
+        <dl id="own"></dl>
+        <div id="demo">
+          <div class="row">
+            <button class="act primary" id="train">Pause</button>
+            <button class="act" id="reset">Start over</button>
+          </div>
+          <dl><dt>Training steps</dt><dd id="steps">0</dd><dt>Loss</dt><dd id="lossNow">–</dd></dl>
+          <canvas id="loss"></canvas>
+        </div>
+        <div id="loader" style="margin-top:16px" hidden>
+          <label class="act">Open a net file…<input type="file" id="file" accept=".net" hidden></label>
+        </div>
+        <p class="error" id="error" role="alert" hidden></p>
+      </div>
+      <div class="card">
+        <h2 id="inputsTitle">Input activations</h2>
+        <div class="feat" id="featA" data-panel="A"></div>
+        <div class="feat" id="featB" data-panel="B" hidden></div>
+        <div class="feat" id="featC" data-panel="C" hidden></div>
+        <div class="feat" id="featD" data-panel="D" hidden></div>
+      </div>
+  </div>
+</main>
+
+<script>
+"use strict";
+// ---------- small helpers
+const $ = (id) => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const sigmoid = (z) => 1 / (1 + Math.exp(-z));
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+// ---------- the net (same layout as TinyNet: per layer in×out weights, row-major by input, then out biases)
+function makeNet(sizes, seed) {
+  let count = 0;
+  for (let l = 0; l + 1 < sizes.length; l++) count += sizes[l] * sizes[l + 1] + sizes[l + 1];
+  const net = { sizes, p: new Float32Array(count), m: new Float32Array(count), v: new Float32Array(count), t: 0 };
+  const random = rng(seed);
+  let o = 0;
+  for (let l = 0; l + 1 < sizes.length; l++) {
+    const bound = Math.sqrt(6 / sizes[l]);   // He-uniform
+    for (let i = 0; i < sizes[l] * sizes[l + 1]; i++) net.p[o++] = (random() * 2 - 1) * bound;
+    o += sizes[l + 1];
+  }
+  net.act = sizes.map((n) => new Float32Array(n));
+  net.grad = new Float32Array(count);
+  net.delta = sizes.map((n) => new Float32Array(n));
+  return net;
+}
+function forward(net, input) {
+  const { sizes, p, act } = net;
+  act[0].set(input);
+  let o = 0;
+  for (let l = 0; l + 1 < sizes.length; l++) {
+    const nin = sizes[l], nout = sizes[l + 1], a = act[l], b = act[l + 1];
+    for (let j = 0; j < nout; j++) b[j] = p[o + nin * nout + j];
+    for (let i = 0; i < nin; i++) { const ai = a[i]; if (ai === 0) continue; const row = o + i * nout; for (let j = 0; j < nout; j++) b[j] += ai * p[row + j]; }
+    if (l + 2 < sizes.length) for (let j = 0; j < nout; j++) if (b[j] < 0) b[j] = 0;   // ReLU on hidden layers
+    o += nin * nout + nout;
+  }
+  return act[sizes.length - 1];
+}
+// Adds one example's gradient; dOut = d(loss)/d(output).
+function backward(net, dOut) {
+  const { sizes, p, act, grad, delta } = net, L = sizes.length - 1;
+  delta[L].set(dOut);
+  const offsets = []; let o = 0;
+  for (let l = 0; l < L; l++) { offsets.push(o); o += sizes[l] * sizes[l + 1] + sizes[l + 1]; }
+  for (let l = L - 1; l >= 0; l--) {
+    const nin = sizes[l], nout = sizes[l + 1], a = act[l], d = delta[l + 1], base = offsets[l], prev = delta[l];
+    for (let j = 0; j < nout; j++) grad[base + nin * nout + j] += d[j];
+    for (let i = 0; i < nin; i++) {
+      const row = base + i * nout, ai = a[i]; let sum = 0;
+      for (let j = 0; j < nout; j++) { grad[row + j] += ai * d[j]; sum += p[row + j] * d[j]; }
+      prev[i] = l > 0 && ai > 0 ? sum : 0;
+    }
+  }
+}
+function adamStep(net, batch, rate) {
+  const { p, m, v, grad } = net; net.t++;
+  const b1 = 0.9, b2 = 0.999, c1 = 1 - Math.pow(b1, net.t), c2 = 1 - Math.pow(b2, net.t);
+  for (let i = 0; i < p.length; i++) {
+    const g = grad[i] / batch; grad[i] = 0;
+    m[i] = b1 * m[i] + (1 - b1) * g; v[i] = b2 * v[i] + (1 - b2) * g * g;
+    p[i] -= rate * (m[i] / c1) / (Math.sqrt(v[i] / c2) + 1e-8);
+  }
+}
+
+const gauss = (random) => Math.sqrt(-2 * Math.log(Math.max(1e-7, random()))) * Math.cos(2 * Math.PI * random());
+const minimumJerk = (u) => 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5;
+const percent = (p) => `${(p * 100).toFixed(0)} %`;
+const platt = (p, a, b) => { const q = clamp(p, 6e-6, 1 - 6e-6); return sigmoid(a * Math.log(q / (1 - q)) + b); };
+// Softmax over the rows of one group and "none of them" (logit 0).
+function groupChances(net, rows) {
+  const z = rows.map((r) => forward(net, r)[0]), top = Math.max(0, ...z), e = z.map((v) => Math.exp(v - top));
+  const sum = e.reduce((a, b) => a + b, Math.exp(-top));
+  return { p: e.map((v) => v / sum), none: Math.exp(-top) / sum };
+}
+// One group's loss: which row was picked (-1: none).
+function lossGroup(net, { rows, label }) {
+  const { p, none } = groupChances(net, rows);
+  rows.forEach((r, i) => { forward(net, r); backward(net, [p[i] - (i === label ? 1 : 0)]); });
+  return -Math.log((label < 0 ? none : p[label]) + 1e-7);
+}
+
+// ---------- Net A: address bar
+const A = {
+  key: "A", file: "search.net", sizes: [29, 32, 16, 1], grid: [[5, 6], [4, 8], [4, 4], [1, 1]],
+  outputs: ["Score against “none of them”"],
+  names: ["Typed length", "Typed ÷ full length", "Starts the site’s name", "Starts name and path", "Starts a word of the title", "Appears in title or address",
+    "Address as typed", "Search as typed", "Search suggestion", "Page from history", "Open tab", "Place in its list",
+    "Visits", "Picks from the bar", "How recent the visit is", "Share of picks, these letters", "Picks, these letters", "Share at this time of day",
+    "Share on this part of the week", "Hour (sine)", "Hour (cosine)", "Weekend", "Same site as this tab", "Completes what was typed",
+    "The fixed rules’ pick", "How recent the pick is", "Picked while typing so far", "Next-site net’s chance", "Next-site net has one"],
+};
+
+const HOUR = 60, DAY = 1440;
+function featuresA(s) {
+  const f = new Float32Array(29), url = s.kind !== 1 && s.kind !== 2;
+  f[0] = clamp(s.typed / 20, 0, 1); f[1] = clamp(s.typed / 12, 0, 1);
+  f[2] = s.match && url ? 1 : 0; f[3] = f[2]; f[4] = s.match ? 1 : 0; f[5] = s.match || s.kind === 2 ? 1 : 0;
+  f[6 + s.kind] = 1; f[11] = clamp(s.rank / 5, 0, 1);
+  f[12] = Math.min(1, Math.log1p(s.visits) / Math.log1p(1000)); f[13] = Math.min(1, Math.log1p(s.picks) / Math.log1p(200));
+  f[14] = s.visits ? Math.exp(-s.hoursAgo / 72) : 0; f[15] = s.prefixShare; f[16] = Math.log1p(s.prefixShare * Math.min(s.picks, 50)) / Math.log1p(50);
+  f[17] = s.dayShare; f[18] = 0.7; f[19] = Math.sin(2 * Math.PI * s.hour / 24); f[20] = Math.cos(2 * Math.PI * s.hour / 24);
+  f[21] = s.weekend ? 1 : 0; f[22] = s.sameSite ? 1 : 0; f[23] = s.match ? 1 : 0;
+  f[24] = s.rulePick ? 1 : 0;
+  f[25] = s.picks ? clamp(1 - Math.log1p(s.hoursAgo * HOUR) / Math.log1p(90 * DAY), 0, 1) : 0;
+  f[26] = clamp(s.streak / 4, 0, 1); f[27] = s.prior; f[28] = s.prior > 0 ? 1 : 0;
+  return f;
+}
+// A made-up user: picks what matches, what they visit a lot and what they usually pick for these letters at this time.
+function sampleA(random) {
+  const shared = { typed: 1 + Math.floor(random() * 10), hour: Math.floor(random() * 24), weekend: random() < 0.28 }, hasPrior = random() < 0.5;
+  const list = Array.from({ length: 5 }, (_, rank) => {
+    const kind = [3, 3, 3, 2, 1, 0, 4][Math.floor(random() * 7)], visits = kind === 3 || kind === 4 ? Math.floor(Math.pow(random(), 2.2) * 600) : 0;
+    return { ...shared, rank, kind, visits, match: random() < 0.5, picks: Math.floor(visits * random() * 0.4), hoursAgo: Math.pow(random(), 2) * 600,
+      prefixShare: random() < 0.6 ? 0 : random(), dayShare: random(), sameSite: random() < 0.12, streak: 0, prior: hasPrior ? Math.pow(random(), 4) : 0, rulePick: false };
+  });
+  const ruled = list.filter((s) => s.match && s.visits >= 3 && shared.typed >= 2).sort((a, b) => b.visits - a.visits)[0];
+  if (ruled) { ruled.rulePick = true; ruled.streak = Math.floor(random() * Math.min(5, shared.typed)); }
+  const rows = list.map(featuresA);
+  const score = rows.map((f) => -4.6 + 1.5 * f[2] + 0.7 * f[23] + 3.2 * f[15] + 1.4 * f[12] + 0.9 * f[13] + 0.7 * f[14] + 1.8 * (f[17] - 0.33) - 1.0 * f[11]
+    + 0.5 * f[22] + 2.2 * f[0] * f[2] + 0.8 * f[24] + 0.8 * f[25] + 0.6 * f[26] + 2.0 * f[27]);
+  let label = -1, best = -Math.log(-Math.log(random() + 1e-9));   // Gumbel noise: drawn from the softmax
+  score.forEach((z, i) => { const v = z - Math.log(-Math.log(random() + 1e-9)); if (v > best) { best = v; label = i; } });
+  return { rows, label };
+}
+
+// ---------- Net B: sleeping tabs. Coordinates as in Kite: `a` along the strip, `d` the distance to it (below 0: on it).
+const B = {
+  key: "B", file: "pointer.net", sizes: [36, 32, 16, 3], grid: [[6, 6], [4, 8], [4, 4], [1, 3]],
+  outputs: ["Where along the strip", "How unsure (log)", "Ends on a tab"],
+  names: [...Array.from({ length: 10 }, (_, k) => [`${(k + 1) * 12} ms ago, along`, `${(k + 1) * 12} ms ago, toward`]).flat(),
+    "Position along the strip", "Distance to the strip", "Speed", "Top speed", "Time since it started", "Path so far",
+    "Heading toward the strip", "Heading along it", "Speed ÷ top speed", "Vertical layout",
+    "Slowing curve: where it stops", "Slowing curve: path to go", "Slowing curve: how far inside", "Slowing curve: how sure", "Straight line: where it lands", "Strip length"],
+};
+const LOG_SIGMA = [-6, 1], COS70 = Math.cos(70 * Math.PI / 180);
+const pointAt = (trace, t) => {   // between the trace's points {t, a, d}, oldest first
+  if (t <= trace[0].t) return trace[0];
+  for (let i = trace.length - 1; i > 0; i--) {
+    const p = trace[i - 1], q = trace[i];
+    if (t >= p.t) { const k = q.t > p.t ? clamp((t - p.t) / (q.t - p.t), 0, 1) : 1; return { t, a: p.a + (q.a - p.a) * k, d: p.d + (q.d - p.d) * k }; }
+  }
+  return trace[0];
+};
+const newPointer = () => ({ trace: [], moving: false, start: 0, path: 0, peak: 0, va: 0, vt: 0, speed: 0, slowSince: null, last: null, kin: null, started: 0 });
+// One pointer event (seconds, points): speed over 24 ms, and where a movement starts and ends.
+function pointerEvent(p, t, a, d) {
+  const gap = p.last ? t - p.last.t : Infinity;
+  if (gap > 0.1) { p.moving = false; p.trace = []; p.slowSince = p.slowSince ?? t - gap; }
+  p.trace.push({ t, a, d }); if (p.trace.length > 128) p.trace.shift();
+  const back = pointAt(p.trace, t - 0.024), step = p.last && gap <= 0.1 ? Math.hypot(a - p.last.a, d - p.last.d) : 0;
+  p.va = (a - back.a) / 0.024; p.vt = (back.d - d) / 0.024; p.speed = Math.hypot(p.va, p.vt);
+  if (p.moving) {
+    p.path += step; p.peak = Math.max(p.peak, p.speed);
+    if (p.speed <= 50) { p.slowSince = p.slowSince ?? t; if (t - p.slowSince >= 0.1) p.moving = false; } else p.slowSince = null;
+  } else if (p.speed > 50) {
+    if (p.slowSince !== null && t - p.slowSince >= 0.1) { p.moving = true; p.started++; p.start = t; p.path = step; p.peak = p.speed; p.kin = { dd: 0, ddd: 0, dddd: 0, wd: 0, wdd: 0, n: 0 }; }
+    p.slowSince = null;
+  } else if (p.slowSince === null) p.slowSince = t;
+  if (p.moving && p.path > 0) {
+    const k = p.kin, x = p.path, w = Math.pow(p.speed, 1.5);
+    k.dd += x * x; k.ddd += x ** 3; k.dddd += x ** 4; k.wd += w * x; k.wdd += w * x * x; k.n++;
+  }
+  p.last = { t, a, d };
+}
+// Where the slowing down will end: speed^1.5 = b·path + c·path² fitted so far, zero at the stop.
+function slowingCurve(p) {
+  const k = p.kin, none = { remaining: 0, along: 0, inside: 0, sure: 0 };
+  if (!k || k.n < 4 || !(p.speed > 0 && p.speed < 0.95 * p.peak)) return none;
+  const det = k.dd * k.dddd - k.ddd * k.ddd;
+  if (!(det > 1e-9 * k.dd * k.dddd)) return none;
+  const b = (k.wd * k.dddd - k.ddd * k.wdd) / det, c = (k.dd * k.wdd - k.ddd * k.wd) / det;
+  if (!(b > 0 && c < 0)) return none;
+  const remaining = clamp(-b / c - p.path, 0, 4000);
+  return { remaining, along: p.last.a + p.va / p.speed * remaining, inside: p.vt / p.speed * remaining - p.last.d, sure: Math.min(1, 2 * (1 - p.speed / p.peak)) };
+}
+// The fixed formula the net has to beat: a straight line into the strip, blended with the slowing curve.
+function formula(p, length, depth, end) {
+  const across = Math.max(0, p.last.d) + Math.min(depth / 3, 60);
+  let mu = (p.last.a + across * p.va / p.vt) / length, sigma = (0.18 * across * p.speed / p.vt + 20) / length;
+  if (end.sure >= 0.5) {
+    if (end.inside < -15) return { mu, sigma, reach: 0 };
+    const s2 = (0.25 * end.remaining + 12) / length, w1 = 1 / (sigma * sigma), w2 = 1 / (s2 * s2);
+    mu = (w1 * mu + w2 * end.along / length) / (w1 + w2); sigma = Math.sqrt(1 / (w1 + w2));
+  }
+  return { mu, sigma, reach: 1 };
+}
+// The 36 inputs now; null when the pointer is not heading for the strip (Kite does not run the net then).
+function featuresB(p, length, depth, vertical) {
+  const now = p.last;
+  if (!p.moving || now.d <= 0 || p.speed < 50 || p.vt / p.speed < COS70) return null;
+  const f = new Float32Array(36), here = now.a / length, end = slowingCurve(p), base = formula(p, length, depth, end);
+  for (let k = 0; k < 10; k++) {
+    const past = pointAt(p.trace, now.t - (k + 1) * 0.012);
+    f[2 * k] = clamp((past.a - now.a) / 400, -1, 1); f[2 * k + 1] = clamp((now.d - past.d) / 400, -1, 1);
+  }
+  f[20] = clamp(here, 0, 1); f[21] = now.d / 1000; f[22] = p.speed / 3000; f[23] = p.peak / 3000; f[24] = now.t - p.start; f[25] = p.path / 1500;
+  f[26] = p.vt / p.speed; f[27] = p.va / p.speed; f[28] = p.speed / p.peak; f[29] = vertical ? 1 : 0;
+  if (end.sure > 0) { f[30] = clamp(end.along / length - here, -1.5, 1.5); f[31] = Math.min(end.remaining / 1000, 2); f[32] = clamp(end.inside / 400, -1, 1); }
+  f[33] = end.sure; f[34] = clamp(base.mu - here, -1.5, 1.5); f[35] = Math.min(length / 2000, 2);
+  return { f, base };
+}
+// A made-up hand: a smooth, slightly bent movement to a tab (60 %) or to somewhere on the page.
+function sampleB(random) {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const vertical = random() < 0.5, length = vertical ? 300 + random() * 700 : 600 + random() * 900, depth = vertical ? 220 : 38;
+    const onTab = random() < 0.6, sa = random() * length, sd = 60 + random() * 600;
+    const ea = 15 + random() * (length - 30), ed = onTab ? -depth * (0.2 + 0.6 * random()) : 30 + random() * 470;
+    const dist = Math.hypot(ea - sa, ed - sd); if (dist < 90) continue;
+    const duration = (0.18 + 0.11 * Math.log2(1 + dist / 40)) * (0.85 + 0.35 * random()), bend = (random() - 0.5) * 0.24, at = (random() * 0.55 + 0.25) * duration;
+    const p = newPointer();
+    for (let t = 0; t <= at; t += 0.008) {
+      const s = minimumJerk(t / duration), side = Math.sin(Math.PI * s) * bend;
+      pointerEvent(p, t, sa + (ea - sa) * s - (ed - sd) * side, sd + (ed - sd) * s + (ea - sa) * side);
+    }
+    const got = p.trace.length > 2 && featuresB(p, length, depth, vertical);
+    if (got) return { x: got.f, y: [onTab ? 1 : 0, clamp(ea + gauss(random) * 12, 4, length - 4) / length] };
+  }
+  return { x: new Float32Array(36), y: [0, 0] };
+}
+function lossB(net, example) {
+  const out = forward(net, example.x), ended = example.y[0], g = sigmoid(out[2]), d = [0, 0, g - ended];
+  let loss = -Math.log((ended ? g : 1 - g) + 1e-7);
+  if (ended) {
+    const ls = clamp(out[1], ...LOG_SIGMA), sigma = Math.exp(ls), z = (example.y[1] - out[0]) / sigma;
+    d[0] = -z / sigma; d[1] = 1 - z * z;
+    if ((out[1] < LOG_SIGMA[0] && d[1] > 0) || (out[1] > LOG_SIGMA[1] && d[1] < 0)) d[1] = 0;
+    loss += ls + 0.5 * z * z;
+  }
+  backward(net, d);
+  return loss;
+}
+
+// ---------- Net C: links. The same geometry as Kite's page script (LinkNetScript.swift).
+const C = {
+  key: "C", file: "links.net", sizes: [26, 32, 16, 1], grid: [[5, 6], [4, 8], [4, 4], [1, 1]],
+  outputs: ["Score against “none of them”"],
+  names: ["Distance", "Aimed at it", "Distance along the heading", "Distance beside the heading", "Speed", "Speed ÷ top speed", "Time to reach it", "Pointer on or near it",
+    "Size", "Height on the page", "Past where it should stop", "Time since it started", "Next page link", "In a menu or footer", "In the article", "Search result", "Its rank",
+    "Image link", "Looks like a button", "Same site", "Has a query", "Time since scrolling", "Time on the page", "Links on screen", "Place among the 8 nearest", "The fixed rule’s pick"],
+};
+const newTrack = () => ({ moving: false, x: -1, y: -1, t: -1e9, vx: 0, vy: 0, speed: 0, peak: 0, start: 0, path: 0, pathAtPeak: 0 });
+function trackMove(k, x, y, t) {   // milliseconds
+  if (x === k.x && y === k.y) return;
+  const dt = t - k.t;
+  if (dt > 150 || dt <= 0 || !k.moving) Object.assign(k, { moving: true, vx: 0, vy: 0, speed: 0, peak: 0, path: 0, pathAtPeak: 0, start: t });
+  else {
+    const sx = x - k.x, sy = y - k.y, a = dt / (dt + 40);
+    k.vx += a * (sx / dt * 1000 - k.vx); k.vy += a * (sy / dt * 1000 - k.vy);
+    k.path += Math.hypot(sx, sy); k.speed = Math.hypot(k.vx, k.vy);
+    if (k.speed > k.peak) { k.peak = k.speed; k.pathAtPeak = k.path; }
+  }
+  k.x = x; k.y = y; k.t = t;
+}
+const within = (k, m, by = 0) => k.x >= m.x0 - by && k.x <= m.x1 + by && k.y >= m.y0 - by && k.y <= m.y1 + by;
+function scoreLinks(k, links, page) {
+  const { x: px, y: py, speed, peak } = k, headed = speed >= 30, ux = headed ? k.vx / speed : 0, uy = headed ? k.vy / speed : 0, diag = Math.hypot(page.w, page.h);
+  const near = links.map((m) => {
+    const dx = clamp(px, m.x0, m.x1) - px, dy = clamp(py, m.y0, m.y1) - py, d = Math.hypot(dx, dy);
+    if (!headed) return { m, dx, dy, d, lo: 0, hi: 0, side: d, cost: d };
+    const lo = ((ux >= 0 ? m.x0 : m.x1) - px) * ux + ((uy >= 0 ? m.y0 : m.y1) - py) * uy, hi = ((ux >= 0 ? m.x1 : m.x0) - px) * ux + ((uy >= 0 ? m.y1 : m.y0) - py) * uy;
+    const c = [-(m.x0 - px) * uy, -(m.x1 - px) * uy, (m.y0 - py) * ux, (m.y1 - py) * ux];
+    const min = Math.min(c[0], c[1]) + Math.min(c[2], c[3]), max = Math.max(c[0], c[1]) + Math.max(c[2], c[3]), side = min > 0 ? min : max < 0 ? -max : 0;
+    return { m, dx, dy, d, lo, hi, side, cost: hi < 0 ? 1e6 + d : side + 0.1 * Math.max(0, lo) };
+  }).sort((a, b) => a.cost - b.cost).slice(0, 8);
+  let pick = 0, best = Infinity;
+  if (headed) near.forEach((c, i) => { const ahead = Math.max(0, c.lo); if (c.hi >= 0 && c.side <= 0.15 * ahead + 8 && ahead < best) { best = ahead; pick = i; } });
+  const remaining = speed < peak * 0.95 ? Math.max(0, 2 * k.pathAtPeak - k.path) : k.path;
+  return near.map((c, i) => {
+    const { m, d } = c, f = new Float32Array(26);
+    f[0] = Math.min(1, d / diag); f[1] = !headed ? 0 : d < 0.5 ? 1 : (c.dx * ux + c.dy * uy) / d;
+    f[2] = headed ? clamp(c.lo / diag, -1, 1) : 0; f[3] = Math.min(1, c.side / diag); f[4] = Math.min(1, speed / 3000); f[5] = peak > 0 ? speed / peak : 1;
+    f[6] = !headed || c.hi < 0 ? 1 : Math.min(1, Math.max(0, c.lo) / speed); f[7] = within(k, m, 16) ? 1 : 0;
+    f[8] = Math.min(1, Math.sqrt((m.x1 - m.x0) * (m.y1 - m.y0) / (page.w * page.h))); f[9] = clamp((m.y0 + m.y1) / 2 / page.h, 0, 1);
+    f[10] = headed ? clamp((((m.x0 + m.x1) / 2 - px) * ux + ((m.y0 + m.y1) / 2 - py) * uy - remaining) / diag, -1, 1) : 0;
+    f[11] = Math.min(1, (k.t - k.start) / 1000); f[12] = m.next ? 1 : 0; f[13] = m.menu ? 1 : 0; f[14] = m.menu ? 0 : 1; f[17] = m.image ? 1 : 0; f[19] = 1;
+    f[21] = Math.min(1, page.scrolled / 2); f[22] = Math.min(1, Math.log1p(page.seconds) / Math.log(601)); f[23] = Math.log1p(links.length) / Math.log(501);
+    f[24] = i / 8; f[25] = i === pick ? 1 : 0;
+    return { m, row: f };
+  });
+}
+// Made-up pages: a menu, a list of links and a side column; the hand prefers titles.
+function pageLinks(random, w, h) {
+  const links = [], gap = 80 + random() * 70, left = 40 + random() * 200, width = w * (0.35 + random() * 0.25), step = 46 + random() * 70;
+  for (let x = 30; x < w - 120 && links.length < 8; x += gap + 30) links.push({ x0: x, y0: 18, x1: x + gap - 10, y1: 46, menu: true, want: 1 });
+  for (let y = 100; y < h - 90; y += step) {
+    links.push({ x0: left + 70, y0: y, x1: left + 70 + width * (0.4 + random() * 0.6), y1: y + 24, want: 5 });
+    if (random() < 0.5) links.push({ x0: left, y0: y - 4, x1: left + 56, y1: y + 32, image: true, want: 1.5 });
+  }
+  for (let y = 110, n = 0; y < h - 80 && n < 7; y += 40, n++) links.push({ x0: left + width + 110, y0: y, x1: left + width + 250, y1: y + 22, menu: true, want: 1 });
+  links.push({ x0: left + width / 2, y0: h - 60, x1: left + width / 2 + 120, y1: h - 28, next: true, want: 3 });
+  return links;
+}
+function sampleC(random) {
+  const page = { w: 1100 + random() * 600, h: 650 + random() * 350, scrolled: random() * 6, seconds: random() * 90 };
+  const links = pageLinks(random, page.w, page.h), total = links.reduce((s, m) => s + m.want, 0);
+  for (let attempt = 0; attempt < 40; attempt++) {
+    let target = null, ex = random() * page.w, ey = random() * page.h;
+    if (random() < 0.65) {
+      let r = random() * total; target = links.find((m) => (r -= m.want) <= 0) || links[0];
+      ex = target.x0 + (target.x1 - target.x0) * (0.2 + 0.6 * random()); ey = target.y0 + (target.y1 - target.y0) * (0.2 + 0.6 * random());
+    }
+    const sx = random() * page.w, sy = random() * page.h, dist = Math.hypot(ex - sx, ey - sy); if (dist < 100) continue;
+    const duration = (180 + 110 * Math.log2(1 + dist / 30)) * (0.85 + 0.35 * random()), at = duration * (0.3 + 0.5 * random()), bend = (random() - 0.5) * 0.24, k = newTrack();
+    for (let t = 0; t <= at; t += 16) { const s = minimumJerk(t / duration), side = Math.sin(Math.PI * s) * bend; trackMove(k, sx + (ex - sx) * s - (ey - sy) * side, sy + (ey - sy) * s + (ex - sx) * side, t); }
+    if (target && within(k, target)) continue;
+    const near = scoreLinks(k, links, page), label = target ? near.findIndex((c) => c.m === target) : -1;
+    if (target && label < 0) continue;
+    return { rows: near.map((c) => c.row), label };
+  }
+  return { rows: [new Float32Array(26)], label: -1 };
+}
+
+// ---------- Net D: next site
+const CLASSES = 49, OTHER = 48, WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], CONTEXTS = ["New tab page", "Typed", "Bookmark"];
+// Made-up habits: [site, busiest hour, how strongly, weekday or weekend, usually after]
+const HABITS = [["Mail", 8.5, 2.2, 0.8, -1], ["News", 7.5, 2.0, 0.2, 0], ["Calendar", 9, 1.8, 1.2, 0], ["Work chat", 11, 1.6, 1.8, 2], ["Code", 14, 1.8, 1.6, 3],
+  ["Documents", 15, 1.5, 1.4, 3], ["Maps", 17.5, 1.2, -0.4, -1], ["Shopping", 19, 1.4, -0.8, 1], ["Video", 21, 2.4, -0.6, 9], ["Music", 20, 1.5, -0.2, 8]];
+function siteName(i, own) {
+  if (i === OTHER) return "Any other site";
+  if (!own) return HABITS[i]?.[0] ?? `Site ${i + 1}`;
+  const vocab = data.vocabulary;
+  return (vocab && vocab.check === models.D.own?.extras.vocabCheck && vocab.names[i]) || `Site ${i + 1}`;
+}
+const D = {
+  key: "D", file: "nextsite.net", sizes: [114, 32, 49], grid: [[8, 15], [4, 8], [7, 7]],
+  outputs: Array.from({ length: CLASSES }, (_, i) => i), names: ["Hour (sine)", "Hour (cosine)", "Half day (sine)", "Half day (cosine)", "Weekend", ...WEEKDAYS, ...CONTEXTS, "Time since the last site"],
+};
+const today = new Date(), stateD = { hour: Math.floor((today.getHours() + today.getMinutes() / 60) * 2) / 2, day: (today.getDay() + 6) % 7, context: 0, gap: 10, last: -1, before: -1 };
+function featuresD(s) {
+  const f = new Float32Array(114), angle = 2 * Math.PI * s.hour / 24;
+  f[0] = Math.sin(angle); f[1] = Math.cos(angle); f[2] = Math.sin(2 * angle); f[3] = Math.cos(2 * angle);
+  f[4] = s.day >= 5 ? 1 : 0; f[5 + s.day] = 1; f[12 + s.context] = 1; f[15] = Math.min(1, Math.log1p(s.gap) / Math.log1p(DAY));
+  if (s.last >= 0) f[16 + s.last] = 1;
+  if (s.before >= 0) f[16 + CLASSES + s.before] = 1;
+  return f;
+}
+function sampleD(random) {
+  const site = () => random() < 0.12 ? -1 : Math.floor(random() * HABITS.length), s = { hour: random() * 24, day: Math.floor(random() * 7), context: Math.floor(random() * 3), gap: Math.pow(random(), 4) * DAY, last: site(), before: site() };
+  const score = HABITS.map(([, hour, weight, weekday, after], i) => {
+    const off = Math.abs(((s.hour - hour + 36) % 24) - 12);
+    return weight * (2 * Math.exp(-off * off / 7) - 0.6) + (s.day < 5 ? weekday : -weekday) * 0.8 + (after >= 0 && after === s.last ? 1.6 : 0) + (i === s.last ? -3 : 0);
+  });
+  let label = OTHER, best = -0.4 - Math.log(-Math.log(random() + 1e-9));
+  score.forEach((z, i) => { const v = z - Math.log(-Math.log(random() + 1e-9)); if (v > best) { best = v; label = i; } });
+  return { x: featuresD(s), label };
+}
+function softmax(z, temperature = 1) { const top = Math.max(...z), e = Array.from(z, (v) => Math.exp((v - top) / temperature)), sum = e.reduce((a, b) => a + b, 0); return e.map((v) => v / sum); }
+function lossD(net, { x, label }) {
+  const p = softmax(forward(net, x));
+  backward(net, p.map((v, i) => v - (i === label ? 1 : 0)));
+  return -Math.log(p[label] + 1e-7);
+}
+
+// ---------- state: each net twice, trained here on made-up examples (demo) and read from Kite (own)
+const models = {
+  A: { spec: A, sample: sampleA, loss: lossGroup, rate: 0.003, batch: 20 },
+  B: { spec: B, sample: sampleB, loss: lossB, rate: 0.002, batch: 32 },
+  C: { spec: C, sample: sampleC, loss: lossGroup, rate: 0.003, batch: 16 },
+  D: { spec: D, sample: sampleD, loss: lossD, rate: 0.003, batch: 48 },
+};
+Object.values(models).forEach((m, i) => Object.assign(m, { demo: makeNet(m.spec.sizes, 7 + i), own: null, view: "demo", random: rng(101 + i), history: [], stride: 2, steps: 0, training: true }));
+let current = "A", input = null, group = null;
+const netOf = (m) => m.view === "own" ? m.own.net : m.demo;
+const extra = (m, key, fallback) => m.view === "own" ? m.own.extras[key] ?? fallback : fallback;
+
+function reset(m) {
+  resetTiming();
+  Object.assign(m, { demo: makeNet(m.spec.sizes, Math.floor(Math.random() * 1e9)), history: [], stride: 2, steps: 0, smooth: undefined, training: true });
+  refresh();
+}
+// Slow enough to watch; never longer than `budget` ms.
+function trainSome(m, steps, budget) {
+  const start = performance.now();
+  for (let step = 0; step < steps && performance.now() - start < budget; step++) {
+    let total = 0;
+    for (let i = 0; i < m.batch; i++) total += m.loss(m.demo, m.sample(m.random));
+    adamStep(m.demo, m.batch, m.rate);
+    m.steps++;
+    m.smooth = m.smooth === undefined || m.steps < 3 ? total / m.batch : m.smooth * 0.96 + total / m.batch * 0.04;
+    if (m.steps % m.stride === 0) {
+      m.history.push(m.smooth);
+      if (m.history.length >= 480) {   // the whole run stays on the chart: halve its resolution
+        const half = []; for (let i = 0; i + 1 < m.history.length; i += 2) half.push((m.history[i] + m.history[i + 1]) / 2);
+        m.history = half; m.stride *= 2;
+      }
+    }
+  }
+}
+
+// ---------- 3D scene
+const scene = $("scene"), ctx = scene.getContext("2d");
+const camera = { yaw: -0.5, pitch: 0.2, distance: 9, zoom: 1, auto: true };
+let nodes = [], edges = [], sceneSize = { w: 0, h: 0 };
+function layoutScene() {
+  const { spec } = models[current], L = spec.sizes.length;
+  nodes = []; edges = [];
+  const first = [];
+  spec.sizes.forEach((n, l) => {
+    first.push(nodes.length);
+    const [cols, rows] = spec.grid[l], gap = l === 0 ? 0.34 : 0.4;
+    for (let i = 0; i < n; i++) {
+      const c = i % cols, r = Math.floor(i / cols);
+      nodes.push({ layer: l, index: i, x: (l / (L - 1) - 0.5) * 7.5, y: ((rows - 1) / 2 - r) * gap, z: (c - (cols - 1) / 2) * gap, sx: 0, sy: 0, depth: 0, scale: 1 });
+    }
+  });
+  let o = 0;
+  for (let l = 0; l + 1 < L; l++) {
+    const nin = spec.sizes[l], nout = spec.sizes[l + 1];
+    for (let i = 0; i < nin; i++) for (let j = 0; j < nout; j++) edges.push({ layer: l, a: first[l] + i, b: first[l + 1] + j, w: o + i * nout + j, from: i });
+    o += nin * nout + nout;
+  }
+  const count = models[current].demo.p.length;
+  $("shape").innerHTML = `<b>${spec.sizes.join(" → ")}</b>${count.toLocaleString("en-US")} parameters, ${(count * 4 / 1024).toFixed(1)} KB`;
+}
+function project() {
+  const cy = Math.cos(camera.yaw), sy = Math.sin(camera.yaw), cp = Math.cos(camera.pitch), sp = Math.sin(camera.pitch);
+  const focal = Math.min(sceneSize.w * 0.98, sceneSize.h * 2.0);
+  for (const n of nodes) {
+    const x = n.x * cy - n.z * sy, z1 = n.x * sy + n.z * cy, y = n.y * cp - z1 * sp, z = n.y * sp + z1 * cp + camera.distance;
+    n.scale = focal / z; n.sx = x * n.scale; n.sy = -y * n.scale; n.depth = z;
+  }
+  // always in view: the picture is centred and sized to the canvas, whatever the angle
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const n of nodes) { minX = Math.min(minX, n.sx); maxX = Math.max(maxX, n.sx); minY = Math.min(minY, n.sy); maxY = Math.max(maxY, n.sy); }
+  const fit = Math.min((sceneSize.w - 110) / Math.max(1, maxX - minX), (sceneSize.h - 150) / Math.max(1, maxY - minY)) * camera.zoom;
+  const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
+  for (const n of nodes) { n.sx = sceneSize.w / 2 + (n.sx - midX) * fit; n.sy = sceneSize.h / 2 + (n.sy - midY) * fit; n.scale *= fit; }
+}
+function drawScene(time) {
+  const m = models[current], net = netOf(m), spec = m.spec, L = spec.sizes.length;
+  forward(net, input);
+  project();
+  ctx.clearRect(0, 0, sceneSize.w, sceneSize.h);
+  const pos = css("--pos"), neg = css("--neg"), live = css("--live"), ink = css("--ink"), dim = css("--dim"), nodeColor = css("--node");
+  // weights: thicker and more opaque the larger; four strength bands per sign and layer
+  const maxW = [], maxC = [];
+  for (let l = 0; l + 1 < L; l++) { maxW.push(1e-6); maxC.push(1e-6); }
+  for (const e of edges) { const w = Math.abs(net.p[e.w]); if (w > maxW[e.layer]) maxW[e.layer] = w; const c = Math.abs(net.p[e.w] * net.act[e.layer][e.from]); if (c > maxC[e.layer]) maxC[e.layer] = c; }
+  ctx.lineCap = "round";
+  for (let band = 1; band <= 4; band++) for (const sign of [1, -1]) {
+    ctx.beginPath();
+    for (const e of edges) {
+      const w = net.p[e.w], strength = Math.abs(w) / maxW[e.layer];
+      if ((w > 0 ? 1 : -1) !== sign || Math.min(4, Math.ceil(strength * 4)) !== band || strength < 0.12) continue;
+      const a = nodes[e.a], b = nodes[e.b]; ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy);
+    }
+    ctx.strokeStyle = sign > 0 ? pos : neg; ctx.globalAlpha = [0, 0.05, 0.11, 0.2, 0.34][band]; ctx.lineWidth = [0, 0.5, 0.7, 1, 1.4][band]; ctx.stroke();
+  }
+  // signal: the connections that carry most of this input, flowing toward the output
+  ctx.setLineDash([5, 9]); ctx.lineDashOffset = -(time / 28) % 14; ctx.strokeStyle = live;
+  for (const level of [1, 2]) {
+    ctx.beginPath();
+    for (const e of edges) {
+      const c = Math.abs(net.p[e.w] * net.act[e.layer][e.from]) / maxC[e.layer];
+      if (c < 0.3 || (c >= 0.62 ? 2 : 1) !== level) continue;
+      const a = nodes[e.a], b = nodes[e.b]; ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy);
+    }
+    ctx.globalAlpha = level === 2 ? 0.9 : 0.42; ctx.lineWidth = level === 2 ? 1.8 : 1.1; ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  // units, far ones first
+  const maxA = net.act.map((a, l) => l === L - 1 ? 1 : Math.max(1e-6, ...a.map(Math.abs)));
+  const levels = outputLevels(spec.key, net.act[L - 1]);
+  for (const n of [...nodes].sort((a, b) => b.depth - a.depth)) {
+    let value = net.act[n.layer][n.index];
+    let level = n.layer === L - 1 ? levels[n.index] : Math.abs(value) / maxA[n.layer];
+    const r = clamp(n.scale * (n.layer === L - 1 ? 0.13 : 0.085), 2.5, 20);
+    ctx.beginPath(); ctx.arc(n.sx, n.sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = nodeColor; ctx.globalAlpha = 1; ctx.fill();
+    ctx.fillStyle = n.layer === 0 && value < 0 ? neg : live; ctx.globalAlpha = clamp(level, 0, 1); ctx.fill();
+    ctx.globalAlpha = 0.55; ctx.strokeStyle = dim; ctx.lineWidth = 0.8; ctx.stroke(); ctx.globalAlpha = 1;
+    n.r = r;
+  }
+  // layer captions
+  ctx.font = "12px -apple-system, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = dim;
+  const captions = spec.sizes.map((n, l) => `${n} ${l === 0 ? "inputs" : l < L - 1 ? "units" : n === 1 ? "output" : "outputs"}`);
+  for (let l = 0; l < L; l++) {
+    const members = nodes.filter((n) => n.layer === l), x = members.reduce((s, n) => s + n.sx, 0) / members.length, y = Math.max(...members.map((n) => n.sy + n.r));
+    ctx.fillText(captions[l], x, y + 20);
+  }
+  ctx.fillStyle = ink;
+}
+function outputLevels(key, out) {
+  if (key === "D") { const p = softmax(out, extra(models.D, "temperature", 1)), top = Math.max(...p); return p.map((v) => v / top); }
+  if (key !== "B") return [group?.p ?? 0];
+  return [clamp(out[0], 0, 1), 1 - (clamp(out[1], ...LOG_SIGMA) - LOG_SIGMA[0]) / (LOG_SIGMA[1] - LOG_SIGMA[0]), sigmoid(out[2])];
+}
+function resizeCanvas(canvas, context) {
+  const rect = canvas.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(rect.width * ratio) || canvas.height !== Math.round(rect.height * ratio)) {
+    canvas.width = Math.round(rect.width * ratio); canvas.height = Math.round(rect.height * ratio);
+  }
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return { w: rect.width, h: rect.height };
+}
+const inputName = (i) => current !== "D" || i < 16 ? models[current].spec.names[i] : i < 16 + CLASSES ? `Last: ${siteName(i - 16, models.D.view === "own")}` : `Before: ${siteName(i - 16 - CLASSES, models.D.view === "own")}`;
+// turning, zooming, hovering
+let drag = null;
+scene.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; camera.auto = false; scene.setPointerCapture(e.pointerId); });
+scene.addEventListener("pointermove", (e) => {
+  if (drag) { camera.yaw += (e.clientX - drag.x) * 0.008; camera.pitch = clamp(camera.pitch + (e.clientY - drag.y) * 0.006, -1.2, 1.2); drag = { x: e.clientX, y: e.clientY }; $("tip").style.display = "none"; return; }
+  const rect = scene.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+  let best = null, bestD = 14;
+  for (const n of nodes) { const d = Math.hypot(n.sx - x, n.sy - y) - (n.r || 0); if (d < bestD) { bestD = d; best = n; } }
+  const tip = $("tip");
+  if (!best) { tip.style.display = "none"; return; }
+  const spec = models[current].spec, value = netOf(models[current]).act[best.layer][best.index], last = spec.sizes.length - 1;
+  const name = best.layer === 0 ? inputName(best.index) : best.layer === last ? (current === "D" ? siteName(best.index, models.D.view === "own") : spec.outputs[best.index]) : `Hidden layer ${best.layer}, unit ${best.index + 1}`;
+  const net = netOf(models[current]);
+  const index = nodes.indexOf(best);
+  const links = edges.filter(e => (best.layer ? e.b : e.a) === index);
+  const signal = e => net.p[e.w] * net.act[e.layer][e.from];
+  const strongest = links.reduce((a,b) => Math.abs(signal(a)) >= Math.abs(signal(b)) ? a : b);
+  tip.textContent = `${name} · ${value.toFixed(3)}`;
+  const info = document.createElement("div");
+  info.textContent = `Weight ${net.p[strongest.w].toFixed(3)} × activation ${net.act[strongest.layer][strongest.from].toFixed(3)} = ${signal(strongest).toFixed(3)}`;
+  tip.append(info);
+  tip.style.display = "block";
+  tip.style.left = clamp(x + 14, 4, rect.width - tip.offsetWidth - 4) + "px";
+  tip.style.top = scene.offsetTop + clamp(y + 14, 4, rect.height - tip.offsetHeight - 4) + "px";
+});
+scene.addEventListener("pointerup", () => { drag = null; });
+scene.addEventListener("pointerleave", () => { $("tip").style.display = "none"; });
+scene.addEventListener("wheel", (e) => { e.preventDefault(); camera.zoom = clamp(camera.zoom * Math.exp(-e.deltaY * 0.0015), 0.5, 3); }, { passive: false });
+
+// ---------- side panels
+for (const spec of [A, B, C]) $(`feat${spec.key}`).innerHTML = spec.names.map((name, i) => `<div>${name}</div><div class="bar"><i id="f${spec.key}-${i}"></i></div>`).join("");
+function showInput(values) {
+  input = values;
+  if (current === "D") {
+    const list = $("featD");
+    list.replaceChildren();
+    values.forEach((v, i) => {
+      if (!v) return;
+      const name = document.createElement("div"), amount = document.createElement("b");
+      name.textContent = inputName(i);
+      amount.textContent = v.toFixed(3);
+      list.append(name, amount);
+    });
+    return;
+  }
+  for (let i = 0; i < values.length; i++) {
+    const bar = $(`f${current}-${i}`), v = clamp(values[i], -1, 1);
+    bar.style.left = (v < 0 ? 50 + v * 50 : 50) + "%"; bar.style.width = Math.abs(v) * 50 + "%";
+    bar.style.background = v < 0 ? "var(--neg)" : "var(--live)";
+    bar.parentElement.title = values[i].toFixed(4);
+  }
+}
+const probability = p => p > 0 && p < 0.001 ? "<0.1%" : (p * 100).toFixed(1) + "%";
+// Keep the start of the uninterrupted run at #1, even as the odds change.
+let forecast = null, pressed = null;
+function predictFirst(id, name, p) {
+  if (forecast?.id !== id) forecast = { id, name, since: performance.now(), initial: p };
+  forecast.p = p;
+}
+function resetTiming() {
+  forecast = pressed = null;
+  $("picked").textContent = $("chance").textContent = $("lead").textContent = "–";
+  $("picked").title = $("detail").title = $("detail").textContent = "";
+  $("lead").classList.remove("hit");
+}
+// Mouse-up may come much later. Freeze the odds before the click updates the demo.
+document.querySelector(".experiment").addEventListener("pointerdown", e => {
+  const target = e.target.closest("#matches button, #sites button, #playC a, #playB");
+  if (!target) { pressed = null; return; }
+  const index = target === playB ? tabAt(e) : Number(target.dataset.index);
+  const chance = target === playB ? guessB?.chances[index] : target.chance;
+  pressed = { target, index, chance, at: performance.now(), guess: forecast && {...forecast} };
+});
+function pointerPress(e) {
+  return e.detail > 0 && pressed?.target === e.currentTarget ? pressed : null;
+}
+function showPick(e, id, name, p) {
+  const down = pointerPress(e);
+  const guess = down ? down.guess : forecast;
+  const hit = guess?.id === id;
+  const elapsed = hit ? Math.max(0, Math.round((down?.at ?? performance.now()) - guess.since)) : 0;
+  $("picked").textContent = $("picked").title = name;
+  const chance = hit ? guess.p : down?.chance ?? p;
+  $("chance").textContent = guess && Number.isFinite(chance) ? probability(chance) : "–";
+  $("lead").classList.toggle("hit", hit);
+  $("lead").textContent = hit ? (elapsed < 1 ? "<1 ms" : elapsed.toLocaleString("en-US") + " ms") : guess ? "Miss" : "No guess";
+  const detail = hit ? "Took the lead at " + probability(guess.initial)
+    : guess ? `Top pick was ${guess.name} at ${probability(guess.p)}` : "";
+  $("detail").textContent = $("detail").title = detail;
+  forecast = pressed = null;
+}
+document.addEventListener("visibilitychange", () => { forecast = pressed = null; });
+
+function showOutputs(entries) {
+  $("outs").replaceChildren(...entries.map(([label, value]) => {
+    const box = document.createElement("div"), title = document.createElement("span"), number = document.createElement("b");
+    title.textContent = label;
+    number.textContent = number.title = value;
+    box.append(title, number);
+    return box;
+  }));
+}
+function ranking(parent, text, click) {
+  const b = document.createElement("button");
+  b.innerHTML = '<span class="name"></span><span class="bar"><i></i></span><b></b>';
+  b.firstChild.textContent = b.title = text;
+  b.onclick = click;
+  parent.append(b);
+  return b;
+}
+function paintRank(button, p, leader) {
+  button.classList.toggle("leader", leader);
+  button.lastChild.textContent = probability(p);
+  button.querySelector("i").style.width = p * 100 + "%";
+}
+// Softmax includes a "none" outcome. Kite calibrates the raw score separately.
+function rankGroup(items, selected = -1) {
+  const m = models[current], result = groupChances(netOf(m), items.map(x => x.row));
+  const top = result.p.indexOf(Math.max(...result.p));
+  const index = selected < 0 ? top : selected;
+  predictFirst(items[top].id, items[top].text, result.p[top]);
+  items.forEach((item, i) => {
+    item.element.chance = result.p[i];
+    if (current === "A") {
+      paintRank(item.element, result.p[i], i === top);
+      item.element.setAttribute("aria-pressed", i === index);
+    } else {
+      item.element.classList.toggle("leader", i === top);
+      item.element.lastChild.textContent = probability(result.p[i]);
+    }
+  });
+  const item = items[index], p = result.p[index];
+  group = { p };
+  showInput(item.row);
+  showOutputs([[current === "A" ? "Selected suggestion" : "Likeliest link", item.text], ["Probability", probability(p)], ["None", probability(result.none)]]);
+  const calibrated = platt(p, extra(m,"a",1), extra(m,"b",0));
+  $("verdict").textContent = m.view === "own" ? "Calibrated confidence " + probability(calibrated) : "";
+}
+// Your net's record on your newest actions, which it had not trained on.
+function ownFacts(m) {
+  const e = m.own.extras, n = (v) => Math.round(v || 0).toLocaleString("en-US"), key = m.spec.key;
+  const inUse = key === "A" ? e.netTop1 > e.ruleTop1 : key === "D" ? e.gate === 1 : e.takeover === 1;
+  const facts = {
+    A: () => [["Address bar picks learned", n(e.commits)], ["Right first guess", percent(e.netTop1)], ["Fixed rules", percent(e.ruleTop1)]],
+    B: () => [["Movements to a tab learned", n(e.movementsOnTab)], ["Average miss", (e.netError * 100).toFixed(1) + " %"], ["Fixed formula’s miss", (e.baselineError * 100).toFixed(1) + " %"]],
+    C: () => [["Clicks learned", n(e.clicks)], ["Right first guess", percent(e.netTop1)], ["Fixed rule", percent(e.baselineTop1)]],
+    D: () => [["Visits tested", n(e.preqN)], ["Right first guess", percent(e.preqNet1 / Math.max(1, e.preqN))], ["Most visited site", percent(Math.max(e.preqFreq1, e.preqTod1) / Math.max(1, e.preqN))]],
+  }[key]();
+  if (key === "D") facts[2][0] = "Fixed rules";
+  if (e.onlineScored) {
+    const choices = [1,2,3,4,5,6].reduce((sum, i) => sum + (e["onlineRank" + i] || 0), 0);
+    if (choices) facts.push(["First picks before training", n(e.onlineRank1) + " / " + n(choices)]);
+    if (e.onlineLandings) facts.push(["Live landing error", percent(e.onlineError / e.onlineLandings)]);
+    facts.push(["New rows scored", n(e.onlineRows)], ["Recent loss", (e.onlineRecentLoss ?? e.onlineLossSum / e.onlineScored).toFixed(3)],
+      ["Updates kept", n(e.onlineAccepted) + " / " + n((e.onlineAccepted || 0) + (e.onlineSkipped || 0))],
+      ["Replayed examples", n(e.onlineReplay)]);
+  }
+  facts.push([key === "A" ? "Ahead in validation" : "In use", inUse ? "Yes" : "Not yet"], ["Last trained", m.own.changed ? m.own.changed.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "–"]);
+  return facts.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join("");
+}
+function updateSide() {
+  const m = models[current], own = m.view === "own";
+  $("inputsTitle").textContent = current === "D" ? "Active inputs" : models[current].spec.sizes[0] + " inputs";
+  $("sourceSeg").hidden = !m.own;
+  for (const b of $("sourceSeg").children) b.setAttribute("aria-pressed", b.dataset.source === m.view);
+  $("own").hidden = !own; $("demo").hidden = own;
+  if (own) $("own").innerHTML = ownFacts(m);
+  $("train").textContent = m.training ? "Pause" : "Train";
+}
+const lossCanvas = $("loss"), lossCtx = lossCanvas.getContext("2d");
+function drawLoss() {
+  const m = models[current], h = m.history;
+  $("steps").textContent = m.steps.toLocaleString("en-US");
+  $("lossNow").textContent = m.smooth === undefined ? "–" : m.smooth.toFixed(3);
+  const size = resizeCanvas(lossCanvas, lossCtx);
+  lossCtx.clearRect(0, 0, size.w, size.h);
+  if (h.length < 2) return;
+  const hi = Math.max(...h), span = Math.max(1e-6, hi - Math.min(...h));
+  lossCtx.beginPath();
+  h.forEach((v, i) => { const x = i / (h.length - 1) * size.w, y = 4 + (hi - v) / span * (size.h - 8); i ? lossCtx.lineTo(x, y) : lossCtx.moveTo(x, y); });
+  lossCtx.strokeStyle = css("--live"); lossCtx.lineWidth = 1.6; lossCtx.stroke();
+}
+
+// ---------- controls: address bar and next site
+const slider = (prefix, [key, label, min, max, step]) => `<label>${label}<span id="v${prefix}-${key}"></span><input type="range" id="c${prefix}-${key}" min="${min}" max="${max}" step="${step}"></label>`;
+const choice = (prefix, key, label, options) => `<label>${label}<select id="c${prefix}-${key}">${options.map(([value, name]) => `<option value="${value}">${name}</option>`).join("")}</select></label>`;
+const clockText = (h) => `${String(Math.floor(h)).padStart(2, "0")}:${h % 1 ? "30" : "00"}`;
+const slidersD = [["hour", "Time", 0, 23.5, 0.5, clockText], ["gap", "Time gap", 0, 600, 5, (v) => v < 60 ? `${v} min` : `${(v / 60).toFixed(1)} h`]];
+function nextSite() {
+  const own = models.D.view === "own";
+  showInput(featuresD(stateD));
+  const p = softmax(forward(netOf(models.D), input), extra(models.D, "temperature", 1));
+  const order = p.map((v, i) => i).sort((a,b) => p[b] - p[a]);
+  const top = order[0];
+  predictFirst(top, siteName(top, own), p[top]);
+  const list = $("sites");
+  for (const [rank, index] of order.slice(0, 4).entries()) {
+    const button = list.children[rank] ?? ranking(list, "", e => {
+      const chosen = pointerPress(e)?.index ?? Number(button.dataset.index);
+      showPick(e, chosen, siteName(chosen, models.D.view === "own"), button.chance);
+      stateD.before = stateD.last;
+      stateD.last = chosen;
+      stateD.gap = 0;
+      syncSites();
+    });
+    button.dataset.index = index;
+    button.chance = p[index];
+    button.firstChild.textContent = button.title = siteName(index, own);
+    paintRank(button, p[index], rank === 0);
+  }
+  showOutputs([["Likeliest site",siteName(top, own)], ["Probability",probability(p[top])]]);
+}
+function syncSites() {
+  for (const [key, , , , , format] of slidersD) {
+    $(`cD-${key}`).value = stateD[key];
+    $(`vD-${key}`).textContent = format(stateD[key]);
+  }
+  for (const key of ["day", "context", "last", "before"]) $(`cD-${key}`).value = stateD[key];
+  nextSite();
+}
+function buildSites() {
+  const own = models.D.view === "own";
+  for (const key of ["last", "before"]) {
+    const select = $("cD-" + key);
+    select.replaceChildren(new Option("None", "-1"));
+    for (let i = 0; i < CLASSES; i++) select.add(new Option(siteName(i, own), String(i)));
+    select.value = stateD[key];
+  }
+}
+function buildControls() {
+  $("controlsD").innerHTML = slidersD.map(s => slider("D", s)).join("") +
+    choice("D", "day", "Day", WEEKDAYS.map((d,i) => [i,d])) + choice("D", "context", "Opened from", CONTEXTS.map((c,i) => [i,c])) +
+    choice("D", "last", "Last site", []) + choice("D", "before", "Site before it", []);
+  $("controlsD").oninput = e => {
+    stateD[e.target.id.slice(3)] = Number(e.target.value);
+    syncSites();
+  };
+  $("now").onclick = () => {
+    const now = new Date();
+    stateD.hour = now.getHours() + (now.getMinutes() >= 30 ? 0.5 : 0);
+    stateD.day = (now.getDay() + 6) % 7;
+    syncSites();
+  };
+  buildSites();
+}
+
+// ---------- playground: sleeping tabs
+const playB = $("playB"), ctxB = playB.getContext("2d");
+const strip = { vertical: true, tabs: 8, asleep: new Set([1, 2, 4, 6, 7]), depth: 190 };
+let pointer = newPointer(), guessB = null, wokenB = -1, focusedTab = -1;
+function phi(z) { const x = z / Math.SQRT2, a = Math.abs(x), t = 1 / (1 + 0.3275911 * a);
+  const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a); return 0.5 * (1 + Math.sign(x) * erf); }
+function tabChances(mu, sigma) {   // "no tab" weighs like one average tab
+  const n = strip.tabs, mass = Array.from({ length: n }, (_, i) => phi(((i + 1) / n - mu) / sigma) - phi((i / n - mu) / sigma)), on = mass.reduce((a, b) => a + b, 0), total = on + Math.max(0, 1 - on);
+  return mass.map((v) => v / total);
+}
+function setLayout(side) {
+  Object.assign(strip, side ? { vertical: true, tabs: 8, depth: 190 } : { vertical: false, tabs: 7, depth: 38 });
+  pointer = newPointer(); guessB = null; wokenB = focusedTab = -1;
+  forecast = null;
+  if (current === "B") {
+    showInput(new Float32Array(36));
+    showOutputs([["Ends on a tab", "–"], ["Position","–"], ["Spread","–"]]);
+    $("verdict").textContent = "";
+    drawPlayB();
+  }
+  for (const b of $("layoutSeg").children) b.setAttribute("aria-pressed", (b.dataset.layout === "side") === side);
+}
+$("layoutSeg").addEventListener("click", (e) => { if (e.target.dataset.layout) { resetTiming(); setLayout(e.target.dataset.layout === "side"); } });
+const local = (canvas, e) => { const rect = canvas.getBoundingClientRect(); return { x: e.clientX - rect.left, y: e.clientY - rect.top, w: rect.width, h: rect.height }; };
+function moveB(x, y, w, h, t) {
+  if (strip.vertical) strip.depth = Math.min(190, w * 0.55);
+  const length = strip.vertical ? h : w;
+  pointerEvent(pointer, t, strip.vertical ? y : x, (strip.vertical ? x : y) - strip.depth);
+
+  const got = pointer.trace.length > 2 && featuresB(pointer, length, strip.depth, strip.vertical);
+  if (!got) return;
+  showInput(got.f);
+  guessB = { base: got.base };
+  scoreB();
+}
+function scoreB() {
+  if (!guessB || guessB.finished) return;
+  const out = forward(netOf(models.B), input), mu = out[0], sigma = Math.exp(clamp(out[1], ...LOG_SIGMA)), gate = sigmoid(out[2]);
+  Object.assign(guessB, { mu, sigma, gate });
+  showOutputs([["Ends on a tab", probability(gate)], ["Position", percent(clamp(mu,0,1))], ["Spread", percent(sigma)]]);
+  const chances = tabChances(mu, sigma); let best = -1;
+  if (gate >= 0.6) for (const i of strip.asleep) if (i < strip.tabs && chances[i] >= 0.2 && (best < 0 || chances[i] > chances[best])) best = i;
+  wokenB = best;
+  guessB.chances = chances.map(p => p * gate);
+  const top = chances.indexOf(Math.max(...chances));
+  if (guessB.chances[top] > 0) predictFirst(top, "Tab " + (top + 1), guessB.chances[top]);
+  else forecast = null;
+  $("verdict").textContent = best >= 0 ? "Wake tab " + (best + 1) : "No wake";
+}
+function tabAt(e) {
+  const {x,y,w,h} = local(playB,e);
+  const across = strip.vertical ? x : y, along = strip.vertical ? y : x;
+  const depth = strip.vertical ? Math.min(190, w * 0.55) : strip.depth;
+  const pitch = (strip.vertical ? h : w) / strip.tabs;
+  if (across < 5 || across > depth-5 || along % pitch < 3 || along % pitch > pitch-3) return -1;
+  return Math.floor(along / pitch);
+}
+function pickTab(e, index) {
+  if (index < 0 || index >= strip.tabs) return;
+  showPick(e, index, "Tab " + (index + 1), guessB?.chances[index]);
+  pointer = newPointer();
+  focusedTab = index;
+  if (guessB) guessB.finished = true;
+}
+playB.onpointermove = e => {
+  const p = local(playB,e);
+  focusedTab = tabAt(e);
+  playB.style.cursor = focusedTab < 0 ? "crosshair" : "pointer";
+  moveB(p.x, p.y, p.w, p.h, performance.now() / 1000);
+};
+playB.onclick = e => {
+  const index = tabAt(e);
+  if (!pointerPress(e) || pressed.index === index) pickTab(e, index);
+};
+playB.onkeydown = e => {
+  if (e.key === "Enter") { e.preventDefault(); pickTab(e, focusedTab); return; }
+  if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
+  e.preventDefault();
+  const next = e.key === "ArrowRight" || e.key === "ArrowDown";
+  focusedTab = next ? (focusedTab + 1) % strip.tabs : (focusedTab <= 0 ? strip.tabs : focusedTab) - 1;
+};
+playB.onpointerleave = () => {
+  pointer = newPointer();
+  if (guessB) guessB.finished = true;
+  forecast = null;
+};
+function drawPlayB() {
+  const size = resizeCanvas(playB, ctxB), c = ctxB, v = strip.vertical, length = v ? size.h : size.w, depth = v ? Math.min(190, size.w * 0.55) : strip.depth, pitch = length / strip.tabs;
+  const dim = css("--dim"), live = css("--live"), ink = css("--ink"), rect = (a, d, la, ld) => v ? [d, a, ld, la] : [a, d, la, ld];
+  c.clearRect(0, 0, size.w, size.h);
+  c.fillStyle = css("--panel"); c.fillRect(...rect(0, 0, length, depth));
+  c.font = "12px -apple-system, system-ui, sans-serif"; c.textBaseline = "middle"; c.textAlign = v ? "left" : "center";
+  for (let i = 0; i < strip.tabs; i++) {
+    const woken = i === wokenB, asleep = strip.asleep.has(i), [x, y, w, h] = rect(i * pitch + 3, 5, pitch - 6, depth - 10);
+    c.fillStyle = woken ? live : css("--panel2"); c.beginPath(); c.roundRect(x, y, w, h, 7); c.fill();
+    if (i === focusedTab) { c.strokeStyle = live; c.lineWidth = 2; c.stroke(); }
+    c.fillStyle = woken ? css("--on-live") : asleep ? dim : ink;
+    const chance = guessB ? probability(guessB.chances[i]) : "–";
+    const state = woken ? "Woken" : asleep ? "Asleep" : "Awake";
+    c.textAlign = v ? "left" : "center";
+    c.fillText(v ? state : (guessB ? chance : String(i+1)), v ? x + 10 : x + w / 2, y + h / 2 + 1, w - 4);
+    if (v) { c.textAlign = "right"; c.fillText(chance, x + w - 12, y + h / 2 + 1); }
+  }
+  if (guessB) {
+    const sure = guessB.gate >= 0.6, at = clamp(guessB.mu, 0, 1) * length, half = guessB.sigma * length, f = clamp(guessB.base.mu, 0, 1) * length;
+    c.fillStyle = live; c.globalAlpha = sure ? 0.25 : 0.1; c.fillRect(...rect(at - half, 0, half * 2, depth));
+    c.globalAlpha = sure ? 1 : 0.45; c.fillRect(...rect(at - 1, 0, 2, depth + 14));
+    c.fillStyle = css("--pos"); c.globalAlpha = 1; c.fillRect(...rect(f - 1, depth, 2, 14));
+    const label = (text, a, color, index) => {
+      c.fillStyle = color;
+      c.textAlign = v ? "left" : "center";
+      if (v) {
+        const near = Math.abs(at - f) < 20;
+        const y = near ? clamp((at + f) / 2, 20, size.h - 20) + (index ? 10 : -10) : clamp(a, 10, size.h - 10);
+        c.fillText(text, depth + 20, y);
+      } else {
+        c.fillText(text, clamp(a, 30, size.w - 30), depth + 24 + index * 18);
+      }
+    };
+    label("Net", at, live, 0);
+    label("Formula", f, css("--pos"), 1);
+  }
+  if (pointer.trace.length > 1) {
+    c.save();
+    c.beginPath();
+    if (v) c.rect(depth + 72, 0, size.w - depth - 72, size.h);
+    else c.rect(0, depth + 54, size.w, size.h - depth - 54);
+    c.clip();
+    c.beginPath(); pointer.trace.forEach((s, i) => { const x = v ? depth + s.d : s.a, y = v ? s.a : depth + s.d; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.strokeStyle = dim; c.lineWidth = 2; c.globalAlpha = 0.8; c.stroke(); c.restore();
+  }
+}
+
+// ---------- playground: links
+const playC = $("playC");
+let trackC = newTrack(), linksC = [], nearC = [];
+function newPage() {
+  trackC = newTrack();
+  forecast = null;
+  nearC = [];
+  playC.replaceChildren();
+  const sites = data.sites.length >= 8 ? data.sites : examples.sites;
+  const pool = sites.slice().sort((a,b) => b.visits - a.visits).slice(0,40);
+  linksC = Array.from({length: 8}, () => {
+    const site = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    const a = document.createElement("a");
+    a.href = "#playC";
+    a.innerHTML = '<span class="name"></span><b>–</b>';
+    a.firstChild.textContent = a.title = site.text;
+    a.onclick = e => { e.preventDefault(); showPick(e, a, site.text, a.chance); newPage(); };
+    playC.append(a);
+    return {id: a, element: a, text: site.text};
+  });
+  if (current === "C") {
+    group = null;
+    showInput(new Float32Array(26));
+    showOutputs([["Link","–"], ["Probability","–"], ["None","–"]]);
+    $("verdict").textContent = "";
+  }
+}
+$("shuffle").onclick = newPage;
+playC.onpointermove = e => {
+  trackMove(trackC, e.clientX, e.clientY, performance.now());
+  for (const item of linksC) {
+    const r = item.element.getBoundingClientRect();
+    Object.assign(item, { x0:r.left, x1:r.right, y0:r.top, y1:r.bottom });
+  }
+  // Score the approach, then hold the prediction during the hover.
+  if (trackC.speed < 30 || linksC.some(item => within(trackC, item))) return;
+  const page = {w: innerWidth, h: innerHeight, seconds: performance.now()/1000, scrolled: 0};
+  nearC = scoreLinks(trackC, linksC, page).map(({m,row}) => ({...m,row}));
+  rankGroup(nearC);
+};
+playC.onpointerleave = () => { trackC = newTrack(); forecast = null; };
+
+// ---------- loading a net written by Kite ("KTNN" file, TinyNet.encoded)
+function parseNet(buffer) {
+  const view = new DataView(buffer), bytes = new Uint8Array(buffer);
+  if (bytes.length < 40 || bytes.length > 1 << 20 || view.getUint32(0, true) !== 0x4E4E544B || view.getUint32(4, true) !== 1) throw new Error("This is not a net file written by Kite.");
+  let hash = 0x811C9DC5; for (let i = 0; i < bytes.length - 4; i++) hash = Math.imul(hash ^ bytes[i], 0x01000193) >>> 0;
+  if (hash !== view.getUint32(bytes.length - 4, true)) throw new Error("The file is damaged (checksum).");
+  let o = 12; const count = view.getUint32(o, true); o += 4;
+  if (count < 2 || count > 8) throw new Error("Unexpected shape.");
+  const sizes = []; for (let i = 0; i < count; i++) { sizes.push(view.getUint32(o, true)); o += 4; }
+  const samples = Number(view.getBigUint64(o, true)); o += 8;
+  const extras = {}, extraCount = view.getUint32(o, true); o += 4;
+  for (let i = 0; i < extraCount; i++) { const length = view.getUint16(o, true); o += 2; const key = new TextDecoder().decode(bytes.subarray(o, o + length)); o += length; extras[key] = view.getFloat32(o, true); o += 4; }
+  const parameters = view.getUint32(o, true); o += 4;
+  const p = new Float32Array(parameters); for (let i = 0; i < parameters; i++) p[i] = view.getFloat32(o + 4 * i, true);
+  return { sizes, samples, extras, p };
+}
+function install(m, parsed, changed) {
+  if (parsed.sizes.join() !== m.spec.sizes.join() || parsed.p.length !== m.demo.p.length) throw new Error(`This net has the shape ${parsed.sizes.join(" → ")}, which this page does not know.`);
+  const net = makeNet(m.spec.sizes, 1); net.p.set(parsed.p);
+  const first = !m.own; m.own = { net, extras: parsed.extras, changed };
+  if (first) m.view = "own";
+  if (m === models.D) buildSites();
+}
+// Served by serve.py: your own nets, read again when Kite has trained them further.
+async function loadOwn() {
+  let found = 0;
+  for (const m of Object.values(models)) {
+    try {
+      const response = await fetch(m.spec.file, { cache: "no-store" });
+      if (!response.ok) continue;
+      found++;
+      const changed = new Date(response.headers.get("Last-Modified"));
+      if (!m.own || +m.own.changed !== +changed) { install(m, parseNet(await response.arrayBuffer()), changed); if (m === models[current]) refresh(); }
+    } catch (_) {}
+  }
+  $("loader").hidden = found > 0;
+
+}
+$("file").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  $("error").hidden = true;
+  try {
+    const parsed = parseNet(await file.arrayBuffer()), m = Object.values(models).find((m) => m.spec.sizes.join() === parsed.sizes.join());
+    if (!m) throw new Error(`This net has the shape ${parsed.sizes.join(" → ")}, which this page does not know.`);
+    install(m, parsed, new Date(file.lastModified)); m.view = "own"; select(m.spec.key);
+  } catch (error) { $("error").textContent = error.message; $("error").hidden = false; }
+});
+
+// ---------- playground: address bar
+const query = $("query"), matches = $("matches");
+const exampleSites = ["wikipedia.org", "github.com", "apple.com", "nasa.gov", "bandcamp.com", "archive.org",
+  "openstreetmap.org", "letterboxd.com", "weather.com", "proton.me", "arxiv.org", "youtube.com"];
+const examples = {
+  sites: exampleSites.map((text, i) => ({ text, visits: 120 - 9 * i, hoursAgo: i * 7 })),
+  terms: ["vienna weather", "vienna to venice train", "vienna design week", "vienna airport", "vienna opera",
+    "guitar tabs", "git worktree", "green tea", "google maps", "apple music", "apple pie"].map((text, i) => ({ text, visits: 12 - i, hoursAgo: i * 3 }))
+};
+let localData, data = examples, options = [], cursor = -1;
+function suggest() {
+  const q = query.value.trim().toLowerCase();
+  cursor = -1;
+  matches.replaceChildren();
+  const now = new Date(), weekend = [0,6].includes(now.getDay());
+  if (!q) {
+    options = data.sites.slice().sort((a,b) => b.visits - a.visits).slice(0,5).map(x => ({...x, kind:3, prefix:false}));
+    if (!options.length) options = data.terms.slice(0,5).map(x => ({...x,kind:2,prefix:false}));
+  } else {
+    options = [data.terms, data.sites].flatMap((list, i) => list.filter(x => x.text.toLowerCase().includes(q))
+      .map(x => ({ ...x, kind: i ? 3 : 2, prefix: x.text.toLowerCase().startsWith(q) })))
+      .sort((a,b) => b.prefix - a.prefix || b.visits - a.visits || a.hoursAgo - b.hoursAgo).slice(0, 4);
+    if (!options.some(x => x.text.toLowerCase() === q)) {
+      options.push({ text: query.value.trim(), kind: 1, visits: 0, hoursAgo: 0, prefix: true });
+    }
+  }
+  const rows = options.map((item, rank) => {
+    const f = featuresA({ ...item, rank, typed: q.length, hour: now.getHours(), weekend, rulePick: !rank,
+      picks: 0, match: item.prefix, dayShare: 1/8, prefixShare: 0, streak: 0, prior: 0 });
+    f[1] = Math.min(1, q.length / item.text.length);
+    f[5] = q ? 1 : 0;
+    f[18] = weekend ? 2/7 : 5/7;
+    return f;
+  });
+  options.forEach((item,i) => {
+    item.row = rows[i];
+    item.id = item.kind + ":" + item.text.toLowerCase();
+    item.element = ranking(matches, item.text, e => {
+      showPick(e, item.id, item.text, item.element.chance);
+      query.dataset.started = "";
+      cursor = i;
+      rankGroup(options, cursor);
+    });
+  });
+  rankGroup(options);
+}
+query.oninput = () => {
+  if (!query.value.trim() || !query.dataset.started) forecast = null;
+  query.dataset.started = query.value.trim() ? "yes" : "";
+  suggest();
+};
+query.onkeydown = e => {
+  if (e.isComposing || !options.length || (e.repeat && e.key === "Enter")) return;
+  if (e.key === "Escape") { e.preventDefault(); query.value = ""; query.oninput(); return; }
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const choice = cursor < 0 ? options.find(item => item.element.classList.contains("leader")) : options[cursor];
+    showPick(e, choice.id, choice.text, choice.element.chance);
+    query.value = choice.text;
+    query.dataset.started = "";
+    suggest();
+    return;
+  }
+  if (!["ArrowDown","ArrowUp"].includes(e.key)) return;
+  e.preventDefault();
+  cursor = e.key === "ArrowDown" ? (cursor+1) % options.length : (cursor <= 0 ? options.length : cursor)-1;
+  rankGroup(options, cursor);
+};
+function useHistory(source) {
+  resetTiming();
+  data = source;
+  $("historyMode").hidden = false;
+  $("historyMode").textContent = data === examples ? "Use my history" : "Hide history";
+  if (data === examples) { query.value = ""; query.dataset.started = ""; }
+  newPage();
+  buildSites();
+  if (current === "A") suggest();
+  if (current === "D") syncSites();
+  $("tip").style.display = "none";
+}
+$("historyMode").onclick = () => useHistory(data === examples ? localData : examples);
+async function loadHistory() {
+  if (location.protocol !== "http:" || new URLSearchParams(location.search).has("sample")) return;
+  try {
+    const response = await fetch("/history", {headers: {"X-Kite-Demo":"history"}, cache:"no-store"});
+    if (!response.ok) return;
+    localData = await response.json();
+    if (localData.sites.length || localData.terms.length) useHistory(localData);
+  } catch { /* Sample data stays available offline. */ }
+}
+
+// ---------- wiring
+function refresh() {
+  layoutScene(); updateSide(); group = null;
+  $("verdict").textContent = "";
+  if (current === "A") suggest();
+  if (current === "B") setLayout(strip.vertical);
+  if (current === "C") nearC.length && trackC.moving ? rankGroup(nearC) : newPage();
+  if (current === "D") syncSites();
+  sceneSize = resizeCanvas(scene, ctx); drawScene(0);
+}
+function select(key) {
+  resetTiming();
+  current = key;
+  query.dataset.started = "";
+  $("tip").style.display = "none";
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.net === key);
+  for (const panel of document.querySelectorAll("[data-panel]")) panel.hidden = panel.dataset.panel !== key;
+  refresh();
+}
+$("tabs").addEventListener("click", (e) => { if (e.target.dataset.net) select(e.target.dataset.net); });
+$("sourceSeg").addEventListener("click", (e) => { if (e.target.dataset.source) { resetTiming(); models[current].view = e.target.dataset.source; if (current === "D") buildSites(); refresh(); } });
+$("train").addEventListener("click", () => { const m = models[current]; m.training = !m.training; updateSide(); });
+$("reset").addEventListener("click", () => reset(models[current]));
+
+buildControls();
+select("A");
+loadHistory();
+loadOwn(); setInterval(() => { if (!document.hidden) loadOwn(); }, 20000);
+let frame = 0;
+function render(time) {
+  sceneSize = resizeCanvas(scene, ctx);
+  const m = models[current];
+  if (m.view === "demo" && m.training) {
+    trainSome(m, 5, 9);
+    if (frame % 6 === 0) {
+      if (current === "A") rankGroup(options, cursor);
+      if (current === "B") scoreB();
+      if (current === "C" && nearC.length && trackC.moving) rankGroup(nearC);
+      if (current === "D") nextSite();
+      drawLoss();
+    }
+  }
+  frame++;
+  if (camera.auto && !still.matches) camera.yaw = -0.5 + Math.sin(time / 5200) * 0.3;
+  drawScene(still.matches ? 0 : time);
+  if (current === "B") drawPlayB();
+}
+function tick(time) { render(time); requestAnimationFrame(tick); }
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

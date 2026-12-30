@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>Bookmarks</title>
+<link rel="stylesheet" href="kite.css">
+<script src="kite.js"></script>
+<style>
+  .tree-item { padding-left: calc(var(--indent, 22px) + var(--depth, 0) * 18px); margin: 0 6px; border-radius: 9px; display: flex; align-items: center; height: 44px; padding-right: 12px; cursor: pointer; -webkit-user-select: none; user-select: none; color: var(--cr-tree); font-size: 14px; font-weight: 500; }
+  .tree-item .arrow { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 0; background: none; padding: 0; color: var(--cr-text-2); border-radius: 50%; }
+  .tree-item .arrow:hover { background: var(--cr-hover); }
+  .tree-item .arrow svg { width: 16px; height: 16px; }
+  .tree-item > svg { margin-right: 8px; }
+  .tree-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tree-item:hover { background: var(--cr-hover); }
+  .tree-item[aria-current], .tree-item.drop-into { color: var(--cr-link); background: var(--cr-selected); }
+  .tree-item:focus-visible, .item:focus-visible { outline: 2px solid var(--cr-focus); outline-offset: -2px; }
+  .item.read .name { color: var(--cr-text-2); }
+  .item.unread .name { font-weight: 600; }
+  .tree-item[aria-current] > svg, .tree-item.drop-into > svg { color: var(--cr-link); }
+  .list { padding: 8px 0; }
+  .empty { display: grid; justify-items: center; gap: 16px; padding: clamp(32px, 12vh, 104px) 12px; font-size: 14px; }
+  .item { display: flex; align-items: center; height: 44px; padding: 0 12px 0 22px; cursor: default; -webkit-user-select: none; user-select: none; position: relative; }
+  .item:hover { background: var(--cr-hover); }
+  .item.sel { background: var(--cr-selected); }
+  .item .fav, .item > svg.i { margin-right: 22px; }
+  .item > svg.i { margin-left: -2px; margin-right: 20px; color: var(--cr-text-2); }
+  .item .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  .item .url { color: var(--cr-text-2); margin-left: 16px; max-width: 40%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item.drop-before::before, .item.drop-after::after { content: ''; position: absolute; left: 16px; right: 16px; height: 2px; background: var(--cr-link); }
+  .item.drop-before::before { top: -1px; }
+  .item.drop-after::after { bottom: -1px; }
+  .item.drop-into { outline: 2px solid var(--cr-link); outline-offset: -2px; }
+  .dragging { opacity: .5; }
+  html.embedded .toolbar .brand { display: none; }
+  html.embedded .toolbar { padding-left: 16px; }
+  @media (max-width: 900px) {
+    .tree-item { --indent: 3px; padding-right: 6px; }
+    .tree-item > svg { margin-right: 6px; }
+  }
+  @media (max-width: 760px) {
+    .search input { min-width: 0; }
+    .main { padding: 14px; }
+    .item { padding-inline: 12px 6px; }
+    .item .fav, .item > svg.i { margin-right: 10px; }
+    .item .url { display: none; }
+    .toolbar .brand { gap: 10px; padding-left: 14px; }
+    .brand h1 { font-size: 19px; }
+  }
+  @media (max-width: 520px) {
+    .toolbar .brand { display: none; }
+    .body { flex-direction: column; }
+    #tree { width: 100%; max-height: 32%; padding: 0; }
+    .main { padding: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="toolbar">
+    <div class="brand"><svg class="logo"><use href="#i-logo"/></svg><h1>Bookmarks</h1></div>
+    <div class="center"><label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search bookmarks" aria-label="Search bookmarks" autofocus spellcheck="false"></label></div>
+    <div class="end"><button class="icon-btn" id="organize" aria-haspopup="menu" aria-label="Organize" title="Organize"><svg class="i"><use href="#i-more"/></svg></button></div>
+  </header>
+  <div class="body">
+    <nav class="sidebar" id="tree" role="tree" aria-label="Bookmark folders"></nav>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+<script>
+'use strict';
+const RL = 'reading-list';
+let roots = [], byId = new Map(), parentOf = new Map(), reading = [];
+const embedded = new URLSearchParams(location.search).get('embedded') === '1';
+if (embedded) {
+  document.documentElement.classList.add('embedded');
+  if (parent !== window) parent.postMessage({ kiteSubpageReady: 'bookmarks' }, '*');
+}
+let current = new URLSearchParams(location.search).get('id') || '';
+let query = '', selectedId = null, dragId = null;
+let expanded;
+try { expanded = new Set(JSON.parse(localStorage.getItem('kite.bm.expanded') || '[]')); } catch { expanded = new Set(); }
+const saveExpanded = () => { try { localStorage.setItem('kite.bm.expanded', JSON.stringify([...expanded])); } catch {} };
+const isFolder = n => !!n.children;
+
+async function refresh() {
+  try { roots = await kite.call('bookmarks.tree') || []; } catch { roots = []; }
+  try { reading = await kite.call('readingList.list') || []; } catch { reading = []; }
+  byId.clear(); parentOf.clear();
+  const walk = (n, p) => { byId.set(n.id, n); if (p) parentOf.set(n.id, p); (n.children || []).forEach(c => walk(c, n)); };
+  roots.forEach(r => walk(r, null));
+  if (current !== RL && (!byId.has(current) || !isFolder(byId.get(current)))) current = roots[0] ? roots[0].id : '';
+  const item = document.activeElement.closest('.item');
+  const index = item && [...item.parentNode.children].indexOf(item);
+  renderTree();
+  renderList();
+  if (item) {
+    const rows = [...$('#main').querySelectorAll('.item')];
+    const next = rows.find(row => row._id === item._id) || rows[Math.min(index, rows.length - 1)];
+    if (next) { next.focus({ preventScroll: true }); select(next); }
+    else folderRow(current)?.focus();
+  }
+}
+
+function setFolder(id) {
+  current = id;
+  selectedId = null;
+  query = '';
+  searchBox.set('');
+  $('#main').scrollTop = 0;
+  history.replaceState(null, '', location.href.split(/[?#]/)[0] + (embedded ? '?embedded=1&id=' : '?id=') + id);
+  let p = parentOf.get(id);
+  while (p) { expanded.add(p.id); p = parentOf.get(p.id); }
+  saveExpanded();
+  renderTree();
+  renderList();
+}
+
+function renderTree() {
+  const tree = $('#tree');
+  const focused = tree.contains(document.activeElement);
+  const frag = document.createDocumentFragment();
+  const add = (n, depth) => {
+    const subs = n.children.filter(isFolder);
+    const open = expanded.has(n.id);
+    const sel = !query && n.id === current;
+    const arrow = subs.length
+      ? h('button.arrow', { 'aria-label': open ? 'Collapse' : 'Expand', tabindex: '-1',
+          onclick: e => { e.stopPropagation(); open ? expanded.delete(n.id) : expanded.add(n.id); saveExpanded(); renderTree(); } },
+          icon(open ? 'down' : 'right'))
+      : h('span.arrow');
+    const el = h('div.tree-item', { role: 'treeitem', tabindex: '0', 'aria-current': sel && 'true', 'aria-expanded': subs.length ? String(open) : null,
+      style: `--depth:${depth}`, title: n.title, 'aria-level': depth + 1, onclick: () => setFolder(n.id),
+      onkeydown: e => { if (e.key === 'Enter') setFolder(n.id); } }, arrow, icon('folder'), h('span', { text: n.title }));
+    el.dataset.folder = n.id;
+    dropTarget(el, n, () => ({ parent: n.id, index: n.children.length }), true);
+    frag.append(el);
+    if (open) subs.forEach(c => add(c, depth + 1));
+  };
+  roots.forEach(r => add(r, 0));
+  const rl = h('div.tree-item', { role: 'treeitem', tabindex: '0', 'aria-current': !query && current === RL && 'true', 'aria-level': 1,
+    onclick: () => setFolder(RL), onkeydown: e => { if (e.key === 'Enter') setFolder(RL); } },
+    h('span.arrow'), icon('glasses'), h('span', { text: 'Reading list' }));
+  rl.dataset.folder = RL;
+  frag.append(rl);
+  tree.replaceChildren(frag);
+  if (focused) tree.querySelector('[aria-current]')?.focus({ preventScroll: true });
+}
+
+$('#tree').addEventListener('keydown', e => {
+  const item = e.target.closest('.tree-item');
+  if (!item || e.target !== item) return;
+  const id = item.dataset.folder;
+  const open = expanded.has(id);
+  const arrow = item.querySelector('button.arrow');
+  let target;
+  switch (e.key) {
+    case 'ArrowDown': target = item.nextElementSibling; break;
+    case 'ArrowUp': target = item.previousElementSibling; break;
+    case 'Home': target = item.parentNode.firstElementChild; break;
+    case 'End': target = item.parentNode.lastElementChild; break;
+    case 'ArrowRight':
+      if (arrow && open) target = item.nextElementSibling;
+      else if (arrow) { expanded.add(id); saveExpanded(); renderTree(); target = folderRow(id); }
+      break;
+    case 'ArrowLeft':
+      if (arrow && open) { expanded.delete(id); saveExpanded(); renderTree(); target = folderRow(id); }
+      else target = folderRow(parentOf.get(id)?.id);
+      break;
+    default: return;
+  }
+  e.preventDefault();
+  target?.focus();
+});
+function folderRow(id) {
+  return id && [...$('#tree').children].find(row => row.dataset.folder === id);
+}
+
+function renderList() {
+  const main = $('#main');
+  main.textContent = '';
+  let items;
+  if (!query && current === RL) { renderReading(main); return; }
+  if (query) {
+    const q = query.toLowerCase();
+    items = [...byId.values()].filter(n => !isFolder(n) && ((n.title || '').toLowerCase().includes(q) || n.url.toLowerCase().includes(q)));
+  } else {
+    items = (byId.get(current) || { children: [] }).children;
+  }
+  if (!items.length) {
+    const empty = h('div.empty', { text: query ? 'No matching bookmarks' : 'This folder is empty' });
+    if (!query && byId.has(current)) empty.append(h('button.btn', { text: 'Add bookmark', onclick: () => editDialog(null, 'bookmark') }));
+    main.append(empty);
+    return;
+  }
+  const card = h('div.card.list', { role: 'list' });
+  items.forEach((n, i) => card.append(buildItem(n, i)));
+  main.append(card);
+}
+
+function buildItem(n, index) {
+  const folder = isFolder(n);
+  const more = h('button.icon-btn', { 'aria-label': 'More actions', title: 'More actions' }, icon('more'));
+  const el = h('div.item', { role: 'listitem', tabindex: '0', draggable: 'true', title: folder ? n.title : `${n.title}\n${n.url}` },
+    folder ? icon('folder') : favicon(n.url), h('span.name', { text: n.title || n.url }),
+    query && !folder ? h('span.url', { text: hostOf(n.url) }) : null, more);
+  el._id = n.id;
+  if (n.id === selectedId) el.classList.add('sel');
+  el.addEventListener('click', () => select(el));
+  el.addEventListener('dblclick', e => activate(n, e));
+  el.addEventListener('auxclick', e => { if (e.button === 1 && !folder) openUrl(n.url, e); });
+  el.addEventListener('keydown', e => {
+    if (e.target !== el) return;
+    if (e.key === 'Enter') activate(n, e);
+    else if (e.key === 'Delete' || e.key === 'Backspace') remove(n);
+  });
+  el.addEventListener('contextmenu', e => { e.preventDefault(); select(el); showMenu(el, menuFor(n), { x: e.clientX, y: e.clientY }); });
+  more.addEventListener('click', e => { e.stopPropagation(); select(el); showMenu(more, menuFor(n)); });
+  el.addEventListener('dragstart', e => {
+    dragId = n.id;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', n.url || n.title);
+    if (n.url) e.dataTransfer.setData('text/uri-list', n.url);
+    requestAnimationFrame(() => el.classList.add('dragging'));
+  });
+  el.addEventListener('dragend', () => { dragId = null; el.classList.remove('dragging'); clearDrop(); });
+  if (!query) {
+    const parent = byId.get(current);
+    dropTarget(el, folder ? n : null, (zone) => zone === 'into'
+      ? { parent: n.id, index: n.children.length }
+      : { parent: parent.id, index: index + (zone === 'after' ? 1 : 0) });
+  }
+  return el;
+}
+
+// ---------- Reading list ----------
+function renderReading(main) {
+  if (!reading.length) { main.append(h('div.empty', { text: 'Your reading list is empty' })); return; }
+  const card = h('div.card.list', { role: 'list' });
+  for (const r of reading) {
+    const more = h('button.icon-btn', { 'aria-label': 'More actions', title: 'More actions' }, icon('more'));
+    const el = h('div.item', { role: 'listitem', tabindex: '0', title: `${r.title}\n${r.url}`, class: r.read ? 'item read' : 'item unread' },
+      favicon(r.url), h('span.name', { text: r.title || r.url }), h('span.url', { text: hostOf(r.url) }), more);
+    el._id = r.id;
+    const open = e => { kite.call('readingList.setRead', { id: r.id, read: true }); openUrl(r.url, e); };
+    const menu = () => [
+      { label: 'Open in new tab', action: () => { kite.call('readingList.setRead', { id: r.id, read: true }); kite.call('open', { url: r.url, newTab: true }); } },
+      { label: r.read ? 'Mark as unread' : 'Mark as read', action: async () => { await kite.call('readingList.setRead', { id: r.id, read: !r.read }); refresh(); } },
+      { label: 'Copy URL', action: () => copyText(r.url).then(() => toast('URL copied')) },
+      '-',
+      { label: 'Remove', action: async () => { await kite.call('readingList.remove', { id: r.id }); refresh(); } },
+    ];
+    el.addEventListener('click', () => select(el));
+    el.addEventListener('dblclick', open);
+    el.addEventListener('auxclick', e => { if (e.button === 1) open(e); });
+    el.addEventListener('keydown', e => {
+      if (e.target !== el) return;
+      if (e.key === 'Enter') open(e);
+      else if (e.key === 'Delete' || e.key === 'Backspace') kite.call('readingList.remove', { id: r.id }).then(refresh);
+    });
+    el.addEventListener('contextmenu', e => { e.preventDefault(); select(el); showMenu(el, menu(), { x: e.clientX, y: e.clientY }); });
+    more.addEventListener('click', e => { e.stopPropagation(); select(el); showMenu(more, menu()); });
+    card.append(el);
+  }
+  main.append(card);
+}
+
+// The reading list and bookmark folders share keyboard navigation.
+$('#main').addEventListener('keydown', e => {
+  if (!e.target.matches('.item')) return;
+  const item = e.target;
+  const destinations = { ArrowDown: item.nextElementSibling, ArrowUp: item.previousElementSibling,
+    Home: item.parentNode.firstElementChild, End: item.parentNode.lastElementChild };
+  if (!Object.hasOwn(destinations, e.key)) return;
+  e.preventDefault();
+  const next = destinations[e.key];
+  if (next) { next.focus(); select(next); }
+});
+
+function select(el) {
+  document.querySelectorAll('.item.sel').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedId = el._id;
+}
+
+function activate(n, e) {
+  if (isFolder(n)) {
+    setFolder(n.id);
+    ($('#main .item') || folderRow(n.id))?.focus();
+  }
+  else openUrl(n.url, e);
+}
+
+function menuFor(n) {
+  if (isFolder(n)) {
+    const urls = n.children.filter(c => !isFolder(c)).map(c => c.url);
+    return [
+      { label: 'Rename', action: () => editDialog(n) },
+      { label: 'Delete', action: () => remove(n) },
+      '-',
+      { label: `Open all (${urls.length})`, disabled: !urls.length, action: () => urls.forEach(u => kite.call('open', { url: u, newTab: true })) },
+    ];
+  }
+  const items = [
+    { label: 'Edit', action: () => editDialog(n) },
+    { label: 'Copy URL', action: () => copyText(n.url).then(() => toast('URL copied')) },
+    { label: 'Delete', action: () => remove(n) },
+    '-',
+    { label: 'Open in new tab', action: () => kite.call('open', { url: n.url, newTab: true }) },
+  ];
+  if (query) items.push({ label: 'Show in folder', action: () => setFolder(parentOf.get(n.id).id) });
+  return items;
+}
+
+// ---------- Drag and drop ----------
+function clearDrop() {
+  document.querySelectorAll('.drop-before,.drop-after,.drop-into').forEach(x => x.classList.remove('drop-before', 'drop-after', 'drop-into'));
+}
+function isInside(id, folder) {          // is `folder` the node `id` or one of its descendants?
+  for (let f = folder; f; f = parentOf.get(f.id)) if (f.id === id) return true;
+  return false;
+}
+function dropTarget(el, folder, where, intoOnly) {
+  const zoneOf = e => {
+    if (intoOnly) return 'into';
+    const r = el.getBoundingClientRect(), y = (e.clientY - r.top) / r.height;
+    if (folder && y > .25 && y < .75) return 'into';
+    return y < .5 ? 'before' : 'after';
+  };
+  el.addEventListener('dragover', e => {
+    if (!dragId) return;
+    const zone = zoneOf(e);
+    const target = zone === 'into' ? folder : parentOf.get(el._id) || byId.get(current);
+    if (el._id === dragId || (target && isInside(dragId, target))) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    clearDrop();
+    el.classList.add('drop-' + zone);
+  });
+  el.addEventListener('dragleave', () => el.classList.remove('drop-before', 'drop-after', 'drop-into'));
+  el.addEventListener('drop', async e => {
+    e.preventDefault();
+    const id = dragId, zone = zoneOf(e);
+    clearDrop();
+    if (!id) return;
+    await kite.call('bookmarks.move', { id, ...where(zone) }).catch(() => {});
+    selectedId = id;
+    refresh();
+  });
+}
+
+// ---------- Edit / add / delete ----------
+function fixUrl(s) {
+  s = s.trim();
+  if (!s) return '';
+  return /^[a-z][a-z0-9+.-]*:/i.test(s) ? s : 'https://' + s;
+}
+function editDialog(n, mode) {
+  const folder = mode ? mode === 'folder' : isFolder(n);
+  const name = h('input.input', { value: n ? n.title : (folder ? 'New folder' : ''), required: true, autocomplete: 'off' });
+  const url = folder ? null : h('input.input', { value: n ? n.url : '', required: true, autocomplete: 'off', spellcheck: 'false' });
+  const title = mode ? (folder ? 'Add folder' : 'Add bookmark') : (folder ? 'Rename folder' : 'Edit bookmark');
+  const body = [h('label.field', null, h('span', { text: 'Name' }), name)];
+  if (url) body.push(h('label.field', null, h('span', { text: 'URL' }), url));
+  showDialog({ title, body, ok: 'Save', onOpen: () => { name.focus(); name.select(); } }).then(async ok => {
+    if (!ok || !name.value.trim()) return;
+    const u = url ? fixUrl(url.value) : '';
+    if (url && !u) return;
+    if (mode) await kite.call('bookmarks.add', { title: name.value.trim(), url: u, parent: current });
+    else await kite.call('bookmarks.update', { id: n.id, title: name.value.trim(), url: u });
+    refresh();
+  });
+}
+
+async function remove(n) {
+  const parent = parentOf.get(n.id);
+  if (!parent) return;
+  const index = parent.children.indexOf(n);
+  await kite.call('bookmarks.remove', { id: n.id }).catch(() => {});
+  await refresh();
+  const undo = isFolder(n) ? null : { label: 'Undo', run: async () => {
+    await kite.call('bookmarks.add', { title: n.title, url: n.url, parent: parent.id });
+    await refresh();
+    const p = byId.get(parent.id), added = p && p.children[p.children.length - 1];
+    if (added) { await kite.call('bookmarks.move', { id: added.id, parent: parent.id, index }); refresh(); }
+  } };
+  toast(`Deleted "${n.title || n.url}"`, undo);
+}
+
+async function sortByName() {
+  const folder = byId.get(current);
+  if (!folder) return;
+  const sorted = [...folder.children].sort((a, b) => (isFolder(b) - isFolder(a)) || (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' }));
+  for (let i = 0; i < sorted.length; i++) await kite.call('bookmarks.move', { id: sorted[i].id, parent: folder.id, index: i });
+  refresh();
+}
+
+$('#organize').addEventListener('click', e => showMenu(e.currentTarget, [
+  { label: 'Sort by name', disabled: !!query || current === RL, action: sortByName },
+  { label: 'Add new bookmark', disabled: current === RL, action: () => editDialog(null, 'bookmark') },
+  { label: 'Add new folder', disabled: current === RL, action: () => editDialog(null, 'folder') },
+  '-',
+  { label: 'Import bookmarks', action: async () => { const n = await kite.call('bookmarks.import'); if (n) { toast(`Imported ${n} bookmarks`); refresh(); } } },
+  { label: 'Export bookmarks', action: () => kite.call('bookmarks.export') },
+]));
+
+const searchBox = bindSearch($('#q'), q => { query = q; selectedId = null; $('#main').scrollTop = 0; renderTree(); renderList(); });
+refresh();
+</script>
+</body>
+</html>

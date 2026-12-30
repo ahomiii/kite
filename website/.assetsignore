@@ -1,0 +1,8 @@
+# Not part of the site (Cloudflare's static assets skip these).
+.assetsignore
+worker.js
+wrangler.jsonc
+SOURCES.md
+scripts
+node_modules
+.wrangler

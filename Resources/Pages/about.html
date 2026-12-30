@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>About Kite</title>
+<link rel="stylesheet" href="kite.css">
+<script src="kite.js"></script>
+<style>
+  body { background: var(--leo-page); color: var(--leo-text); overflow: auto; display: grid; place-items: center; min-height: 100vh; }
+  .box { width: min(480px, calc(100vw - 32px)); background: var(--leo-container); border-radius: 16px; padding: 40px 32px 28px; text-align: center; }
+  .box > svg { width: 64px; height: 64px; margin: 0 auto 16px; }
+  h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+  p { margin: 0 0 4px; color: var(--leo-text-2); font-size: 14px; }
+  nav { margin-top: 24px; display: flex; gap: 8px; justify-content: center; }
+  a.btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--leo-text); }
+</style>
+</head>
+<body>
+<div class="box">
+  <svg><use href="#i-logo"/></svg>
+  <h1>Kite</h1>
+  <p id="version">&nbsp;</p>
+  <p>A tiny native WebKit browser for macOS.</p>
+  <p><a href="kite://settings#about">Copyright and media downloads</a></p>
+  <nav><a class="btn" href="kite://settings">Settings</a><a class="btn" href="kite://settings#history">History</a><a class="btn" href="kite://bookmarks">Bookmarks</a><a class="btn" href="kite://settings#downloads">Downloads</a></nav>
+</div>
+<script>
+kite.call('settings.get').then(p => {
+  $('#version').textContent = `Version ${p.version}${p.build ? ` (${p.build})` : ''}`;
+}).catch(() => {});
+</script>
+</body>
+</html>

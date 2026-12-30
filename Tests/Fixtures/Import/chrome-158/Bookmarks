@@ -1,0 +1,58 @@
+{
+   "checksum": "fb50b61533471361a82cb986da761ba8",
+   "roots": {
+      "bookmark_bar": {
+         "children": [ {
+            "date_added": "13441210906873139",
+            "date_last_used": "0",
+            "guid": "7054d64a-e988-49ce-a563-12b4ae0bf8f4",
+            "id": "5",
+            "meta_info": {
+               "power_bookmark_meta": ""
+            },
+            "name": "Bar site",
+            "type": "url",
+            "url": "https://bar-site.example/"
+         } ],
+         "date_added": "13441210904277186",
+         "date_last_used": "0",
+         "date_modified": "13441210906873139",
+         "guid": "0bc5d13f-2cba-5d74-951f-3f233fe6c908",
+         "id": "1",
+         "name": "Bookmarks Bar",
+         "type": "folder"
+      },
+      "other": {
+         "children": [ {
+            "date_added": "13441210906881759",
+            "date_last_used": "0",
+            "guid": "6916bf34-f330-4d06-a516-34aedcc7179d",
+            "id": "6",
+            "meta_info": {
+               "power_bookmark_meta": ""
+            },
+            "name": "Other site",
+            "type": "url",
+            "url": "https://other-site.example/"
+         } ],
+         "date_added": "13441210904277186",
+         "date_last_used": "0",
+         "date_modified": "13441210906881759",
+         "guid": "82b081ec-3dd3-529c-8475-ab6c344590dd",
+         "id": "2",
+         "name": "Other Bookmarks",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [  ],
+         "date_added": "13441210904277186",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "4cf2e351-0e85-532b-bb37-df045d8f8d0f",
+         "id": "3",
+         "name": "Mobile Bookmarks",
+         "type": "folder"
+      }
+   },
+   "version": 1
+}

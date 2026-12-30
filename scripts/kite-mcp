@@ -1,0 +1,16 @@
+#!/bin/bash
+# stdio MCP server for Kite: forwards to the browser's local MCP endpoint.
+#   claude mcp add --scope user kite -- /path/to/kite-mcp
+# Finds Kite.app ($KITE_APP, this repo's build/, /Applications, ~/Applications or
+# via Spotlight) and runs its built-in bridge (`Kite --mcp-stdio`), which reads
+# ~/Library/Application Support/Kite/agent.json and starts Kite headless if needed.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+for app in "${KITE_APP:-}" "$here/../build/Kite.app" "/Applications/Kite.app" "$HOME/Applications/Kite.app"; do
+  if [ -n "$app" ] && [ -x "$app/Contents/MacOS/Kite" ]; then exec "$app/Contents/MacOS/Kite" --mcp-stdio "$@"; fi
+done
+app="$(mdfind 'kMDItemCFBundleIdentifier == "com.arturberkovics.kite"' 2>/dev/null | head -n 1)"
+[ -n "$app" ] || app="$(mdfind 'kMDItemCFBundleIdentifier == "local.kite.browser"' 2>/dev/null | head -n 1)"
+if [ -n "$app" ] && [ -x "$app/Contents/MacOS/Kite" ]; then exec "$app/Contents/MacOS/Kite" --mcp-stdio "$@"; fi
+echo "kite-mcp: Kite.app not found; set KITE_APP=/path/to/Kite.app" >&2
+exit 1

@@ -9,11 +9,10 @@ cache=${KITE_VIDEO_CACHE:-"${KITE_SCRATCH_PATH:-.build}/kite-video"}
 mkdir -p "$cache"
 cache=$(cd "$cache" && pwd)
 archs=$(lipo -archs "$app/Contents/MacOS/Kite")
-runner="$(cd "$(dirname "$0")" && pwd)/video-quickjs.c"
 thinner="$(cd "$(dirname "$0")" && pwd)/thin-archs.py"
 both="$(cd "$(dirname "$0")" && pwd)/video-ffmpeg.c"
 python="$(cd "$(dirname "$0")" && pwd)/video-python"  # yt-dlp as one program (build.sh there)
-key="$(cat "$0" "$runner" "$thinner" "$both" "$python"/* | shasum -a 256 | cut -c1-16)-${archs// /-}"
+key="$(cat "$0" "$thinner" "$both" "$python"/* | shasum -a 256 | cut -c1-16)-${archs// /-}"
 # Upstream makefiles require a source path without spaces. Keep publication
 # on the cache volume so two simultaneous builds can atomically pick a winner.
 stage=$(mktemp -d /tmp/kite-video-build.XXXXXXXX)
@@ -45,9 +44,10 @@ if [ ! -d "$cache/$key" ]; then
   unzip -q "$stage/extractor.zip" -d "$official"
   mv "$official/yt-dlp_macos" "$official/yt-dlp"
   # yt-dlp's modules are packed into the program (video-python/pack.py). Files they read stay beside it:
-  # curl_cffi's library (a browser's TLS handshake, for sites that ask for one), the certificates and
-  # the solver scripts of YouTube's player. Package data is found through the .dist-info folders.
-  for part in curl_cffi yt_dlp_ejs THIRD_PARTY_LICENSES.txt "$official"/_internal/*.dist-info; do
+  # curl_cffi's library (a browser's TLS handshake, for sites that ask for one) and the certificates.
+  # Package data is found through the .dist-info folders. Left out: yt_dlp_ejs (the scripts that solve
+  # YouTube's player challenges): Kite doesn't save videos from YouTube and has no JavaScript runtime.
+  for part in curl_cffi THIRD_PARTY_LICENSES.txt "$official"/_internal/*.dist-info; do
     ditto "$official/_internal/${part##*/}" "$tools/_internal/${part##*/}"
   done
   cp "$official/_internal/certifi/cacert.pem" "$tools/_internal/certifi/"
@@ -81,7 +81,6 @@ NOTICE
      mkdir -p include/lame
      cp "$stage/lame-3.100/include/lame.h" include/lame/
      cp lame/libmp3lame/.libs/libmp3lame.a .
-     clang -O2 -arch "$arch" -mmacosx-version-min=13.0 "$runner" -framework JavaScriptCore -o qjs
      "$src/configure" --arch="$arch" --enable-cross-compile --target-os=darwin \
        --cc=clang --extra-cflags="-I./include -arch $arch -mmacosx-version-min=13.0" --extra-ldflags="-L. -arch $arch -mmacosx-version-min=13.0" \
        --disable-autodetect --disable-network --disable-doc --disable-debug --disable-x86asm --disable-everything --disable-ffplay --optflags=-Os \
@@ -103,9 +102,9 @@ NOTICE
      clang -O2 "$both" only-ffmpeg.o only-ffprobe.o $(make -s -f kite.mk kite-libraries) -o ffmpeg
      strip -x ffmpeg
      "$python/build.sh" "$arch" "$stage" "$stage/$arch/yt-dlp-build" "$official" "$PWD/yt-dlp"
-     test -x qjs && test -x ffmpeg && test -x yt-dlp) 3>&2 >"$stage/build.log" 2>&1
+     test -x ffmpeg && test -x yt-dlp) 3>&2 >"$stage/build.log" 2>&1
   done
-  for bin in ffmpeg yt-dlp qjs; do
+  for bin in ffmpeg yt-dlp; do
     inputs=()
     for arch in $archs; do inputs+=("$stage/$arch/$bin"); done
     lipo -create "${inputs[@]}" -output "$tools/$bin"
@@ -132,13 +131,6 @@ if [ -z "${KITE_NO_STRIP:-}" ]; then strip -no_code_signature_warning -x "$curl"
 sign_opts=("$@")
 sign "$curl"
 sign "$dest/ffmpeg"
-qjs_entitlements="$stage/qjs.entitlements"
-cat > "$qjs_entitlements" <<'PLIST'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict><key>com.apple.security.cs.allow-jit</key><true/></dict></plist>
-PLIST
-sign --entitlements "$qjs_entitlements" "$dest/qjs"
 # Library validation requires a real signing team. Local ad hoc builds have none.
 if [ "$identity" = - ]; then codesign --force --sign - "$dest/yt-dlp"; else sign "$dest/yt-dlp"; fi
 # Run the signed program once, with checks of the C code linked into it and the files beside it

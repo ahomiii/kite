@@ -1,0 +1,102 @@
+{
+  "kite": {
+    "launchMs": 287,
+    "launchRuns": [
+      291,
+      287,
+      305
+    ],
+    "launchLoadedMs": 2144,
+    "linkMs": 0,
+    "linkPerPage": [
+      0,
+      0
+    ],
+    "linkErrors": 0,
+    "memoryMB": 2032.3,
+    "memoryRuns": [
+      2032.3,
+      2150.7,
+      2175.5
+    ],
+    "adsShown": 0,
+    "adRequests": 7,
+    "adPages": 4,
+    "sizeMB": 114
+  },
+  "safari": {
+    "launchMs": 811,
+    "launchRuns": [
+      843,
+      811,
+      818
+    ],
+    "launchLoadedMs": 3508,
+    "linkMs": 317,
+    "linkPerPage": [
+      269,
+      364
+    ],
+    "linkErrors": 0,
+    "memoryMB": 2901.5,
+    "memoryRuns": [
+      2959,
+      2901.5,
+      2942.2
+    ],
+    "adsShown": 39,
+    "adRequests": 356,
+    "adPages": 4,
+    "sizeMB": 35
+  },
+  "chrome": {
+    "launchMs": 643,
+    "launchRuns": [
+      657,
+      652,
+      643
+    ],
+    "launchLoadedMs": 1513,
+    "linkMs": 470,
+    "linkPerPage": [
+      271,
+      668
+    ],
+    "linkErrors": 0,
+    "memoryMB": 2386.9,
+    "memoryRuns": [
+      2569.2,
+      2524.4,
+      2386.9
+    ],
+    "adsShown": 20,
+    "adRequests": 259,
+    "adPages": 4,
+    "sizeMB": 1513
+  },
+  "brave": {
+    "launchMs": 565,
+    "launchRuns": [
+      565,
+      711,
+      577
+    ],
+    "launchLoadedMs": 1615,
+    "linkMs": 483,
+    "linkPerPage": [
+      244,
+      721
+    ],
+    "linkErrors": 3,
+    "memoryMB": 3023.1,
+    "memoryRuns": [
+      3023.1,
+      3885.4,
+      4443.5
+    ],
+    "adsShown": 0,
+    "adRequests": 7,
+    "adPages": 4,
+    "sizeMB": 642
+  }
+}

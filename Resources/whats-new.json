@@ -1,0 +1,63 @@
+{
+  "releases": [
+    {
+      "version": "1.1.0",
+      "date": "",
+      "notes": [
+        "Spaces have colors: pick one for each space and the window takes it on.",
+        "Each space can keep its own favorites.",
+        "Closing a tab takes you back to the tab you used before it.",
+        "Split view: up to four tabs side by side, stacked or in a grid. Option-click a link to open it next to the page.",
+        "⌥⌘-click a link to open it in a little window, and Shift-click to peek at it.",
+        "Links from other apps can open in a little window.",
+        "Change any keyboard shortcut in Settings.",
+        "Three performance modes: Efficiency, Balanced and Performance.",
+        "Point at a tab to see how much memory it uses.",
+        "The sidebar can sit on the right, and its color can follow the page, the space or stay black and white.",
+        "Tab groups sit in a soft container in their color.",
+        "Setup runs in your browser window and shows each choice live.",
+        "Import from 22 more browsers, including Dia with its spaces, Orion, Helium, Comet and DuckDuckGo.",
+        "Settings are easier to find, with clearer names, Reset all settings and this page.",
+        "A second engine, Chromium, as an optional download in Settings ▸ Browser engine. Choose WebKit, Chromium, or Automatic, which keeps streaming sites on WebKit. You can also pick the engine per site.",
+        "The Chromium engine updates itself in the background whenever a new stable version is out.",
+        "Ad blocking, saved passwords, passkeys, video downloads, preloading and AI agents work the same with either engine."
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "date": "2026-12-19",
+      "notes": [
+        "Ad blocking starts within a second on the first launch.",
+        "Force dark mode makes websites a little lighter and easier to read.",
+        "Screenshot thumbnails show over full screen.",
+        "A download the server refuses says why.",
+        "Web pages can open the print panel.",
+        "Closed pinned tabs and favorites reopen where they were.",
+        "Clearing recent history removes only the recent visits.",
+        "Saved passwords and sign-ins are better protected."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-14",
+      "notes": [
+        "Smoother tab grouping.",
+        "Clearer preloading statistics.",
+        "More readable sidebars in dark mode.",
+        "New in Appearance: force dark mode on websites and edge-to-edge full screen.",
+        "Safer downloads, better private browsing, and better password and session recovery."
+      ]
+    },
+    {
+      "version": "0.1.9",
+      "date": "2026-12-07",
+      "notes": [
+        "The first public release.",
+        "Use your own picture as the new tab background.",
+        "Runs on macOS 13 Ventura and on Intel Macs.",
+        "Security, crash and performance fixes.",
+        "Updated Terms of Use and Privacy Notice."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kite-telemetry",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // No request logs: the endpoint keeps nothing about senders (docs/telemetry.md).
+  "observability": { "enabled": false },
+  // Deletes data older than 24 months, every day at 03:17 UTC.
+  "triggers": { "crons": ["17 3 * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "kite-telemetry", "database_id": "6ff4b435-cbe8-4436-b036-d9ffeb7a75d4" }
+  ]
+}

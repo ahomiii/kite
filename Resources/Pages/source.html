@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<title>view-source</title>
+<script src="kite.js"></script>
+<style>
+  :root { --bg: #fff; --fg: #1c1c1d; --gutter: #909093; --rule: #e4e4e5; --tag: #881280; --attr: #994500; --val: #1a1aa6;
+    --comment: #236e25; --doctype: #8a8a8a; --js: #303942; --css: #303942; --link: #1a1aa6; --bar: #f2f2f3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1c1d; --fg: #e4e4e5; --gutter: #78787c; --rule: #303032; --tag: #5db0d7; --attr: #9bbbdc; --val: #f29766;
+      --comment: #898989; --doctype: #8a8a8a; --js: #d5d5d6; --css: #d5d5d6; --link: #f29766; --bar: #252527; }
+  }
+  /* Interface presets (<html data-ui>): the bar and rules take the preset's neutrals. */
+  :root[data-ui=arc] { --bar: #fafbff; --rule: rgba(0,0,0,.07); }
+  @media (prefers-color-scheme: dark) {
+    :root[data-ui=arc] { --bar: #262628; --rule: rgba(255,255,255,.08); }
+  }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font: 12px/1.5 "SF Mono", ui-monospace, Menlo, monospace; }
+  .bar { position: sticky; top: 0; display: flex; gap: 16px; align-items: center; padding: 6px 12px; background: var(--bar);
+    border-bottom: 1px solid var(--rule); font: 12px -apple-system, system-ui, sans-serif; z-index: 1; }
+  .bar .url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .75; }
+  .bar label { display: flex; gap: 6px; align-items: center; cursor: pointer; white-space: nowrap; }
+  .wrap { display: flex; align-items: flex-start; }
+  pre { margin: 0; padding: 8px 0; font: inherit; tab-size: 4; }
+  .gutter { flex: none; padding: 8px 12px 8px 16px; text-align: right; color: var(--gutter); user-select: none; -webkit-user-select: none;
+    border-right: 1px solid var(--rule); }
+  .code { flex: 1; min-width: 0; padding-left: 12px; white-space: pre; }
+  body.wrapped .code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  body.wrapped .gutter { display: none; }
+  .t { color: var(--tag); } .an { color: var(--attr); } .av { color: var(--val); } .c { color: var(--comment); }
+  .d { color: var(--doctype); } .js { color: var(--js); } .css { color: var(--css); }
+  .av a { color: var(--link); }
+  .msg { padding: 40px; font: 14px -apple-system, system-ui, sans-serif; color: var(--gutter); }
+</style>
+</head>
+<body>
+<div class="bar"><span class="url" id="url"></span><span id="info"></span><label><input type="checkbox" id="wrap">Line wrap</label></div>
+<div id="out" class="msg">Loading…</div>
+<script>
+'use strict';
+const target = new URLSearchParams(location.search).get('url') || '';
+document.title = 'view-source:' + target;
+$('#url').textContent = target;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const LIMIT = 2 << 20;   // highlight up to 2 MB; larger sources render as plain text
+
+// Links in the source open as source too: web links, and file: links only when the
+// source itself is a local file (a web page's source can't point at your files).
+const localSource = /^file:/i.test(target);
+function resolve(value) {
+  try { const u = new URL(value, target); return (localSource ? /^(https?|file):$/ : /^https?:$/).test(u.protocol) ? u.href : null; } catch { return null; }
+}
+
+// Attribute names, and values that are quoted or unquoted. Unquoted values can't
+// contain quotes, so every alternative is unambiguous and matching stays linear.
+const NAME = `[^\\s"'<>\\/=]+`, VALUE = `"[^"]*"|'[^']*'|[^\\s<>"']+`;
+const ATTR = new RegExp(`(\\s+)|(${NAME})(?:(\\s*=\\s*)(${VALUE}))?|([\\s\\S])`, 'g');
+const TAG = new RegExp(`<(\\/?)([a-zA-Z][\\w:.-]*)((?:\\s+${NAME}(?:\\s*=\\s*(?:${VALUE}))?)*)\\s*(\\/?)>`, 'y');
+
+function attrs(text) {
+  let out = '';
+  const re = ATTR;
+  re.lastIndex = 0;
+  let m;
+  while ((m = re.exec(text))) {
+    if (m[1]) { out += m[1]; continue; }
+    if (m[5]) { out += esc(m[5]); continue; }
+    out += '<span class="an">' + esc(m[2]) + '</span>';
+    if (m[3] !== undefined) out += esc(m[3]);
+    if (m[4] !== undefined) {
+      const name = m[2].toLowerCase();
+      const raw = m[4].replace(/^["']|["']$/g, '');
+      const link = (name === 'href' || name === 'src') && resolve(raw);
+      out += '<span class="av">' + (link ? '<a href="kite://source?url=' + encodeURIComponent(link) + '">' + esc(m[4]) + '</a>' : esc(m[4])) + '</span>';
+    }
+  }
+  return out;
+}
+
+// Incremental highlighter: next(budget) returns the HTML of the next pieces
+// (whole spans only, about `budget` characters); done once the source is used up.
+function highlighter(src) {
+  const lower = src.toLowerCase();
+  const tag = TAG;
+  const n = src.length;
+  let i = 0;
+  function next(budget) {
+    let out = '';
+    while (i < n && out.length < budget) {
+      const lt = src.indexOf('<', i);
+      if (lt < 0) { out += esc(src.slice(i)); i = n; break; }
+      if (lt > i) out += esc(src.slice(i, lt));
+      i = lt;
+      if (src.startsWith('<!--', i)) {
+        const end = src.indexOf('-->', i + 4), j = end < 0 ? n : end + 3;
+        out += '<span class="c">' + esc(src.slice(i, j)) + '</span>'; i = j; continue;
+      }
+      if (lower.startsWith('<!doctype', i)) {
+        const end = src.indexOf('>', i), j = end < 0 ? n : end + 1;
+        out += '<span class="d">' + esc(src.slice(i, j)) + '</span>'; i = j; continue;
+      }
+      tag.lastIndex = i;
+      const m = tag.exec(src);
+      if (!m) { out += '&lt;'; i++; continue; }
+      out += '<span class="t">&lt;' + m[1] + esc(m[2]) + '</span>' + attrs(m[3]) + '<span class="t">' + m[4] + '&gt;</span>';
+      i = tag.lastIndex;
+      const name = m[2].toLowerCase();
+      if (!m[1] && !m[4] && /^(script|style|textarea|title)$/.test(name)) {
+        const close = lower.indexOf('</' + name, i), j = close < 0 ? n : close;
+        if (j > i) out += '<span class="' + (name === 'script' ? 'js' : name === 'style' ? 'css' : '') + '">' + esc(src.slice(i, j)) + '</span>';
+        i = j;
+      }
+    }
+    return out;
+  }
+  return { next, get done() { return i >= n; } };
+}
+
+// Highlights into `code` a few milliseconds at a time, so big pages stay responsive.
+function highlightInto(code, text) {
+  const hl = highlighter(text);
+  (function pump() {
+    const start = performance.now();
+    while (!hl.done && performance.now() - start < 12) code.insertAdjacentHTML('beforeend', hl.next(32 * 1024));
+    if (!hl.done) setTimeout(pump, 0);
+  })();
+}
+
+function render(r) {
+  if (!r || r.error) { $('#out').textContent = (r && r.error) || 'Couldn’t load the source.'; return; }
+  const text = r.text || '';
+  const lines = text.split('\n').length;
+  let gutter = '';
+  for (let i = 1; i <= lines; i++) gutter += i + '\n';
+  const out = $('#out');
+  out.className = 'wrap';
+  out.innerHTML = '';
+  const g = h('pre.gutter', { 'aria-hidden': 'true' }); g.textContent = gutter;
+  const code = h('pre.code');
+  out.append(g, code);
+  if (text.length > LIMIT) code.textContent = text; else highlightInto(code, text);
+  const kb = (text.length / 1024).toFixed(text.length < 10240 ? 1 : 0);
+  $('#info').textContent = `${lines.toLocaleString()} lines · ${kb} KB${r.truncated ? ' (truncated)' : ''}${r.status >= 400 ? ' · HTTP ' + r.status : ''}`;
+}
+
+$('#wrap').addEventListener('change', e => {
+  document.body.classList.toggle('wrapped', e.target.checked);
+  try { localStorage.setItem('wrap', e.target.checked ? '1' : ''); } catch {}
+});
+try { if (localStorage.getItem('wrap')) { $('#wrap').checked = true; document.body.classList.add('wrapped'); } } catch {}
+
+if (!target) render({ error: 'No URL.' });
+else kite.call('source.fetch', { url: target }).then(render, () => render(null));
+</script>
+</body>
+</html>

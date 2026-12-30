@@ -1,0 +1,69 @@
+{
+ "checksum": "0",
+ "version": 1,
+ "roots": {
+  "bookmark_bar": {
+   "children": [
+    {
+     "id": "1",
+     "name": "Example",
+     "type": "url",
+     "url": "https://example.com/",
+     "date_added": "13300000000000000"
+    },
+    {
+     "id": "2",
+     "name": "News",
+     "type": "folder",
+     "children": [
+      {
+       "id": "3",
+       "name": "News A",
+       "type": "url",
+       "url": "https://news.example/a",
+       "date_added": "13300000000000000"
+      },
+      {
+       "id": "4",
+       "name": "News B",
+       "type": "url",
+       "url": "https://news.example/b",
+       "date_added": "13300000000000000"
+      }
+     ],
+     "date_added": "13300000000000000"
+    },
+    {
+     "id": "5",
+     "name": "Bookmarklet",
+     "type": "url",
+     "url": "javascript:alert(1)",
+     "date_added": "13300000000000000"
+    }
+   ],
+   "name": "Bookmarks bar",
+   "type": "folder",
+   "id": "0"
+  },
+  "other": {
+   "children": [
+    {
+     "id": "6",
+     "name": "Other",
+     "type": "url",
+     "url": "https://other.example/",
+     "date_added": "13300000000000000"
+    }
+   ],
+   "name": "Other bookmarks",
+   "type": "folder",
+   "id": "0"
+  },
+  "synced": {
+   "children": [],
+   "name": "Mobile bookmarks",
+   "type": "folder",
+   "id": "0"
+  }
+ }
+}
