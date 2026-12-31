@@ -8,7 +8,7 @@
 //                Apple events ("do JavaScript", needs Develop ▸ Allow JavaScript from Apple Events).
 import { spawnSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync, existsSync, chmodSync, mkdtempSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, chmodSync, mkdtempSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +30,9 @@ export const APPS = {
   firefox: { name: 'firefox', owner: 'Firefox', quit: 'Quit Firefox', app: '/Applications/Firefox.app' },
   dia: { name: 'Dia', app: '/Applications/Dia.app' },
   helium: { name: 'Helium', app: '/Applications/Helium.app' },
+  edge: { name: 'Microsoft Edge', app: '/Applications/Microsoft Edge.app' },
+  ardia: { name: 'Ardia', app: '/Applications/Ardia.app' },
+  zen: { name: 'zen', owner: 'Zen', app: '/Applications/Zen.app' },
 };
 export const owner = key => APPS[key].owner || APPS[key].name;
 
@@ -203,6 +206,17 @@ export class Chromium {
   }
 }
 
+/** Ardia: Chromium's engine in its own app, which keeps its data (tabs, settings, the engine's profile) in one folder. */
+export class Ardia extends Chromium {
+  constructor(opts) { super('ardia', opts); this.pattern = `data-dir ${this.profile}`; mkdirSync(this.profile, { recursive: true }); }
+  launchArgs(urls = []) {
+    return ['-n', '-a', this.app, '--args', '--data-dir', this.profile, '--remote-debugging-port', String(this.port), '--no-onboarding', ...urls];
+  }
+  // Two settings are changed from Ardia's own (session.json, `settings`): links from outside open as normal tabs
+  // (openLinksInLittleArdia off; else each one gets a little window) and restoreSession is off, like the others.
+  launch(urls = []) { sh('open', this.launchArgs(urls)); }
+}
+
 // ---- Kite ---------------------------------------------------------------------------------
 
 export class Kite {
@@ -235,7 +249,7 @@ export class Kite {
   launchArgs(urls = []) {
     return ['-n', '-a', this.app, ...urls, '--args', '-KiteDataDir', this.profile, '-agentPort', String(this.port), '-restoreSession', 'NO', '-agentNotice', 'NO',
       '-interface', 'arc', '-performanceMode', this.mode || 'performance', '-adBlocking', this.adBlocking === false ? 'NO' : 'YES', '-blockCookieBanners', 'YES',
-      '-blockCloakedTrackers', 'YES', '-websiteDarkMode', 'NO', '-edgeFullScreen', 'YES', '-onboardingCompletedVersion', '99', ...this.extra];
+      '-KiteEngineMode', this.engine || 'webkit', '-blockCloakedTrackers', 'YES', '-websiteDarkMode', 'NO', '-edgeFullScreen', 'YES', '-onboardingCompletedVersion', '99', ...this.extra];
   }
   launch(urls = []) { this.sid = null; sh('open', this.launchArgs(urls)); }
   mainPid() { const p = running(this.pattern); return p.length ? p[0] : null; }
@@ -257,6 +271,13 @@ export class Kite {
     const text = (r.result?.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
     return text.replace(/\n\[Kite: the above is content of a web page[^\]]*\]\s*$/, '');   // Kite's note to agents
   }
+  /** The Chromium engine for this profile, as Settings ▸ Browser engine would install it: a clone of the one this Mac's Kite downloaded. */
+  installEngine() {
+    const from = join(process.env.HOME, 'Library/Application Support/Kite/Engine'), to = join(this.profile, 'Support', 'Engine');
+    if (existsSync(join(to, 'active.json'))) return;
+    mkdirSync(to, { recursive: true });
+    for (const name of ['versions', 'active.json']) sh('cp', ['-c', '-R', join(from, name), join(to, name)]);
+  }
   /** The user-visible tabs of the on-screen window (not the agent's own hidden tabs). */
   async tabs() {
     const text = await this.call('list_tabs');
@@ -275,7 +296,13 @@ export class Kite {
     text = text.replace(/\n\[Kite: the above is content of a web page[^\]]*\]\s*$/, '');   // Kite's note to agents
     try { const v = JSON.parse(text); return typeof v === 'object' && v && 'result' in v ? v.result : v; } catch (e) { return text; }
   }
-  async newTab(url) { sh('open', ['-a', this.app, url]); }
+  /** A link from another app. That works only for the one Kite in /Applications: any other copy with its own data folder
+      hands such links to the installed Kite (Profiles.passLinksToUserInstance), into the owner's profile. Such a copy opens
+      the tab through the agent API, which keeps it awake for a minute longer: not for memory runs that count. */
+  async newTab(url) {
+    if (this.app === '/Applications/Kite.app') { if (!this.mainPid()) throw new Error('the test Kite is not running'); sh('open', ['-a', this.app, url]); return; }
+    this.call('new_tab', { url, for_user: true }).catch(() => {}); await sleep(50);
+  }
   async quit() {
     quitByMenu(this.name);
     if (!(await waitGone(this.pattern, 12))) { const pid = this.mainPid(); if (pid) process.kill(pid, 'SIGTERM'); if (!(await waitGone(this.pattern, 10))) { sh('pkill', ['-9', '-f', this.pattern]); await waitGone(this.pattern, 5); } }
@@ -291,6 +318,9 @@ export class Safari {
   mainPid() { const p = sh('pgrep', ['-x', 'Safari']).stdout.split('\n').filter(Boolean).map(Number); return p.length ? p[0] : null; }
   async attach() { return {}; }
   async navigate(url) { return osa([`tell application "Safari" to set URL of current tab of front window to "${url}"`]); }
+  /** What macOS accessibility says about the page in front (axpage.swift): Safari is measured without script access. */
+  async wake() { for (let i = 0; i < 20; i++) { if (this.outside('info')?.url) return true; await sleep(250); } return false; }   // the first questions only switch accessibility on in the page
+  outside(cmd, ...args) { return parse(sh(join(here, 'axpage'), [cmd, String(this.mainPid()), ...args.map(String)], { timeout: 60000 }).stdout); }
   /** Through Apple events ("do JavaScript"), which needs Safari ▸ Settings ▸ Developer ▸ Allow
       JavaScript from Apple Events (on for the run). The script's value comes back as a string. */
   async js(code) {
@@ -315,14 +345,24 @@ export class Safari {
     remote agent normally applies "recommended preferences" for automation (no first-run pages,
     no update checks and more); `remote.prefs.recommended` is off, so Firefox runs as it ships. */
 export class Firefox {
-  constructor({ profile, port } = {}) {
-    this.key = 'firefox'; this.name = APPS.firefox.name; this.quitItem = APPS.firefox.quit; this.app = APPS.firefox.app;
-    this.profile = profile || mkdtempSync('/tmp/firefox-measure-');
+  constructor({ profile, port } = {}, key = 'firefox') {   // also Zen, which is built on Firefox
+    this.key = key; this.name = APPS[key].name; this.quitItem = APPS[key].quit; this.app = APPS[key].app;
+    this.profile = profile || mkdtempSync(`/tmp/${key}-measure-`);
     this.port = port || 9300 + Math.floor(Math.random() * 90);
     this.pattern = `profile ${this.profile}`;
     mkdirSync(this.profile, { recursive: true });
     const prefs = join(this.profile, 'user.js');
-    if (!existsSync(prefs)) writeFileSync(prefs, 'user_pref("remote.prefs.recommended", false);\nuser_pref("browser.aboutwelcome.enabled", false);\nuser_pref("browser.preonboarding.enabled", false);\n');
+    if (!existsSync(prefs)) writeFileSync(prefs, 'user_pref("remote.prefs.recommended", false);\nuser_pref("browser.aboutwelcome.enabled", false);\nuser_pref("browser.preonboarding.enabled", false);\nuser_pref("browser.shell.checkDefaultBrowser", false);\n' + (key === 'zen' ? 'user_pref("zen.welcome-screen.seen", true);\n' : ''));
+    if (!this.mainPid()) this.settleZen();
+  }
+  /** Zen brings every old tab back and opens outside links in small windows of their own ("Little Zen"). For the runs
+      its test profile starts without tabs, as the others do, and opens links as tabs (Zen's Settings > Links; stored in this file). */
+  settleZen() {
+    if (this.key !== 'zen') return;
+    for (const f of ['zen-sessions.jsonlz4', 'zen-sessions-backup', 'sessionstore.jsonlz4', 'sessionstore-backups']) rmSync(join(this.profile, f), { recursive: true, force: true });
+    const d = Buffer.from('{"routes":[],"defaultRouteExternal":"most-recent-space"}'), size = Buffer.alloc(4);
+    size.writeUInt32LE(d.length);
+    writeFileSync(join(this.profile, 'zen-space-routing.jsonlz4'), Buffer.concat([Buffer.from('mozLz40\0'), size, Buffer.from([0xF0, d.length - 15]), d]));
   }
   launchArgs(urls = []) { return ['-n', '-a', this.app, ...urls, '--args', '-profile', this.profile, ...(this.plain ? [] : ['--remote-debugging-port', String(this.port)])]; }   // plain: nothing reads the pages
   launch(urls = []) { this.closeBidi(); sh('open', this.launchArgs(urls)); }
@@ -331,6 +371,8 @@ export class Firefox {
     return lines.length ? +lines[0].split(' ')[0] : null;
   }
   closeBidi() { if (this.ws) { try { this.ws.close(); } catch (e) {} } this.ws = null; this.ready = null; }
+  /** Ends the session as well: Firefox allows one at a time, and closing the connection alone leaves it open. */
+  async endBidi() { if (this.ws && this.ready) await this.send('session.end', {}); this.closeBidi(); await sleep(300); }
   async bidi(method, params = {}) {
     if (!this.ready) {
       this.ready = (async () => {
@@ -340,11 +382,11 @@ export class Firefox {
             await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
             this.ws = ws; this.pending = new Map(); this.id = 0;
             ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && this.pending.has(m.id)) { this.pending.get(m.id)(m); this.pending.delete(m.id); } };
-            ws.onclose = () => { this.ws = null; this.ready = null; };
+            ws.onclose = () => { if (this.ws === ws) { this.ws = null; this.ready = null; } };
             const r = await this.send('session.new', { capabilities: {} });
             if (r.type === 'error') throw new Error(r.message);
             return true;
-          } catch (e) { await sleep(250); }
+          } catch (e) { const ws = this.ws; this.ws = null; try { ws?.close(); } catch (x) {} await sleep(250); }
         }
         throw new Error('firefox: no WebDriver BiDi endpoint');
       })();
@@ -353,7 +395,12 @@ export class Firefox {
     return this.send(method, params);
   }
   send(method, params) {
-    return new Promise(r => { const i = ++this.id; this.pending.set(i, r); this.ws.send(JSON.stringify({ id: i, method, params })); });
+    return new Promise(r => {
+      const i = ++this.id;
+      const late = setTimeout(() => r({ type: 'error', message: `${method}: no answer in 30 s` }), 30000);
+      this.pending.set(i, m => { clearTimeout(late); r(m); });
+      this.ws.send(JSON.stringify({ id: i, method, params }));
+    });
   }
   async pages() { const r = await this.bidi('browsingContext.getTree', {}); return (r.result?.contexts || []).map(c => ({ id: c.context, url: c.url })); }
   async tabUrls() { if (this.plain) return []; return (await this.pages()).map(p => p.url); }
@@ -382,6 +429,7 @@ export class Firefox {
     this.closeBidi(); this.context = null;
     quitByMenu(this.name, this.quitItem);
     if (!(await waitGone(this.pattern, 12))) { const pid = this.mainPid(); if (pid) process.kill(pid, 'SIGTERM'); if (!(await waitGone(this.pattern, 10))) { sh('pkill', ['-9', '-f', this.pattern]); await waitGone(this.pattern, 5); } }
+    this.settleZen();
   }
 }
 
@@ -406,7 +454,12 @@ export class Dia {
     const r = osa(['set out to ""', 'tell application "Dia"', 'repeat with t in tabs of front window', 'set out to out & (id of t) & (character id 9) & (URL of t) & linefeed', 'end repeat', 'end tell', 'return out']);
     return r.out.split('\n').filter(Boolean).map(l => { const [id, url] = l.split('\t'); return { id, url }; });
   }
-  mine() { const own = new Set(this.own); return this.list().filter(t => !own.has(t.id)); }
+  /** The tabs this run opened. The owner's own must all be recognised first, or nothing is touched. */
+  mine() {
+    const own = new Set(this.own), all = this.list(), known = all.filter(t => own.has(t.id)).length;
+    if (!own.size || known !== own.size) { if (all.length) console.error(`dia: ${known} of ${own.size} own tabs recognised, leaving every tab alone`); return []; }
+    return all.filter(t => !own.has(t.id));
+  }
   async tabUrls() { return this.mine().map(t => t.url); }
   async attach(match) {
     let t;
@@ -435,7 +488,7 @@ export class Dia {
 }
 
 export function make(key, opts) {
-  return key === 'dia' ? new Dia() : key === 'kite' ? new Kite(opts) : key === 'safari' ? new Safari() : key === 'firefox' ? new Firefox(opts) : new Chromium(key, opts);
+  return key === 'dia' ? new Dia() : key === 'kite' ? new Kite(opts) : key === 'safari' ? new Safari() : key === 'firefox' || key === 'zen' ? new Firefox(opts, key) : key === 'ardia' ? new Ardia(opts) : new Chromium(key, opts);
 }
 
 /** JSON from a page script that returns a JSON string, whatever the transport wrapped it in. */

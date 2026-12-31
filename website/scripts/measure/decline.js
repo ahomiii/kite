@@ -12,7 +12,7 @@
     }
   }
   if (!used.length) {
-    const wanted = /^(reject all( non-(required|essential))?( cookies)?|reject non-essential|reject( and close)?|decline( all)?( cookies)?|refuse( all)?|deny( all)?|(use )?(only )?(strictly )?(necessary|essential)( cookies)?( only)?|continue without (accepting|agreeing)|do not (accept|consent)|disagree|nem fogadom el|elutasít(om|ás)?( mindet| az összeset)?)$/i;   // and the Hungarian ones (this Mac is in Hungary)
+    const wanted = /^(reject all( non-(required|essential))?( cookies)?|reject non-essential|reject( and close)?|decline( all)?( cookies)?|refuse( all)?|deny( all)?|(use )?(only )?(strictly )?(necessary|essential)( cookies)?( only)?|continue without (accepting|agreeing)|do not (accept|consent)|(i )?disagree|i do not agree|nem fogadom el|az összes elutasítása|elutasít(om|ás)?( mindet| az összeset)?)$/i;   // and the Hungarian ones (this Mac is in Hungary)
     for (const el of document.querySelectorAll('button, [role="button"], input[type="button"], input[type="submit"], a')) {
       const text = norm(el);
       if (text && text.length < 40 && wanted.test(text)) { el.click(); used.push('button: ' + text); break; }

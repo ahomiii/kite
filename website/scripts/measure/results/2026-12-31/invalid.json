@@ -1,0 +1,410 @@
+[
+ {
+  "phase": "sites",
+  "browser": "firefox",
+  "round": 1,
+  "at": "2026-12-31T00:03:46.259Z",
+  "why": "Amazon showed a \"continue shopping\" page instead of its home page"
+ },
+ {
+  "phase": "sites",
+  "browser": "firefox",
+  "round": 3,
+  "at": "2026-12-31T00:07:44.078Z",
+  "why": "Amazon showed a robot check"
+ },
+ {
+  "phase": "sites",
+  "browser": "kite",
+  "round": 1,
+  "at": "2026-12-30T23:42:29.020Z",
+  "why": "tabs opened through the agent API, which keeps each one awake for a minute longer; repeated with ordinary links"
+ },
+ {
+  "phase": "sites",
+  "browser": "kite",
+  "round": 2,
+  "at": "2026-12-30T23:44:09.161Z",
+  "why": "tabs opened through the agent API, which keeps each one awake for a minute longer; repeated with ordinary links"
+ },
+ {
+  "phase": "sites",
+  "browser": "kite",
+  "round": 3,
+  "at": "2026-12-30T23:45:49.079Z",
+  "why": "tabs opened through the agent API, which keeps each one awake for a minute longer; repeated with ordinary links"
+ },
+ {
+  "phase": "sites",
+  "browser": "zen",
+  "round": 1,
+  "at": "2026-12-31T00:30:40.119Z",
+  "why": "the pictures did not show every tab, so its pages are unproven; repeated"
+ },
+ {
+  "phase": "sites",
+  "browser": "zen",
+  "round": 2,
+  "at": "2026-12-31T00:32:38.580Z",
+  "why": "the pictures did not show every tab, so its pages are unproven; repeated"
+ },
+ {
+  "phase": "sites",
+  "browser": "zen",
+  "round": 3,
+  "at": "2026-12-31T00:34:37.286Z",
+  "why": "the pictures did not show every tab, so its pages are unproven; repeated"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 1,
+  "at": "2026-12-31T00:38:24.563Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "edition-cnn-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 1,
+  "at": "2026-12-31T00:38:59.175Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "yahoo-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 1,
+  "at": "2026-12-31T00:39:27.847Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "harrypotter-fandom-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 1,
+  "at": "2026-12-31T00:39:52.693Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "speedtest-net"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 1,
+  "at": "2026-12-31T00:40:17.943Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "ign-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 2,
+  "at": "2026-12-31T00:40:49.933Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "edition-cnn-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 2,
+  "at": "2026-12-31T00:41:15.399Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "yahoo-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 2,
+  "at": "2026-12-31T00:41:44.171Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "harrypotter-fandom-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 2,
+  "at": "2026-12-31T00:42:09.033Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "speedtest-net"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 2,
+  "at": "2026-12-31T00:42:34.302Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "ign-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 3,
+  "at": "2026-12-31T00:43:06.502Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "edition-cnn-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 3,
+  "at": "2026-12-31T00:43:31.657Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "yahoo-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 3,
+  "at": "2026-12-31T00:44:00.371Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "harrypotter-fandom-com"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 3,
+  "at": "2026-12-31T00:44:25.298Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "speedtest-net"
+ },
+ {
+  "phase": "ads",
+  "browser": "safari",
+  "round": 3,
+  "at": "2026-12-31T00:44:50.447Z",
+  "why": "repeated: Fandom's cookie notice was still open and Yahoo's ads in the feed were not counted",
+  "site": "ign-com"
+ },
+ {
+  "phase": "sites",
+  "browser": "firefox",
+  "round": 2,
+  "at": "2026-12-31T04:38:04.401Z",
+  "why": "Amazon showed a robot check"
+ },
+ {
+  "phase": "sites",
+  "browser": "firefox",
+  "round": 3,
+  "at": "2026-12-31T04:40:03.225Z",
+  "why": "Amazon showed a robot check"
+ },
+ {
+  "phase": "sites",
+  "browser": "zen",
+  "round": 1,
+  "at": "2026-12-31T04:42:07.830Z",
+  "why": "Amazon showed a \"continue shopping\" page instead of its home page"
+ },
+ {
+  "phase": "sites",
+  "browser": "zen",
+  "round": 2,
+  "at": "2026-12-31T04:44:06.528Z",
+  "why": "Amazon showed a \"continue shopping\" page instead of its home page"
+ },
+ {
+  "phase": "sites",
+  "browser": "zen",
+  "round": 2,
+  "at": "2026-12-31T05:23:47.293Z",
+  "why": "Amazon showed a robot check"
+ },
+ {
+  "phase": "sites",
+  "browser": "zen",
+  "round": 3,
+  "at": "2026-12-31T05:25:46.266Z",
+  "why": "Amazon showed a robot check"
+ },
+ {
+  "phase": "sites",
+  "browser": "firefox",
+  "round": 2,
+  "at": "2026-12-31T05:29:43.955Z",
+  "why": "Amazon showed a robot check"
+ },
+ {
+  "phase": "sites",
+  "browser": "firefox",
+  "round": 3,
+  "at": "2026-12-31T05:31:43.464Z",
+  "why": "Amazon showed a robot check"
+ },
+ {
+  "phase": "ads",
+  "browser": "firefox",
+  "round": 1,
+  "site": "harrypotter-fandom-com",
+  "at": "2026-12-31T00:57:10.873Z",
+  "why": "Fandom showed a robot check while the browser was remote controlled; opened without it and counted once, from pictures"
+ },
+ {
+  "phase": "ads",
+  "browser": "firefox",
+  "round": 2,
+  "site": "harrypotter-fandom-com",
+  "at": "2026-12-31T00:59:31.012Z",
+  "why": "Fandom showed a robot check while the browser was remote controlled; opened without it and counted once, from pictures"
+ },
+ {
+  "phase": "ads",
+  "browser": "firefox",
+  "round": 3,
+  "site": "harrypotter-fandom-com",
+  "at": "2026-12-31T01:01:49.890Z",
+  "why": "Fandom showed a robot check while the browser was remote controlled; opened without it and counted once, from pictures"
+ },
+ {
+  "phase": "ads",
+  "browser": "zen",
+  "round": 1,
+  "site": "harrypotter-fandom-com",
+  "at": "2026-12-31T01:27:03.111Z",
+  "why": "Fandom showed a robot check while the browser was remote controlled; opened without it and counted once, from pictures"
+ },
+ {
+  "phase": "ads",
+  "browser": "zen",
+  "round": 2,
+  "site": "harrypotter-fandom-com",
+  "at": "2026-12-31T01:29:35.166Z",
+  "why": "Fandom showed a robot check while the browser was remote controlled; opened without it and counted once, from pictures"
+ },
+ {
+  "phase": "ads",
+  "browser": "zen",
+  "round": 3,
+  "site": "harrypotter-fandom-com",
+  "at": "2026-12-31T01:32:06.965Z",
+  "why": "Fandom showed a robot check while the browser was remote controlled; opened without it and counted once, from pictures"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "webkit",
+  "round": 0,
+  "at": "2026-12-31T04:27:13.718Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "webkit",
+  "round": 1,
+  "at": "2026-12-31T04:27:20.841Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "webkit",
+  "round": 2,
+  "at": "2026-12-31T04:27:27.945Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "webkit",
+  "round": 3,
+  "at": "2026-12-31T04:27:35.019Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "chromium",
+  "round": 0,
+  "at": "2026-12-31T04:27:57.563Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "chromium",
+  "round": 1,
+  "at": "2026-12-31T04:28:13.288Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "chromium",
+  "round": 2,
+  "at": "2026-12-31T04:28:28.495Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "chromium",
+  "round": 3,
+  "at": "2026-12-31T04:28:38.403Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "webkit",
+  "round": 0,
+  "at": "2026-12-31T05:33:37.084Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "webkit",
+  "round": 1,
+  "at": "2026-12-31T05:33:44.224Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "webkit",
+  "round": 2,
+  "at": "2026-12-31T05:33:51.200Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "webkit",
+  "round": 3,
+  "at": "2026-12-31T05:33:58.319Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "chromium",
+  "round": 0,
+  "at": "2026-12-31T05:34:10.404Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "chromium",
+  "round": 1,
+  "at": "2026-12-31T05:34:36.073Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "chromium",
+  "round": 2,
+  "at": "2026-12-31T05:35:07.642Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ },
+ {
+  "phase": "launch",
+  "browser": "kite",
+  "engine": "chromium",
+  "round": 3,
+  "at": "2026-12-31T05:35:17.413Z",
+  "why": "extra run later in the night, to see whether an app that has been installed for some hours opens faster (it does not); not counted, so that Kite has three runs like the others"
+ }
+]

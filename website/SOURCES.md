@@ -1,8 +1,39 @@
 # Where the website's numbers come from
 
-**"Kite vs the rest:" table, measured in the night of December 18 to 19, 2026** with `scripts/measure/suite.mjs`, one browser
-at a time, on screen. Raw results: `scripts/measure/results/2026-12-19/` (`summary.json` holds the values behind the table).
-MacBook Pro 14-inch, 2021 (M1 Pro, 32 GB), macOS 27.2, on AC power; other apps closed except T3 Code and an idle Terminal.
+**"Kite vs the rest:" table, measured in the night of December 30 to 31, 2026** with `scripts/measure/suite.mjs`, one browser at
+a time, on screen, best of 3. Every single run: `scripts/measure/results/2026-12-31/` (`RESULTS.md` to read, `summary.json` holds
+the values behind the table, `invalid.json` the runs that don't count and why). MacBook Pro 14-inch, 2021 (M1 Pro, 32 GB),
+macOS 27.2, on AC power; other apps closed except T3 Code.
+
+- **Versions:** Kite 1.1.0 (the public download), Safari 27.2, Chrome 159.0.8154.113, Brave 159.1.101.68, Firefox 162.0.1, Dia 1.62.2,
+  Helium 0.23.4.1, Edge 159.0.4402.72, Ardia 0.2.53, Zen 1.28b. New test profiles with the browsers' own settings, except Safari (its content
+  blockers and extensions off) and Dia (it needs an account). Two settings differ in Ardia and Zen: no old tabs at the start, and links
+  from other apps open as tabs instead of small windows.
+- **Kite's settings, not the same in every row:** Performance mode on WebKit, website dark mode off. **Memory: Efficiency mode, WebKit.
+  Speedometer (the suite's runs): the Chromium engine, ad blocker off.** The other browsers ran with one setup throughout. On the other
+  engine: Speedometer 38.6 on WebKit, opening 646 ms on Chromium.
+- **Opens in:** from `open` to the first window. Kite was a fresh copy of the download. macOS opens newly copied apps more slowly: the same files of Kite 1.0.1 took 310 ms as an app installed for a while and 450 ms as a new copy (`launch-extra.json`), so an older install may be faster than the table says.
+- **Opens a link in:** click to the next page's `load`, best of 3 per page, averaged over Wikipedia and Hacker News.
+  The pointer rests on the link for 0.7 s first; Kite (Performance mode) had the page loaded by then.
+- **Memory with 8 sites open:** the app and all its helpers 75 s after the last tab opened, 1 GB = 1024 MB. Google's home page, YouTube,
+  Wikipedia, Reddit, Amazon, BBC News, IMDb and ESPN. Kite 1,293 MB, Brave 1,481 MB, Ardia 1,518 MB, Chrome 1,542 MB.
+  Kite's three runs lie far apart (1,449, 1,625, 1,293 MB). Runs where Amazon showed a robot check or an in-between
+  page instead of its home page don't count and were repeated (3 valid runs for Firefox, 3 for Zen).
+- **Ads on 5 big sites:** ads of 50 x 50 px or more on CNN, Yahoo, Fandom, Speedtest and IGN, cookies declined, lowest of 3 (one run where it was
+  0). Fandom shows Firefox and Zen a robot check while they are remote controlled: there it was opened without remote control and counted once, from pictures. Firefox gets no ads in
+  Yahoo's feed (4 instead of 17 to 19). Safari's were counted from outside (ad frames, "Ad" labels and pictures); up to 2 on Yahoo may be missing.
+- **Speedometer 3.1:** run by the owner by hand on the morning of December 31, in the browsers as they use them (own profiles, tabs and
+  extensions), one screenshot per browser (`speedo-owner.jsonl`): Kite 41.63, Brave 41.0, Edge 40.8, Dia 39.88, Safari 39.69, Ardia 39.6,
+  Chrome 39.08, Helium 37.5, Firefox 36.3, Zen 32.7. The suite's own runs (new test profiles, a fresh start for every run, the browsers
+  taking turns, nothing attached, best of 3) are not in the table: Chrome 42.8, Helium 42.6, Edge 42.2, Ardia 42.0, Kite 41.9, Brave 40.3,
+  Dia 39.7, Safari 39.3, Firefox 34.6, Zen 34.0.
+- **Safari** can't be scripted without the owner's password, so it was measured through macOS accessibility. Its "page loaded" mark came
+  35 to 41 ms late in six clicks measured both ways; 38 ms are taken off its link times (raw value: `readMs`).
+- **App size:** `du` of the app as it comes from its download, without Kite's optional Chromium engine.
+
+# Earlier measurement (December 18 to 19, 2026)
+
+The table until version 1.1.0. Raw results: `scripts/measure/results/2026-12-19/`. Same Mac and rules, a Google search instead of its home page.
 
 - **Versions:** Kite 1.0.1 on the page; the build measured was the local one from `main` of December 18 (dea6ff87, numbered 1.0.0), before 1.0.1's fixes, Safari 27.2,
   Chrome 159, Brave 159.1, Firefox 162, Dia 1.62, Helium 0.23. Test profiles, except Safari (its ad blocker off) and Dia (it needs an account).
@@ -16,7 +47,7 @@ MacBook Pro 14-inch, 2021 (M1 Pro, 32 GB), macOS 27.2, on AC power; other apps c
   (one run where it was 0). Firefox on Fandom (6) was counted once, from screenshots.
 - **Speedometer 3.1:** run by the owner, best of 3.
 
-# Earlier measurement (December 7, 2026)
+# First measurement (December 7, 2026)
 
 The table's first version was measured on December 7, 2026 with the scripts in
 `scripts/measure` (`run-all.sh`, see its README). Raw results: `scripts/measure/results/`,

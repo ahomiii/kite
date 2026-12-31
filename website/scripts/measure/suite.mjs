@@ -13,7 +13,7 @@ import { make, owner, sleep, script, parse, sh, watchWindow, usage, waitLoaded, 
 
 // Eight sites a person opens on an ordinary day, all usable without signing in.
 export const SITES = [
-  'https://www.google.com/search?q=weather+tomorrow',
+  'https://www.google.com/',   // not a search: Google answers many in a row with a robot check
   'https://www.youtube.com/',
   'https://en.wikipedia.org/wiki/Kite',
   'https://www.reddit.com/',
@@ -34,17 +34,20 @@ export const LINKS = [
   ['https://news.ycombinator.com/', '.pagetop a[href="newest"]', '/newest'],
 ];
 export const SPEEDOMETER = 'https://browserbench.org/Speedometer3.1/';
-const PORTS = { kite: 9461, chrome: 9562, brave: 9663, dia: 9966, helium: 9367, firefox: 9268 };
-const RUNS = 3;
+const PORTS = { kite: 9461, chrome: 9562, brave: 9663, dia: 9966, helium: 9367, firefox: 9268, edge: 9764, ardia: 9865, zen: 9169 };
+const RUNS = +(process.env.RUNS || 3);
+const ROUND = +(process.env.ROUND || 1);   // speedo: which of the three runs this is (the browsers take turns)
 
 const [key, out, what = 'links,sites,ads'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const b = make(key, key === 'safari' ? undefined : { profile: join(out, `profile-${key}`), port: PORTS[key] });
+// Kite's engine for this run: KITE_ENGINE=chromium|webkit (default webkit), noted in every line.
+if (key === 'kite') { b.engine = process.env.KITE_ENGINE || 'webkit'; if (b.engine === 'chromium') b.installEngine(); }
 const MOUSE = join(here, 'mouse');
 const load = () => sh('sysctl', ['-n', 'vm.loadavg']).stdout.trim();
 const host = u => new URL(u).hostname.replace(/^www\./, '');
 const place = () => setWindow(b.name, 110, 40, 1280, 860);
-const write = (phase, line) => { appendFileSync(join(out, `${phase}.jsonl`), JSON.stringify(line) + '\n'); console.log(JSON.stringify(line)); };
+const write = (phase, line) => { if (key === 'kite') line.engine = b.engine; appendFileSync(join(out, `${phase}.jsonl`), JSON.stringify(line) + '\n'); console.log(JSON.stringify(line)); };
 const TIMING = `JSON.stringify((() => { const n = performance.getEntriesByType('navigation')[0]; const p = performance.getEntriesByName('first-contentful-paint')[0];
   return { url: location.href, origin: performance.timeOrigin, load: n ? n.loadEventEnd : 0, dcl: n ? n.domContentLoadedEventEnd : 0, fcp: p ? p.startTime : null, state: document.readyState }; })())`;
 
@@ -63,11 +66,18 @@ async function peek(label) {
 }
 
 async function start(urls) {
-  const seen = watchWindow(owner(key), 40);
-  const t0 = Date.now();
-  b.launch(urls);
-  const win = await seen;
-  return { t0, win };
+  for (let attempt = 1; ; attempt++) {
+    const seen = watchWindow(owner(key), 40);
+    const t0 = Date.now();
+    b.launch(urls);
+    const win = await seen;
+    // Kite 1.1.0 on Chromium sometimes loses the address it is started with (a bug of that version): such a start is repeated.
+    if (key !== 'kite' || b.engine !== 'chromium' || !win || !urls.length || attempt === 8) return { t0, win };
+    await sleep(2500);
+    if ((await b.tabs()).length) return { t0, win };
+    write('lost', { browser: key, at: new Date().toISOString(), windowMs: Math.round(win.time * 1000 - t0) });
+    await quit();
+  }
 }
 async function quit() { await b.quit(); await sleep(1500); }
 
@@ -126,8 +136,8 @@ async function launch() {
     const { t0, win } = await start([SITES[0]]);
     if (!win) { write('launch', { browser: key, round: r, error: 'no window' }); continue; }
     const line = { browser: key, round: r, warmup: r === 0, at: new Date().toISOString(), loadavg: before, windowMs: Math.round(win.time * 1000 - t0) };
-    await sleep(key === 'safari' ? 9000 : 4000);
-    try {
+    await sleep(4000);
+    if (key !== 'safari') try {
       await b.attach(host(SITES[0]));
       await waitLoaded(b, null, 30);
       const t = parse(await b.js(TIMING));
@@ -158,13 +168,19 @@ async function links() {
     let spot;
     try {
       await openAt(url);
-      
+      if (key === 'safari') {   // measured from outside: accessibility says where the link is
+        await b.wake();
+        await sleep(500);
+        spot = b.outside('link', expect)?.spot;
+        if (!spot) throw new Error('link not found: ' + expect);
+      } else {
       await b.attach();
       await waitLoaded(b, null, 30);
       await sleep(1000);
       const vp = await viewportOrigin(), at = parse(await b.js(SPOT(selector)));
       if (!Array.isArray(vp) || !Array.isArray(at)) throw new Error('link not found on the first screen: ' + selector);
       spot = [Math.round(vp[0] + at[0]), Math.round(vp[1] + at[1])];
+      }
     } catch (e) { write('links', { browser: key, start: url, error: String(e).slice(0, 200) }); }
     await quit('links-find');
     if (!spot) continue;
@@ -174,11 +190,21 @@ async function links() {
         const win = await openAt(url);
         line.windowMs = Math.round(win.time * 1000 - win.t0);
         raise(b.name);
+        if (key === 'safari') await b.wake();
         await sleep(500);
         const [x, y] = spot;
         sh(MOUSE, ['glide', String(x - 260), String(y + 170), String(x), String(y), '450']);
         await sleep(700);
         const click = +sh(MOUSE, ['click', String(x), String(y)]).stdout.trim();
+        if (key === 'safari') {   // the page's own "loaded" mark, asked every 8 ms from the click on
+          const w = b.outside('wait', expect, 30);
+          if (!w?.at) throw new Error('did not open ' + expect);
+          // Read from outside, the mark comes 38 ms late (35 to 41 in six clicks in Kite's WebKit, compared with the page's own clock).
+          Object.assign(line, { target: w.url, readMs: w.at - click, clickToLoadMs: Math.max(0, w.at - click - 38), from: 'accessibility' });
+          write('links', line);
+          await quit(`links-${r}`);
+          continue;
+        }
         await sleep(1000);
         await b.attach(expect);
         await waitLoaded(b, expect, 30);
@@ -199,7 +225,7 @@ async function links() {
 // Kite in Efficiency mode, where a tab hidden for a minute gives memory back.
 async function sites() {
   if (key === 'kite') b.mode = 'efficiency';
-  if (key === 'firefox') b.plain = true;   // Google answers an automated Firefox with a "sorry" page instead of results
+  if (key === 'firefox' || key === 'zen') b.plain = true;   // Google answers an automated Firefox with a "sorry" page instead of results
   for (let r = 1; r <= RUNS; r++) {
     const before = load();
     const { win } = await start([SITES[0]]);
@@ -213,14 +239,37 @@ async function sites() {
     const open = await b.tabUrls();
     const pid = b.mainPid(), a = usage(pid);
     write('sites', { browser: key, round: r, at: new Date().toISOString(), loadavg: before, tabs: open.length, urls: open, memoryMB: a.memoryMB, processes: a.processes, cpuSeconds: a.cpuSeconds });
+    await proof(r);
     await quit(`sites-${r}`);
   }
   b.mode = undefined; b.plain = false;
 }
 
+/** After the memory was read: did every tab show its site (and not a robot check)? The pages say so themselves;
+    Firefox and Zen run without a remote port here and Safari can't be scripted, so a picture of each tab does. */
+async function proof(r) {
+  if (b.plain || key === 'safari') {
+    raise(b.name);
+    for (let i = 0; i < SITES.length; i++) {
+      osa([`tell application "System Events" to keystroke "${i + 1}" using command down`]);
+      await sleep(1800);
+      const f = getWindow(b.name), shot = join(out, `sites-${key}-${r}-tab${i}.jpg`);
+      if (f) { sh('screencapture', ['-x', '-t', 'jpg', '-R', f.join(','), shot]); sh('sips', ['-Z', '700', shot]); }
+    }
+    return;
+  }
+  const pages = [];
+  for (const url of SITES) {
+    try { await b.attach(host(url).replace(/^edition\./, '')); pages.push([host(url), ...(parse(await b.js('JSON.stringify([document.title.slice(0, 60), (document.body ? document.body.innerText.length : 0), location.href.slice(0, 80)])')) || [])]); }
+    catch (e) { pages.push([host(url), 'missing']); }
+  }
+  write('sites-proof', { browser: key, round: r, pages });
+}
+
 // Ads on the big sites: the same steps as ads.mjs (load, decline cookies, reload, screenshot,
 // scroll through, count), RUNS times.
 async function ads() {
+  if (key === 'safari') return adsOutside();
   const vw = 1280, vh = 760;
   const fit = async () => {
     setWindow(b.name, 110, 40, vw, vh + 100);
@@ -281,47 +330,123 @@ async function ads() {
   }
 }
 
-// Speedometer 3.1 on browserbench.org: the real pointer clicks Start, RUNS runs in one session.
+// The same steps in Safari from outside: accessibility finds the "reject" button and the ad frames, the wheel scrolls
+// through the page, and every screen of it is kept as a picture, because some sites hide their ads from accessibility.
+// Also for one site in Firefox and Zen (ADS_ONLY=<part of its address>): Fandom shows them a robot check while the remote port is open.
+async function adsOutside() {
+  const REJECT = '^(reject all|reject|decline|decline all|disagree|i do not agree|nem fogadom el|elutasít(om|ás)?( mindet| az összeset)?|az összes elutasítása)$';
+  const slug = u => new URL(u).hostname.replace(/^www\./, '').replace(/\W+/g, '-');
+  const dir = join(out, 'ads', 'safari');
+  mkdirSync(dir, { recursive: true });
+  for (let r = 1; r <= RUNS; r++) {
+    const { win } = await start([AD_SITES[0]]);
+    if (!win) { write('ads', { browser: key, round: r, error: 'no window' }); continue; }
+    await sleep(3000);
+    place();
+    for (const url of AD_SITES) {
+      await b.navigate(url);
+      await sleep(6000);
+      await b.wake();
+      let declined = b.outside('button', REJECT, 'press')?.text;
+      if (!declined && b.outside('button', '^(show purposes|manage (options|preferences|cookies)|cookie settings)$', 'press')?.text) { await sleep(2500); declined = b.outside('button', REJECT, 'press')?.text; }
+      if (declined) { await sleep(3000); await b.navigate(url); await sleep(6000); }
+      raise(b.name);
+      const picture = n => { const f = getWindow(b.name), shot = join(dir, `${r}-${slug(url)}-${String(n).padStart(2, '0')}.jpg`); sh('screencapture', ['-x', '-t', 'jpg', '-R', f.join(','), shot]); sh('sips', ['-Z', '640', shot]); };
+      for (let n = 0; n < 15; n++) { picture(n); sh(MOUSE, ['wheel', '1385', '500', '-608']); await sleep(450); }
+      for (let n = 0; n < 4; n++) { sh(MOUSE, ['wheel', '1385', '500', '20000']); await sleep(200); }
+      await sleep(3000);
+      const m = b.outside('frames');
+      write('ads', { browser: key, round: r, site: slug(url), at: new Date().toISOString(), declined: declined ? [declined] : [], from: 'accessibility', page: m?.url, pageFrame: m?.frame,
+        labels: b.outside('labels', '^(ad|advertisement|sponsored|hirdetés)$'), frames: (m?.frames || []).filter(f => f.frame[2] >= 50 && f.frame[3] >= 50) });
+    }
+    await quit(`ads-${r}`);
+  }
+}
+
+// Speedometer 3.1 on browserbench.org: a fresh start of the browser for every run, the real pointer clicks Start, and
+// nothing is attached to the browser or asks it anything while the test runs (a DevTools connection costs speed).
 // Kite runs it with its ad blocker off.
 async function speedo() {
   if (key === 'kite') b.adBlocking = false;
-  const { win } = await start([SPEEDOMETER]);
-  if (!win) throw new Error(`${key}: no window`);
-  await sleep(2000);
-  place();
-  await sleep(5000);
-  await peek('speedo-start');
-  for (let r = 1; r <= RUNS; r++) {
-    const line = { browser: key, round: r, at: new Date().toISOString(), loadavg: load(), adBlocking: key === 'kite' ? false : undefined };
-    try {
-      await b.attach('browserbench');
-      if (r > 1) { await b.navigate(SPEEDOMETER); await sleep(3000); }
-      await waitLoaded(b, 'browserbench', 40);
-      await sleep(2500);
-      raise(b.name);
+  const line = { browser: key, round: ROUND, at: new Date().toISOString(), loadavg: load(), adBlocking: key === 'kite' ? false : undefined };
+  const stuck = setTimeout(async () => { line.error = 'stopped: nothing for 13 minutes'; write('speedo', line); await quit('speedo'); process.exit(1); }, 13 * 60 * 1000);
+  try {
+    if (key === 'safari') {   // one start to find the button, a fresh one for the test: nothing asks the page anything while it runs
+      const open = async () => { const { win } = await start([SPEEDOMETER]); if (!win) throw new Error('no window'); await sleep(2000); place(); await sleep(6000); raise(b.name); await sleep(500); };
+      await open();
+      await b.wake();
       await sleep(500);
-      const vp = await viewportOrigin(), at = parse(await b.js(SPOT(null, '/start test/i')));
-      if (!Array.isArray(vp) || !Array.isArray(at)) throw new Error('no Start button');
-      const x = Math.round(vp[0] + at[0]), y = Math.round(vp[1] + at[1]);
+      const spot = b.outside('button', '^start test')?.spot;
+      line.viewport = b.outside('info')?.frame?.slice(2);
+      await quit('speedo-find');
+      if (!spot) throw new Error('no Start button');
+      await open();
+      await sleep(6000);
+      const [x, y] = spot;
       sh(MOUSE, ['glide', String(x - 200), String(y + 140), String(x), String(y), '450']);
       await sleep(400);
       sh(MOUSE, ['click', String(x), String(y)]);
       await sleep(600);
-      sh(MOUSE, ['glide', String(x), String(y), '40', '600', '400']);     // out of the window, off the page
+      sh(MOUSE, ['glide', String(x), String(y), '40', '600', '400']);
       const t0 = Date.now();
-      let result = null;
-      while (Date.now() - t0 < 15 * 60 * 1000) {
-        await sleep(15000);
+      await sleep(60000);
+      let done = false;
+      while (!done && Date.now() - t0 < 6 * 60 * 1000) { done = (await b.tabUrls()).some(u => u.includes('#summary')); line.asked = (line.asked || 0) + 1; if (!done) await sleep(5000); }
+      if (!done) throw new Error('did not finish');
+      await sleep(1500);
+      await b.wake();
+      await sleep(500);
+      const lines = sh(join(here, 'axpage'), ['text', String(b.mainPid())]).stdout.split('\n').map(t => t.trim());
+      const n = lines.findIndex(t => /±/.test(t)) - 1;   // the score stands right before its "± ..." line
+      Object.assign(line, { score: parseFloat(lines[n]), confidence: lines[n + 1] || '', from: 'accessibility', seconds: Math.round((Date.now() - t0) / 1000) });
+      const f = getWindow(b.name);
+      if (f) sh('screencapture', ['-x', '-t', 'jpg', '-R', f.join(','), join(out, `speedo-safari-${ROUND}.jpg`)]);
+      write('speedo', line);
+      await quit('speedo');
+      clearTimeout(stuck);
+      return;
+    }
+    const { win } = await start([SPEEDOMETER]);
+    if (!win) throw new Error('no window');
+    await sleep(2000);
+    place();
+    await sleep(6000);
+    await b.attach('browserbench');
+    await waitLoaded(b, 'browserbench', 40);
+    raise(b.name);
+    await sleep(500);
+    const vp = await viewportOrigin(), at = parse(await b.js(SPOT(null, '/start test/i')));
+    if (!Array.isArray(vp) || !Array.isArray(at)) throw new Error('no Start button');
+    line.viewport = parse(await b.js('JSON.stringify([innerWidth, innerHeight])'));
+    const detach = async () => { if (b.session) { b.session.close(); b.session = null; } if (b.endBidi) { await b.endBidi(); b.context = null; } };
+    await detach();
+    await sleep(6000);
+    const x = Math.round(vp[0] + at[0]), y = Math.round(vp[1] + at[1]);
+    sh(MOUSE, ['glide', String(x - 200), String(y + 140), String(x), String(y), '450']);
+    await sleep(400);
+    sh(MOUSE, ['click', String(x), String(y)]);
+    await sleep(600);
+    sh(MOUSE, ['glide', String(x), String(y), '40', '600', '400']);     // out of the window, off the page
+    const t0 = Date.now();
+    let result = null;
+    await sleep(key === 'safari' || key === 'dia' ? 60000 : 75000);
+    while (Date.now() - t0 < 10 * 60 * 1000) {
+      try {
+        await b.attach('browserbench');
         const s = parse(await b.js(`JSON.stringify([location.hash, document.querySelector('#result-number')?.textContent || '', document.querySelector('#confidence-number')?.textContent || ''])`));
+        if (Array.isArray(s)) line.asked = (line.asked || 0) + 1;
         if (Array.isArray(s) && s[0] === '#summary' && parseFloat(s[1])) { result = s; break; }
-      }
-      if (!result) throw new Error('no result after 15 minutes');
-      line.score = parseFloat(result[1]); line.confidence = result[2].trim(); line.minutes = Math.round((Date.now() - t0) / 6000) / 10;
-    } catch (e) { line.error = String(e).slice(0, 200); }
-    await peek(`speedo-${r}`);
-    write('speedo', line);
-  }
+      } catch (e) {}
+      await detach();
+      await sleep(20000);
+    }
+    if (!result) throw new Error('no result after 10 minutes');
+    line.score = parseFloat(result[1]); line.confidence = result[2].trim(); line.seconds = Math.round((Date.now() - t0) / 1000);
+  } catch (e) { line.error = String(e).slice(0, 200); }
+  await peek(`speedo-${ROUND}`);
+  write('speedo', line);
   await quit('speedo');
+  clearTimeout(stuck);
   b.adBlocking = undefined;
 }
 

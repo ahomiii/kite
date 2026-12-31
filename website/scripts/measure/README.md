@@ -1,4 +1,4 @@
-# Measuring Kite against Safari, Chrome and Brave
+# Measuring Kite against other browsers
 
 These scripts produced every comparison on the website: the ad blocking slider and its numbers,
 the launch recordings, and the launch, page load, memory and CPU charts. The results and the
@@ -25,6 +25,35 @@ the run (`pluginkit -e ignore -i <id>`, back with `-e default`), so Safari is me
 
 On a fresh profile Brave needs about a minute to fetch its Shields lists and Kite about half a
 minute to compile its lists. The scripts wait for that before the first page.
+
+## The website's table since December 19, 2026: `suite.mjs`, `night.sh`, `table.mjs`
+
+```sh
+swiftc -O mouse.swift -o mouse; swiftc -O axpage.swift -o axpage
+node suite.mjs <browser> out/ prep                 # each browser once: a test profile, cookies declined
+./night.sh out/ rows memory ads speed              # every row for every browser, about 4 hours
+node table.mjs out/ --write                        # the best of three: summary.json and RESULTS.md
+```
+
+`suite.mjs` measures one browser at a time: `kite`, `safari`, `chrome`, `brave`, `firefox`, `dia`, `helium`, `edge`, `ardia`,
+`zen`. `night.sh` finishes one row in every browser before the next, waits until the Mac is quiet before each step, goes on where
+it stopped (finished Speedometer rounds are kept) and stops if the owner's own Kite is open. `KITE_ENGINE` is Kite's engine
+(`webkit` or `chromium`), `KITE_APP` the Kite to test.
+
+- **Kite's links from outside.** A Kite with its own data folder hands links from other apps to the installed Kite, into the
+  user's profile. For the memory row the Kite under test must therefore be the only one in `/Applications` (its path then is
+  `/Applications/Kite.app`), so its tabs open as anybody's would.
+- **Firefox and Zen** are read through WebDriver BiDi, which allows one session at a time: end it (`endBidi`) before connecting
+  again. With the remote port open Fandom shows a robot check, so the memory row runs without it and Fandom's ads are counted
+  by eye from the pictures of `adsplain.mjs`.
+- **Zen** opens links from outside in small windows of its own and brings old tabs back. Its test profile opens them as tabs and
+  starts without tabs.
+- **Safari** is measured from outside when "Allow JavaScript from Apple Events" is off (it needs the owner's password):
+  `axpage.swift` reads the window through macOS accessibility. Its "page loaded" mark came 35 to 41 ms late in six clicks
+  measured both ways, so 38 ms are taken off; the raw time is kept as `readMs`.
+- **Robot checks** are never solved. A run in which a site showed one instead of its page is listed in `invalid.json` with the
+  reason and repeated.
+- **Speedometer** gets a fresh start of the browser for every run, a real click on Start, and nothing attached while it runs.
 
 ## Ad blocking: `ads.mjs`
 

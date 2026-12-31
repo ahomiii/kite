@@ -1,6 +1,7 @@
 // Real pointer input for the link test (bench.mjs links):
 //   mouse glide x0 y0 x1 y1 ms   moves the pointer like a hand would (eased, 120 steps a second)
 //   mouse click x y              presses and releases there; prints the press time (Unix ms)
+//   mouse wheel x y points       turns the wheel over that point (negative: towards the end of the page)
 // Build: swiftc -O mouse.swift -o mouse
 import CoreGraphics
 import Foundation
@@ -23,7 +24,11 @@ if a.count >= 7, a[1] == "glide", let x0 = Double(a[2]), let y0 = Double(a[3]), 
     usleep(70_000)
     post(.leftMouseUp, p)
     print(Int(t))
+} else if a.count >= 5, a[1] == "wheel", let x = Double(a[2]), let y = Double(a[3]), let points = Int32(a[4]) {
+    post(.mouseMoved, CGPoint(x: x, y: y))
+    usleep(20_000)
+    CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: points, wheel2: 0, wheel3: 0)?.post(tap: .cghidEventTap)
 } else {
-    FileHandle.standardError.write(Data("usage: mouse glide x0 y0 x1 y1 ms | mouse click x y\n".utf8))
+    FileHandle.standardError.write(Data("usage: mouse glide x0 y0 x1 y1 ms | mouse click x y | mouse wheel x y points\n".utf8))
     exit(2)
 }

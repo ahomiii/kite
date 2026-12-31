@@ -383,7 +383,7 @@ html:has(.windows.slides:hover) { overscroll-behavior-x: none; }
 .cmp-scroll::-webkit-scrollbar { display: none; }
 .cmp-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; border-radius: 22px; }
 .cmp {
-  width: calc(var(--name) + var(--kite) + 6 * var(--col));
+  width: calc(var(--name) + var(--kite) + 9 * var(--col));
   table-layout: fixed;
   user-select: none;
   -webkit-user-select: none;

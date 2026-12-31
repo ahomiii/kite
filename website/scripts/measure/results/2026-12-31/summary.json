@@ -1,0 +1,485 @@
+{
+ "kite": {
+  "launchMs": 441,
+  "launchRuns": [
+   465,
+   449,
+   441,
+   680,
+   667,
+   646
+  ],
+  "linkMs": 0,
+  "linkRuns": {
+   "en.wikipedia.org": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "news.ycombinator.com": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "memoryMB": 1293.2,
+  "memoryRuns": [
+   1449.4,
+   1624.8,
+   1293.2
+  ],
+  "ads": 0,
+  "adRuns": [
+   0
+  ],
+  "speedometer": 41.63,
+  "speedometerSuite": 41.9,
+  "speedometerRuns": [
+   40.9,
+   38.5,
+   41.4,
+   38.6,
+   41.9,
+   38.5
+  ],
+  "webkit": {
+   "launchMs": 441,
+   "launchRuns": [
+    465,
+    449,
+    441
+   ],
+   "linkMs": 0,
+   "linkRuns": {
+    "en.wikipedia.org": [
+     0,
+     0,
+     0
+    ],
+    "news.ycombinator.com": [
+     0,
+     0,
+     0
+    ]
+   },
+   "memoryMB": 1293.2,
+   "memoryRuns": [
+    1449.4,
+    1624.8,
+    1293.2
+   ],
+   "ads": 0,
+   "adRuns": [
+    0
+   ],
+   "speedometer": 41.63,
+   "speedometerSuite": 38.6,
+   "speedometerRuns": [
+    38.5,
+    38.6,
+    38.5
+   ]
+  },
+  "chromium": {
+   "launchMs": 646,
+   "launchRuns": [
+    680,
+    667,
+    646
+   ],
+   "linkMs": 0,
+   "linkRuns": {
+    "en.wikipedia.org": [
+     0,
+     0,
+     0
+    ],
+    "news.ycombinator.com": [
+     0,
+     0,
+     0
+    ]
+   },
+   "memoryMB": null,
+   "memoryRuns": [],
+   "ads": null,
+   "adRuns": [],
+   "speedometer": 41.63,
+   "speedometerSuite": 41.9,
+   "speedometerRuns": [
+    40.9,
+    41.4,
+    41.9
+   ]
+  },
+  "size": 81932
+ },
+ "safari": {
+  "launchMs": 856,
+  "launchRuns": [
+   862,
+   856,
+   907
+  ],
+  "linkMs": 390.5,
+  "linkRuns": {
+   "en.wikipedia.org": [
+    474,
+    361,
+    382
+   ],
+   "news.ycombinator.com": [
+    420,
+    421,
+    439
+   ]
+  },
+  "memoryMB": 2373.6,
+  "memoryRuns": [
+   2373.6,
+   2485,
+   2425.3
+  ],
+  "ads": 40,
+  "adRuns": [
+   40,
+   40,
+   41
+  ],
+  "speedometer": 39.69,
+  "speedometerSuite": 39.3,
+  "speedometerRuns": [
+   39.3,
+   39,
+   39.3
+  ]
+ },
+ "chrome": {
+  "launchMs": 517,
+  "launchRuns": [
+   527,
+   517,
+   563
+  ],
+  "linkMs": 460.5,
+  "linkRuns": {
+   "en.wikipedia.org": [
+    300,
+    293,
+    242
+   ],
+   "news.ycombinator.com": [
+    679,
+    700,
+    967
+   ]
+  },
+  "memoryMB": 1542.5,
+  "memoryRuns": [
+   1542.5,
+   1673,
+   1581.1
+  ],
+  "ads": 42,
+  "adRuns": [
+   42,
+   43,
+   42
+  ],
+  "speedometer": 39.08,
+  "speedometerSuite": 42.8,
+  "speedometerRuns": [
+   42.2,
+   42.1,
+   42.8
+  ],
+  "size": 1553556
+ },
+ "brave": {
+  "launchMs": 553,
+  "launchRuns": [
+   557,
+   553,
+   555
+  ],
+  "linkMs": 506.5,
+  "linkRuns": {
+   "en.wikipedia.org": [
+    348,
+    255,
+    270
+   ],
+   "news.ycombinator.com": [
+    800,
+    758,
+    801
+   ]
+  },
+  "memoryMB": 1480.8,
+  "memoryRuns": [
+   1480.8,
+   1482.5,
+   1504.2
+  ],
+  "ads": 0,
+  "adRuns": [
+   0
+  ],
+  "speedometer": 41,
+  "speedometerSuite": 40.3,
+  "speedometerRuns": [
+   39.5,
+   39.9,
+   40.3
+  ],
+  "size": 634284
+ },
+ "firefox": {
+  "launchMs": 1063,
+  "launchRuns": [
+   1084,
+   1065,
+   1063
+  ],
+  "linkMs": 297,
+  "linkRuns": {
+   "en.wikipedia.org": [
+    320,
+    238,
+    234
+   ],
+   "news.ycombinator.com": [
+    360,
+    420,
+    376
+   ]
+  },
+  "memoryMB": 2700.5,
+  "memoryRuns": [
+   2700.5,
+   2720.8,
+   2785.1
+  ],
+  "ads": 26,
+  "adRuns": [
+   27,
+   27,
+   26
+  ],
+  "speedometer": 36.3,
+  "speedometerSuite": 34.6,
+  "speedometerRuns": [
+   34.2,
+   34.1,
+   34.6
+  ],
+  "size": 542752
+ },
+ "dia": {
+  "launchMs": 1317,
+  "launchRuns": [
+   1365,
+   1317,
+   1333
+  ],
+  "linkMs": 502,
+  "linkRuns": {
+   "en.wikipedia.org": [
+    315,
+    427,
+    291
+   ],
+   "news.ycombinator.com": [
+    713,
+    737,
+    827
+   ]
+  },
+  "memoryMB": 2824.2,
+  "memoryRuns": [
+   2909,
+   2839.8,
+   2824.2
+  ],
+  "ads": 1,
+  "adRuns": [
+   1,
+   1,
+   1
+  ],
+  "speedometer": 39.88,
+  "speedometerSuite": 39.7,
+  "speedometerRuns": [
+   38.8,
+   39.7,
+   39
+  ],
+  "size": 1527532
+ },
+ "helium": {
+  "launchMs": 491,
+  "launchRuns": [
+   491,
+   525,
+   576
+  ],
+  "linkMs": 305.5,
+  "linkRuns": {
+   "en.wikipedia.org": [
+    310,
+    265,
+    259
+   ],
+   "news.ycombinator.com": [
+    403,
+    386,
+    352
+   ]
+  },
+  "memoryMB": 1657.4,
+  "memoryRuns": [
+   1711,
+   1785.9,
+   1657.4
+  ],
+  "ads": 0,
+  "adRuns": [
+   0
+  ],
+  "speedometer": 37.5,
+  "speedometerSuite": 42.6,
+  "speedometerRuns": [
+   41.6,
+   42.4,
+   42.6
+  ],
+  "size": 335712
+ },
+ "edge": {
+  "launchMs": 496,
+  "launchRuns": [
+   553,
+   539,
+   496
+  ],
+  "linkMs": 478.5,
+  "linkRuns": {
+   "en.wikipedia.org": [
+    302,
+    255,
+    269
+   ],
+   "news.ycombinator.com": [
+    702,
+    723,
+    743
+   ]
+  },
+  "memoryMB": 1612.6,
+  "memoryRuns": [
+   1620.7,
+   1660.3,
+   1612.6
+  ],
+  "ads": 42,
+  "adRuns": [
+   43,
+   42,
+   42
+  ],
+  "speedometer": 40.8,
+  "speedometerSuite": 42.2,
+  "speedometerRuns": [
+   40.9,
+   42,
+   42.2
+  ],
+  "size": 1560676
+ },
+ "ardia": {
+  "launchMs": 547,
+  "launchRuns": [
+   577,
+   547,
+   553
+  ],
+  "linkMs": 299,
+  "linkRuns": {
+   "en.wikipedia.org": [
+    302,
+    265,
+    247
+   ],
+   "news.ycombinator.com": [
+    388,
+    351,
+    408
+   ]
+  },
+  "memoryMB": 1517.8,
+  "memoryRuns": [
+   1577.5,
+   1549.7,
+   1517.8
+  ],
+  "ads": 0,
+  "adRuns": [
+   0
+  ],
+  "speedometer": 39.6,
+  "speedometerSuite": 42,
+  "speedometerRuns": [
+   41.2,
+   42,
+   41.8
+  ],
+  "size": 467260
+ },
+ "zen": {
+  "launchMs": 1014,
+  "launchRuns": [
+   1118,
+   1015,
+   1014
+  ],
+  "linkMs": 284,
+  "linkRuns": {
+   "en.wikipedia.org": [
+    279,
+    214,
+    247
+   ],
+   "news.ycombinator.com": [
+    366,
+    354,
+    362
+   ]
+  },
+  "memoryMB": 2652.1,
+  "memoryRuns": [
+   2659,
+   2652.1,
+   2678.5
+  ],
+  "ads": 40,
+  "adRuns": [
+   40,
+   42,
+   40
+  ],
+  "speedometer": 32.7,
+  "speedometerSuite": 34,
+  "speedometerRuns": [
+   33.3,
+   33.7,
+   34
+  ],
+  "size": 617636
+ }
+}
